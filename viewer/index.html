@@ -345,6 +345,10 @@
                 <button class="btn-tool-sm" title="Zoom in crop" onclick="applyCropZoomToSelected(0.15)">+</button>
                 <button class="btn-tool-sm" title="Reset crop to full uncropped photo" onclick="resetCropOnSelected()">Reset</button>
               </div>
+
+              <div class="wall-tool-item">
+                <button class="btn-tool-sm btn-color-curve" title="Adjust RGB curves, color tone, contrast and balance" onclick="openColorCurvesModalForSelected()">🎨 Color / Curves</button>
+              </div>
             </div>
             <div id="noImageSelectedHint" style="font-size:0.8rem;color:var(--text-muted);font-style:italic;">
               Click any photo to adjust shape, print size, or zoom crop
@@ -374,6 +378,92 @@
       </div>
     </div>
   </div>
+
+  <!-- Color & RGB Curves Fullscreen Studio Modal -->
+  <div id="colorCurvesModal" class="modal-backdrop" style="display:none; z-index:220;">
+    <div class="modal-content color-curves-modal-fullscreen">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:0.75rem;">
+          <h2 style="margin:0;font-size:1.15rem;display:flex;align-items:center;gap:0.5rem;">🎨 RGB Curves & Color Grading Studio</h2>
+          <span id="colorCurvesPhotoLabel" style="font-size:0.8rem;color:var(--accent-primary);font-weight:700;">PHOTO</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.75rem;">
+          <button class="btn btn-ghost" style="padding:4px 10px;font-size:0.8rem;" onclick="resetSelectedPhotoColor()">🔄 Reset Color</button>
+          <button class="btn btn-primary" style="padding:4px 14px;font-size:0.8rem;" onclick="closeColorCurvesModal()">Apply & Close</button>
+          <button class="modal-close-btn" onclick="closeColorCurvesModal()">&times;</button>
+        </div>
+      </div>
+
+      <div class="color-curves-fullscreen-body">
+        <!-- Near Fullscreen Image Preview Area -->
+        <div class="curve-photo-preview-pane">
+          <div class="curve-preview-container">
+            <img id="curveModalPreviewImg" src="" alt="Full Preview" />
+          </div>
+          <div class="curve-preview-hint">
+            Live preview of RGB curves & color modifications
+          </div>
+        </div>
+
+        <!-- Sidebar: RGB Curve Graph & Adjustments -->
+        <div class="curve-controls-sidebar">
+          <!-- Channel Selector -->
+          <div class="curves-channel-tabs">
+            <button class="curve-tab-btn active" id="tabCurveMaster" onclick="switchCurveChannel('master')">RGB Master</button>
+            <button class="curve-tab-btn" id="tabCurveRed" style="color:#ef4444;" onclick="switchCurveChannel('red')">Red</button>
+            <button class="curve-tab-btn" id="tabCurveGreen" style="color:#22c55e;" onclick="switchCurveChannel('green')">Green</button>
+            <button class="curve-tab-btn" id="tabCurveBlue" style="color:#3b82f6;" onclick="switchCurveChannel('blue')">Blue</button>
+          </div>
+
+          <!-- RGB Curve Interactive Canvas -->
+          <div class="curve-canvas-wrapper">
+            <canvas id="rgbCurveCanvas" width="300" height="300"></canvas>
+            <div class="curve-axis-label x-label">Input Tone</div>
+            <div class="curve-axis-label y-label">Output</div>
+          </div>
+          <div style="font-size:0.72rem;color:var(--text-muted);text-align:center;margin:0.25rem 0 0.75rem;">
+            Drag control points (Blacks, Shadows, Midtones, Highlights, Whites)
+          </div>
+
+          <!-- Sliders -->
+          <div class="curves-sliders-list">
+            <div class="curve-slider-group">
+              <div class="slider-header"><label>Brightness</label><span id="valBrightness">100%</span></div>
+              <input type="range" id="sliderBrightness" min="40" max="180" value="100" oninput="onColorSliderChange('brightness', this.value)" />
+            </div>
+
+            <div class="curve-slider-group">
+              <div class="slider-header"><label>Contrast</label><span id="valContrast">100%</span></div>
+              <input type="range" id="sliderContrast" min="40" max="200" value="100" oninput="onColorSliderChange('contrast', this.value)" />
+            </div>
+
+            <div class="curve-slider-group">
+              <div class="slider-header"><label>Saturation</label><span id="valSaturation">100%</span></div>
+              <input type="range" id="sliderSaturation" min="0" max="220" value="100" oninput="onColorSliderChange('saturation', this.value)" />
+            </div>
+
+            <div class="curve-slider-group">
+              <div class="slider-header"><label>Warmth (Color Temp)</label><span id="valWarmth">0</span></div>
+              <input type="range" id="sliderWarmth" min="-50" max="50" value="0" oninput="onColorSliderChange('warmth', this.value)" />
+            </div>
+
+            <div class="curve-slider-group">
+              <div class="slider-header"><label>Tint (Green ↔ Magenta)</label><span id="valTint">0</span></div>
+              <input type="range" id="sliderTint" min="-50" max="50" value="0" oninput="onColorSliderChange('tint', this.value)" />
+            </div>
+
+            <div class="curve-slider-group">
+              <div class="slider-header"><label>Exposure / Gamma</label><span id="valGamma">1.0</span></div>
+              <input type="range" id="sliderGamma" min="0.5" max="1.8" step="0.05" value="1.0" oninput="onColorSliderChange('gamma', this.value)" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden SVG for real-time hardware feComponentTransfer curve filters -->
+  <svg id="wallFiltersSvg" style="display:none;" width="0" height="0"></svg>
 
   <script src="app.js"></script>
 </body>

@@ -40,6 +40,10 @@ def sync_saved_walls_to_csv(walls_list: list[dict]) -> None:
         "height",
         "shape",
         "rotation",
+        "crop_zoom",
+        "crop_x",
+        "crop_y",
+        "color_config",
         "saved_at",
     ]
     with open(SAVED_WALLS_CSV_PATH, "w", newline="", encoding="utf-8") as f:
@@ -53,6 +57,7 @@ def sync_saved_walls_to_csv(walls_list: list[dict]) -> None:
             wh = w.get("wallHeight", 900)
             s_time = w.get("saved_at", "")
             for p_idx, item in enumerate(w.get("items", [])):
+                color_cfg = item.get("colorConfig")
                 writer.writerow({
                     "wall_id": w_id,
                     "set_name": s_name,
@@ -67,6 +72,10 @@ def sync_saved_walls_to_csv(walls_list: list[dict]) -> None:
                     "height": item.get("height", 220),
                     "shape": item.get("shape", "rectangle"),
                     "rotation": item.get("rotation", 0),
+                    "crop_zoom": item.get("cropZoom", 1.0),
+                    "crop_x": item.get("cropX", 0),
+                    "crop_y": item.get("cropY", 0),
+                    "color_config": json.dumps(color_cfg) if color_cfg else "",
                     "saved_at": s_time,
                 })
 

@@ -1748,11 +1748,14 @@ function openExhibitionWallForSet(sourceType, index) {
 
   if (existingWall) {
     activeWallConfig = JSON.parse(JSON.stringify(existingWall));
-    // Ensure all items have crop framing properties
-    activeWallConfig.items.forEach(item => {
+    // Ensure all items have crop framing and color properties
+    activeWallConfig.items.forEach((item, idx) => {
       if (item.cropZoom == null) item.cropZoom = 1.0;
       if (item.cropX == null) item.cropX = 0;
       if (item.cropY == null) item.cropY = 0;
+      if (item.colorConfig) {
+        updateSvgCurveFilter(idx, item.colorConfig);
+      }
     });
   } else {
     // Generate fresh default exhibition layout with full natural proportions
@@ -1947,7 +1950,8 @@ function renderWallBoard() {
 
     // Constrain crop to frame bounds
     clampCropItem(item);
-    const imgTransform = `transform: translate(${item.cropX}px, ${item.cropY}px) rotate(${rot}deg) scale(${zoom});`;
+    const filterStyle = getColorFilterCss(item.colorConfig);
+    const imgTransform = `transform: translate(${item.cropX}px, ${item.cropY}px) rotate(${rot}deg) scale(${zoom}); filter: ${filterStyle};`;
 
     node.innerHTML = `
       <div class="wall-photo-inner ${maskClass}">
@@ -1956,7 +1960,7 @@ function renderWallBoard() {
           alt="${item.file_name}" 
           class="wall-draggable-crop"
           style="${imgTransform}" 
-          title="Drag inside frame to crop/pan • Mouse wheel to zoom crop"
+          title="Drag to crop/pan • Double-click for Fullscreen RGB Curves Studio"
         />
       </div>
       <div class="wall-resize-handle handle-se" title="Crop & resize corner" onmousedown="initResizeWallItem(event, ${idx}, 'se')"></div>
@@ -1969,6 +1973,13 @@ function renderWallBoard() {
     node.onclick = (e) => {
       e.stopPropagation();
       selectWallItem(idx);
+    };
+
+    // Double-click to open almost full-screen RGB Curve editor
+    node.ondblclick = (e) => {
+      e.stopPropagation();
+      selectWallItem(idx);
+      openColorCurvesModalForSelected();
     };
 
     // Attach Free Move on Frame Box or Internal Crop Pan
@@ -2179,6 +2190,375 @@ async function saveExhibitionWall() {
   } catch (err) {
     alert("Error saving exhibition wall: " + err);
   }
+}
+
+// ==========================================================
+// COLOR & RGB CURVES STUDIO (FULLSCREEN MODAL + REAL-TIME)
+// ==========================================================
+let activeCurveChannel = 'master'; // 'master', 'red', 'green', 'blue'
+let activeCurveDragPoint = null;
+
+function getDefaultColorConfig() {
+  return {
+    brightness: 100,
+    contrast: 100,
+    saturation: 100,
+    warmth: 0,
+    tint: 0,
+    gamma: 1.0,
+    curves: {
+      master: [
+        { x: 0, y: 0 },
+        { x: 0.25, y: 0.25 },
+        { x: 0.5, y: 0.5 },
+        { x: 0.75, y: 0.75 },
+        { x: 1, y: 1 }
+      ],
+      red: [
+        { x: 0, y: 0 },
+        { x: 0.25, y: 0.25 },
+        { x: 0.5, y: 0.5 },
+        { x: 0.75, y: 0.75 },
+        { x: 1, y: 1 }
+      ],
+      green: [
+        { x: 0, y: 0 },
+        { x: 0.25, y: 0.25 },
+        { x: 0.5, y: 0.5 },
+        { x: 0.75, y: 0.75 },
+        { x: 1, y: 1 }
+      ],
+      blue: [
+        { x: 0, y: 0 },
+        { x: 0.25, y: 0.25 },
+        { x: 0.5, y: 0.5 },
+        { x: 0.75, y: 0.75 },
+        { x: 1, y: 1 }
+      ]
+    }
+  };
+}
+
+function getColorFilterCss(cfg) {
+  if (!cfg) return "none";
+  let filterStr = "";
+  if (cfg.brightness !== 100) filterStr += `brightness(${cfg.brightness}%) `;
+  if (cfg.contrast !== 100) filterStr += `contrast(${cfg.contrast}%) `;
+  if (cfg.saturation !== 100) filterStr += `saturate(${cfg.saturation}%) `;
+  if (cfg.warmth && cfg.warmth !== 0) {
+    if (cfg.warmth > 0) {
+      filterStr += `sepia(${cfg.warmth * 0.45}%) `;
+    } else {
+      filterStr += `hue-rotate(${cfg.warmth * 0.4}deg) `;
+    }
+  }
+  if (cfg.tint && cfg.tint !== 0) {
+    filterStr += `hue-rotate(${cfg.tint * 0.6}deg) `;
+  }
+  // Check if curve or gamma has an active SVG filter
+  if (cfg.filterId) {
+    filterStr += `url(#${cfg.filterId}) `;
+  }
+  return filterStr.trim() || "none";
+}
+
+function updateSvgCurveFilter(idx, cfg) {
+  const svgEl = document.getElementById("wallFiltersSvg");
+  if (!svgEl || !cfg) return;
+
+  const filterId = `wall_curve_filter_${idx}`;
+  cfg.filterId = filterId;
+
+  let existing = document.getElementById(filterId);
+  if (!existing) {
+    existing = document.createElementNS("http://www.w3.org/2000/svg", "filter");
+    existing.id = filterId;
+    svgEl.appendChild(existing);
+  }
+
+  // Build feComponentTransfer lookup tables
+  const masterTable = buildInterpolatedCurveTable(cfg.curves.master, cfg.gamma || 1.0);
+  const redTable = buildInterpolatedCurveTable(cfg.curves.red, 1.0);
+  const greenTable = buildInterpolatedCurveTable(cfg.curves.green, 1.0);
+  const blueTable = buildInterpolatedCurveTable(cfg.curves.blue, 1.0);
+
+  // Combine master with individual channels
+  const combinedR = masterTable.map((v, i) => Math.min(1, Math.max(0, v * (redTable[i] || 1))));
+  const combinedG = masterTable.map((v, i) => Math.min(1, Math.max(0, v * (greenTable[i] || 1))));
+  const combinedB = masterTable.map((v, i) => Math.min(1, Math.max(0, v * (blueTable[i] || 1))));
+
+  existing.innerHTML = `
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues="${combinedR.map(v => v.toFixed(3)).join(' ')}" />
+      <feFuncG type="table" tableValues="${combinedG.map(v => v.toFixed(3)).join(' ')}" />
+      <feFuncB type="table" tableValues="${combinedB.map(v => v.toFixed(3)).join(' ')}" />
+    </feComponentTransfer>
+  `;
+}
+
+function buildInterpolatedCurveTable(pts, gamma = 1.0) {
+  // Sort points by x
+  const sorted = [...pts].sort((a, b) => a.x - b.x);
+  const table = [];
+  const SAMPLES = 32;
+
+  for (let i = 0; i < SAMPLES; i++) {
+    const x = i / (SAMPLES - 1);
+    // Linear piecewise interpolation between points
+    let y = x;
+    for (let p = 0; p < sorted.length - 1; p++) {
+      const p0 = sorted[p];
+      const p1 = sorted[p + 1];
+      if (x >= p0.x && x <= p1.x) {
+        const span = p1.x - p0.x;
+        const t = span === 0 ? 0 : (x - p0.x) / span;
+        y = p0.y + t * (p1.y - p0.y);
+        break;
+      }
+    }
+    // Apply gamma
+    if (gamma !== 1.0 && y > 0) {
+      y = Math.pow(Math.max(0, Math.min(1, y)), 1 / gamma);
+    }
+    table.push(Math.max(0, Math.min(1, y)));
+  }
+  return table;
+}
+
+function openColorCurvesModalForSelected() {
+  if (selectedWallItemIdx === null || !activeWallConfig.items[selectedWallItemIdx]) return;
+
+  const item = activeWallConfig.items[selectedWallItemIdx];
+  if (!item.colorConfig) {
+    item.colorConfig = getDefaultColorConfig();
+  }
+
+  document.getElementById("colorCurvesPhotoLabel").textContent = `PHOTO #${selectedWallItemIdx + 1} (${item.file_name})`;
+  const previewImg = document.getElementById("curveModalPreviewImg");
+  previewImg.src = `/image/${encodeURIComponent(item.file_name)}`;
+
+  // Populate slider values
+  syncSlidersFromConfig(item.colorConfig);
+
+  // Switch to Master channel tab by default
+  switchCurveChannel('master');
+
+  // Update SVG curve filter & real-time preview
+  updateSvgCurveFilter(selectedWallItemIdx, item.colorConfig);
+  applyCurrentColorToPreview();
+
+  document.getElementById("colorCurvesModal").style.display = "flex";
+  initCurveCanvas();
+}
+
+function closeColorCurvesModal() {
+  document.getElementById("colorCurvesModal").style.display = "none";
+  // Re-render exhibition wall node with updated filter
+  renderWallBoard();
+}
+
+function syncSlidersFromConfig(cfg) {
+  document.getElementById("sliderBrightness").value = cfg.brightness;
+  document.getElementById("valBrightness").textContent = `${cfg.brightness}%`;
+
+  document.getElementById("sliderContrast").value = cfg.contrast;
+  document.getElementById("valContrast").textContent = `${cfg.contrast}%`;
+
+  document.getElementById("sliderSaturation").value = cfg.saturation;
+  document.getElementById("valSaturation").textContent = `${cfg.saturation}%`;
+
+  document.getElementById("sliderWarmth").value = cfg.warmth;
+  document.getElementById("valWarmth").textContent = cfg.warmth;
+
+  document.getElementById("sliderTint").value = cfg.tint;
+  document.getElementById("valTint").textContent = cfg.tint;
+
+  document.getElementById("sliderGamma").value = cfg.gamma;
+  document.getElementById("valGamma").textContent = cfg.gamma;
+}
+
+function onColorSliderChange(key, val) {
+  if (selectedWallItemIdx === null || !activeWallConfig.items[selectedWallItemIdx]) return;
+  const item = activeWallConfig.items[selectedWallItemIdx];
+  if (!item.colorConfig) item.colorConfig = getDefaultColorConfig();
+
+  const num = parseFloat(val);
+  item.colorConfig[key] = num;
+
+  if (key === 'brightness') document.getElementById("valBrightness").textContent = `${num}%`;
+  if (key === 'contrast') document.getElementById("valContrast").textContent = `${num}%`;
+  if (key === 'saturation') document.getElementById("valSaturation").textContent = `${num}%`;
+  if (key === 'warmth') document.getElementById("valWarmth").textContent = num;
+  if (key === 'tint') document.getElementById("valTint").textContent = num;
+  if (key === 'gamma') document.getElementById("valGamma").textContent = num.toFixed(2);
+
+  updateSvgCurveFilter(selectedWallItemIdx, item.colorConfig);
+  applyCurrentColorToPreview();
+  drawCurveCanvas();
+}
+
+function switchCurveChannel(channel) {
+  activeCurveChannel = channel;
+  document.querySelectorAll(".curve-tab-btn").forEach(btn => btn.classList.remove("active"));
+  const tabEl = document.getElementById(`tabCurve${channel.charAt(0).toUpperCase() + channel.slice(1)}`);
+  if (tabEl) tabEl.classList.add("active");
+  drawCurveCanvas();
+}
+
+function resetSelectedPhotoColor() {
+  if (selectedWallItemIdx === null || !activeWallConfig.items[selectedWallItemIdx]) return;
+  const item = activeWallConfig.items[selectedWallItemIdx];
+  item.colorConfig = getDefaultColorConfig();
+  syncSlidersFromConfig(item.colorConfig);
+  updateSvgCurveFilter(selectedWallItemIdx, item.colorConfig);
+  applyCurrentColorToPreview();
+  drawCurveCanvas();
+}
+
+function applyCurrentColorToPreview() {
+  if (selectedWallItemIdx === null || !activeWallConfig.items[selectedWallItemIdx]) return;
+  const item = activeWallConfig.items[selectedWallItemIdx];
+  const previewImg = document.getElementById("curveModalPreviewImg");
+  if (previewImg) {
+    previewImg.style.filter = getColorFilterCss(item.colorConfig);
+  }
+}
+
+// Curve Canvas Drawing and Interactive Dragging
+function initCurveCanvas() {
+  const canvas = document.getElementById("rgbCurveCanvas");
+  if (!canvas) return;
+
+  canvas.onmousedown = (e) => {
+    if (selectedWallItemIdx === null || !activeWallConfig.items[selectedWallItemIdx]) return;
+    const item = activeWallConfig.items[selectedWallItemIdx];
+    const pts = item.colorConfig.curves[activeCurveChannel];
+
+    const rect = canvas.getBoundingClientRect();
+    const mouseX = (e.clientX - rect.left) / canvas.width;
+    const mouseY = 1.0 - ((e.clientY - rect.top) / canvas.height);
+
+    // Find closest point within threshold
+    let closestIdx = -1;
+    let minDist = 0.1;
+    pts.forEach((pt, pIdx) => {
+      const dist = Math.hypot(pt.x - mouseX, pt.y - mouseY);
+      if (dist < minDist) {
+        minDist = dist;
+        closestIdx = pIdx;
+      }
+    });
+
+    if (closestIdx >= 0) {
+      activeCurveDragPoint = closestIdx;
+    }
+
+    function onMouseMove(moveEvent) {
+      if (activeCurveDragPoint === null) return;
+      const mX = Math.max(0, Math.min(1, (moveEvent.clientX - rect.left) / canvas.width));
+      const mY = Math.max(0, Math.min(1, 1.0 - ((moveEvent.clientY - rect.top) / canvas.height)));
+
+      // First point (x=0) and last point (x=1) lock horizontal axis
+      if (activeCurveDragPoint === 0) {
+        pts[0].y = mY;
+      } else if (activeCurveDragPoint === pts.length - 1) {
+        pts[pts.length - 1].y = mY;
+      } else {
+        pts[activeCurveDragPoint].x = mX;
+        pts[activeCurveDragPoint].y = mY;
+      }
+
+      pts.sort((a, b) => a.x - b.x);
+      updateSvgCurveFilter(selectedWallItemIdx, item.colorConfig);
+      applyCurrentColorToPreview();
+      drawCurveCanvas();
+    }
+
+    function onMouseUp() {
+      activeCurveDragPoint = null;
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("mouseup", onMouseUp);
+    }
+
+    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("mouseup", onMouseUp);
+  };
+
+  drawCurveCanvas();
+}
+
+function drawCurveCanvas() {
+  const canvas = document.getElementById("rgbCurveCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width;
+  const H = canvas.height;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // 1. Draw Grid lines (4x4)
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+  ctx.lineWidth = 1;
+  for (let i = 1; i <= 3; i++) {
+    const p = (W / 4) * i;
+    ctx.beginPath();
+    ctx.moveTo(p, 0);
+    ctx.lineTo(p, H);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(0, p);
+    ctx.lineTo(W, p);
+    ctx.stroke();
+  }
+
+  // 2. Draw Diagonal reference line
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(0, H);
+  ctx.lineTo(W, 0);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  if (selectedWallItemIdx === null || !activeWallConfig.items[selectedWallItemIdx]) return;
+  const item = activeWallConfig.items[selectedWallItemIdx];
+  if (!item.colorConfig) item.colorConfig = getDefaultColorConfig();
+
+  const pts = item.colorConfig.curves[activeCurveChannel];
+
+  // Channel color
+  let strokeColor = "#ffffff";
+  if (activeCurveChannel === 'red') strokeColor = "#ef4444";
+  if (activeCurveChannel === 'green') strokeColor = "#22c55e";
+  if (activeCurveChannel === 'blue') strokeColor = "#3b82f6";
+
+  // 3. Draw Spline / Polyline
+  ctx.strokeStyle = strokeColor;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  pts.forEach((pt, idx) => {
+    const cx = pt.x * W;
+    const cy = (1.0 - pt.y) * H;
+    if (idx === 0) ctx.moveTo(cx, cy);
+    else ctx.lineTo(cx, cy);
+  });
+  ctx.stroke();
+
+  // 4. Draw Interactive Control Points
+  pts.forEach((pt, idx) => {
+    const cx = pt.x * W;
+    const cy = (1.0 - pt.y) * H;
+
+    ctx.fillStyle = strokeColor;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  });
 }
 
 window.addEventListener("DOMContentLoaded", initApp);
