@@ -1707,25 +1707,57 @@ let activeWallConfig = {
   items: []
 };
 
+let selectedWallItemIdx = null;
+
 function openExhibitionWallForSet(sourceType, index) {
   const set = sourceType === 'saved' ? savedSets[index] : currentSets[index];
   if (!set || !set.images || !set.images.length) return;
 
   const setName = set.name || set.suggestedName || `Set_${index + 1}`;
+  selectedWallItemIdx = null;
   
   // Check if we have an existing saved wall layout for this set
   const existingWall = savedWalls.find(w => w.setName === setName);
 
   if (existingWall) {
     activeWallConfig = JSON.parse(JSON.stringify(existingWall));
+    // Ensure all items have crop framing properties
+    activeWallConfig.items.forEach(item => {
+      if (item.cropZoom == null) item.cropZoom = 1.0;
+      if (item.cropX == null) item.cropX = 0;
+      if (item.cropY == null) item.cropY = 0;
+    });
   } else {
-    // Generate fresh default exhibition layout
+    // Generate fresh default exhibition layout with full natural proportions
     const count = set.images.length;
-    const baseWidth = count === 3 ? 420 : 320;
-    const baseHeight = count === 3 ? 290 : 220;
-    const totalSpan = count * (baseWidth + 50) - 50;
-    const startX = Math.max(100, Math.round((2400 - totalSpan) / 2));
-    const startY = Math.round((1200 - baseHeight) / 2);
+    let totalSpan = 0;
+    const items = set.images.map((img, idx) => {
+      const catItem = catalogData.find(c => c.file_name === img.file_name);
+      const isPortrait = catItem ? catItem.orientation === "portrait" : false;
+      const baseW = isPortrait ? 280 : 420;
+      const baseH = isPortrait ? 420 : 280;
+      totalSpan += (baseW + 50);
+
+      return {
+        file_name: img.file_name,
+        width: baseW,
+        height: baseH,
+        shape: "rectangle",
+        rotation: img.rotation || 0,
+        cropZoom: 1.0,
+        cropX: 0,
+        cropY: 0
+      };
+    });
+
+    totalSpan -= 50;
+    let curX = Math.max(100, Math.round((2400 - totalSpan) / 2));
+
+    items.forEach((item) => {
+      item.x = curX;
+      item.y = Math.round((1200 - item.height) / 2);
+      curX += item.width + 50;
+    });
 
     activeWallConfig = {
       id: "wall_" + Date.now(),
@@ -1733,15 +1765,7 @@ function openExhibitionWallForSet(sourceType, index) {
       bgColor: "#E8E5DF",
       wallWidth: 2400,
       wallHeight: 1200,
-      items: set.images.map((img, idx) => ({
-        file_name: img.file_name,
-        x: startX + idx * (baseWidth + 50),
-        y: startY,
-        width: baseWidth,
-        height: baseHeight,
-        shape: "rectangle",
-        rotation: img.rotation || 0
-      }))
+      items: items
     };
   }
 
@@ -1751,11 +1775,14 @@ function openExhibitionWallForSet(sourceType, index) {
   document.getElementById("exhibitionWallViewport").style.backgroundColor = activeWallConfig.bgColor;
   document.getElementById("wallModal").style.display = "flex";
 
+  // Select first item by default
+  selectWallItem(0);
   renderWallBoard();
 }
 
 function closeWallModal() {
   document.getElementById("wallModal").style.display = "none";
+  selectedWallItemIdx = null;
 }
 
 function updateWallBg(color) {
@@ -1764,22 +1791,109 @@ function updateWallBg(color) {
   document.getElementById("exhibitionWallViewport").style.backgroundColor = color;
 }
 
+function selectWallItem(idx) {
+  selectedWallItemIdx = idx;
+  const item = activeWallConfig.items[idx];
+  const controlsEl = document.getElementById("selectedImageControls");
+  const hintEl = document.getElementById("noImageSelectedHint");
+
+  if (item && controlsEl) {
+    controlsEl.style.display = "flex";
+    if (hintEl) hintEl.style.display = "none";
+    document.getElementById("selectedImageLabel").textContent = `PHOTO #${idx + 1} (${item.file_name})`;
+    document.getElementById("selectedImageShape").value = item.shape || "rectangle";
+  } else if (controlsEl) {
+    controlsEl.style.display = "none";
+    if (hintEl) hintEl.style.display = "block";
+  }
+
+  // Highlight on board
+  document.querySelectorAll(".wall-photo-node").forEach((node, nIdx) => {
+    node.classList.toggle("is-selected", nIdx === idx);
+  });
+}
+
+function applyShapeToSelected(shape) {
+  if (selectedWallItemIdx !== null && activeWallConfig.items[selectedWallItemIdx]) {
+    activeWallConfig.items[selectedWallItemIdx].shape = shape;
+    renderWallBoard();
+  }
+}
+
+function applyRotateToSelected() {
+  if (selectedWallItemIdx !== null && activeWallConfig.items[selectedWallItemIdx]) {
+    const item = activeWallConfig.items[selectedWallItemIdx];
+    item.rotation = ((item.rotation || 0) + 90) % 360;
+    renderWallBoard();
+  }
+}
+
+function applyScaleToSelected(factor) {
+  if (selectedWallItemIdx !== null && activeWallConfig.items[selectedWallItemIdx]) {
+    const item = activeWallConfig.items[selectedWallItemIdx];
+    item.width = Math.max(140, Math.min(1200, Math.round(item.width * factor)));
+    item.height = Math.max(100, Math.min(900, Math.round(item.height * factor)));
+    renderWallBoard();
+  }
+}
+
+function resetSelectedToNaturalSize() {
+  if (selectedWallItemIdx !== null && activeWallConfig.items[selectedWallItemIdx]) {
+    const item = activeWallConfig.items[selectedWallItemIdx];
+    const catItem = catalogData.find(c => c.file_name === item.file_name);
+    const isPortrait = catItem ? catItem.orientation === "portrait" : false;
+    item.width = isPortrait ? 300 : 450;
+    item.height = isPortrait ? 450 : 300;
+    item.cropZoom = 1.0;
+    item.cropX = 0;
+    item.cropY = 0;
+    renderWallBoard();
+  }
+}
+
+function applyCropZoomToSelected(delta) {
+  if (selectedWallItemIdx !== null && activeWallConfig.items[selectedWallItemIdx]) {
+    const item = activeWallConfig.items[selectedWallItemIdx];
+    item.cropZoom = Math.max(1.0, Math.min(4.0, Math.round(((item.cropZoom || 1.0) + delta) * 100) / 100));
+    renderWallBoard();
+  }
+}
+
+function resetCropOnSelected() {
+  if (selectedWallItemIdx !== null && activeWallConfig.items[selectedWallItemIdx]) {
+    const item = activeWallConfig.items[selectedWallItemIdx];
+    item.cropZoom = 1.0;
+    item.cropX = 0;
+    item.cropY = 0;
+    renderWallBoard();
+  }
+}
+
 function resetWallArrangement() {
   if (!activeWallConfig.items.length) return;
   const count = activeWallConfig.items.length;
-  const baseWidth = count === 3 ? 420 : 320;
-  const baseHeight = count === 3 ? 290 : 220;
-  const totalSpan = count * (baseWidth + 50) - 50;
-  const startX = Math.max(100, Math.round((2400 - totalSpan) / 2));
-  const startY = Math.round((1200 - baseHeight) / 2);
+  let totalSpan = 0;
 
-  activeWallConfig.items.forEach((item, idx) => {
-    item.x = startX + idx * (baseWidth + 50);
-    item.y = startY;
-    item.width = baseWidth;
-    item.height = baseHeight;
+  activeWallConfig.items.forEach(item => {
+    const catItem = catalogData.find(c => c.file_name === item.file_name);
+    const isPortrait = catItem ? catItem.orientation === "portrait" : false;
+    item.width = isPortrait ? 280 : 420;
+    item.height = isPortrait ? 420 : 280;
     item.shape = "rectangle";
     item.rotation = 0;
+    item.cropZoom = 1.0;
+    item.cropX = 0;
+    item.cropY = 0;
+    totalSpan += item.width + 50;
+  });
+
+  totalSpan -= 50;
+  let curX = Math.max(100, Math.round((2400 - totalSpan) / 2));
+
+  activeWallConfig.items.forEach(item => {
+    item.x = curX;
+    item.y = Math.round((1200 - item.height) / 2);
+    curX += item.width + 50;
   });
 
   renderWallBoard();
@@ -1791,7 +1905,7 @@ function renderWallBoard() {
 
   activeWallConfig.items.forEach((item, idx) => {
     const node = document.createElement("div");
-    node.className = "wall-photo-node";
+    node.className = `wall-photo-node ${idx === selectedWallItemIdx ? 'is-selected' : ''}`;
     node.style.left = `${item.x}px`;
     node.style.top = `${item.y}px`;
     node.style.width = `${item.width}px`;
@@ -1800,60 +1914,63 @@ function renderWallBoard() {
 
     const maskClass = `mask-${item.shape || 'rectangle'}`;
     const rot = item.rotation || 0;
+    const zoom = Math.max(1.0, item.cropZoom || 1.0);
+    const cropX = item.cropX || 0;
+    const cropY = item.cropY || 0;
+
+    const imgTransform = `transform: translate(${cropX}px, ${cropY}px) rotate(${rot}deg) scale(${zoom});`;
 
     node.innerHTML = `
-      <div class="wall-node-controls">
-        <select onchange="updateWallItemShape(${idx}, this.value)">
-          <option value="rectangle" ${item.shape === 'rectangle' ? 'selected' : ''}>Rectangle</option>
-          <option value="arch" ${item.shape === 'arch' ? 'selected' : ''}>Arch Cut</option>
-          <option value="circle" ${item.shape === 'circle' ? 'selected' : ''}>Circle</option>
-          <option value="oval" ${item.shape === 'oval' ? 'selected' : ''}>Oval</option>
-          <option value="pill" ${item.shape === 'pill' ? 'selected' : ''}>Pill</option>
-          <option value="hexagon" ${item.shape === 'hexagon' ? 'selected' : ''}>Hexagon</option>
-          <option value="soft" ${item.shape === 'soft' ? 'selected' : ''}>Soft (24px)</option>
-        </select>
-        <button title="Rotate 90°" onclick="rotateWallItem(${idx})">↻</button>
-        <button title="Make Smaller" onclick="scaleWallItem(${idx}, 0.85)">−</button>
-        <button title="Make Larger" onclick="scaleWallItem(${idx}, 1.15)">+</button>
-      </div>
       <div class="wall-photo-inner ${maskClass}">
-        <img src="/image/${encodeURIComponent(item.file_name)}" alt="${item.file_name}" style="transform: rotate(${rot}deg);" />
+        <img 
+          src="/image/${encodeURIComponent(item.file_name)}" 
+          alt="${item.file_name}" 
+          class="wall-draggable-crop"
+          style="${imgTransform}" 
+          title="Drag image to crop/pan • Mouse wheel to zoom crop"
+        />
       </div>
-      <div class="wall-resize-handle" onmousedown="initResizeWallItem(event, ${idx})"></div>
+      <div class="wall-resize-handle" title="Drag to resize print frame" onmousedown="initResizeWallItem(event, ${idx})"></div>
     `;
 
-    // Attach Free Dragging
-    node.onmousedown = (e) => initDragWallItem(e, idx, node);
+    // Click to select
+    node.onclick = (e) => {
+      e.stopPropagation();
+      selectWallItem(idx);
+    };
+
+    // Attach Free Move on Frame Box
+    node.onmousedown = (e) => {
+      if (e.target.classList.contains('wall-resize-handle')) return;
+      selectWallItem(idx);
+      // If holding Alt/Shift or clicking outside image, drag the whole frame
+      if (e.altKey || e.shiftKey || e.target.classList.contains('wall-photo-inner') || e.target.classList.contains('wall-photo-node')) {
+        initDragWallItem(e, idx, node);
+      } else {
+        // Drag photo inside frame for cropping pan
+        initCropPanWallItem(e, idx, node);
+      }
+    };
+
+    // Wheel zoom crop inside frame
+    node.onwheel = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      selectWallItem(idx);
+      const delta = e.deltaY < 0 ? 0.12 : -0.12;
+      item.cropZoom = Math.max(1.0, Math.min(4.5, Math.round(((item.cropZoom || 1.0) + delta) * 100) / 100));
+      const imgEl = node.querySelector('img.wall-draggable-crop');
+      if (imgEl) {
+        imgEl.style.transform = `translate(${item.cropX || 0}px, ${item.cropY || 0}px) rotate(${item.rotation || 0}deg) scale(${item.cropZoom})`;
+      }
+    };
+
     board.appendChild(node);
   });
 }
 
-function updateWallItemShape(idx, shape) {
-  if (activeWallConfig.items[idx]) {
-    activeWallConfig.items[idx].shape = shape;
-    renderWallBoard();
-  }
-}
-
-function rotateWallItem(idx) {
-  if (activeWallConfig.items[idx]) {
-    activeWallConfig.items[idx].rotation = ((activeWallConfig.items[idx].rotation || 0) + 90) % 360;
-    renderWallBoard();
-  }
-}
-
-function scaleWallItem(idx, factor) {
-  const item = activeWallConfig.items[idx];
-  if (!item) return;
-  item.width = Math.max(140, Math.min(1000, Math.round(item.width * factor)));
-  item.height = Math.max(100, Math.min(800, Math.round(item.height * factor)));
-  renderWallBoard();
-}
-
+// Drag entire picture frame across exhibition wall
 function initDragWallItem(e, idx, node) {
-  if (e.target.closest('.wall-node-controls') || e.target.classList.contains('wall-resize-handle')) {
-    return;
-  }
   if (e.button !== 0) return;
   e.preventDefault();
 
@@ -1883,11 +2000,44 @@ function initDragWallItem(e, idx, node) {
   window.addEventListener("mouseup", onMouseUp);
 }
 
+// Pan & crop photo within the frame
+function initCropPanWallItem(e, idx, node) {
+  if (e.button !== 0) return;
+  e.preventDefault();
+
+  const item = activeWallConfig.items[idx];
+  const imgEl = node.querySelector('img.wall-draggable-crop');
+  const startMouseX = e.clientX;
+  const startMouseY = e.clientY;
+  const startCropX = item.cropX || 0;
+  const startCropY = item.cropY || 0;
+
+  function onMouseMove(moveEvent) {
+    const dx = moveEvent.clientX - startMouseX;
+    const dy = moveEvent.clientY - startMouseY;
+    item.cropX = Math.round(startCropX + dx);
+    item.cropY = Math.round(startCropY + dy);
+    if (imgEl) {
+      imgEl.style.transform = `translate(${item.cropX}px, ${item.cropY}px) rotate(${item.rotation || 0}deg) scale(${item.cropZoom || 1.0})`;
+    }
+  }
+
+  function onMouseUp() {
+    window.removeEventListener("mousemove", onMouseMove);
+    window.removeEventListener("mouseup", onMouseUp);
+  }
+
+  window.addEventListener("mousemove", onMouseMove);
+  window.addEventListener("mouseup", onMouseUp);
+}
+
+// Resize print dimensions via corner handle
 function initResizeWallItem(e, idx) {
   if (e.button !== 0) return;
   e.preventDefault();
   e.stopPropagation();
 
+  selectWallItem(idx);
   const item = activeWallConfig.items[idx];
   const startMouseX = e.clientX;
   const startMouseY = e.clientY;
@@ -1899,7 +2049,7 @@ function initResizeWallItem(e, idx) {
 
   function onMouseMove(moveEvent) {
     const dw = moveEvent.clientX - startMouseX;
-    let newW = Math.max(120, Math.min(1100, Math.round(startW + dw)));
+    let newW = Math.max(140, Math.min(1200, Math.round(startW + dw)));
     let newH = Math.round(newW / aspectRatio);
 
     item.width = newW;

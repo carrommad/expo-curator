@@ -1,6 +1,7 @@
 # Project Start
 > **Target:** c:/Users/cromero/Desktop/expo
 
+- 2026-10-06T01:33:00+02:00: Relocated exhibition wall photo controls (shape, scale, 1:1 natural fit, rotate 90, crop-zoom, crop reset) to top toolbar beside wall tone, enabled full natural aspect ratio display without squashing, added interactive drag crop-panning and wheel zooming inside frames, and persisted configs to output/saved_exhibition_walls.json and .csv. Status: Done.
 - 2026-10-06T01:15:00+02:00: Created 1-click Windows desktop shortcut ('Expo Curator.lnk') and automated startup script ('start_curator.bat') to launch server and open curator in browser directly. Status: Done.
 - 2026-10-06T01:25:00+02:00: Added Exhibition Wall Studio modal to live and saved sets with free mouse drag positioning, corner resizing, aspect ratio preservation, geometric shape masks, custom wall background color picker, and persistent disk sync (output/saved_exhibition_walls.json and .csv). Status: Done.
 - 2026-10-06T01:16:00+02:00: Created 1-click launcher 'Curator.bat' on Windows Desktop to instantly boot the server and open Curator Studio in the browser. Status: Done.

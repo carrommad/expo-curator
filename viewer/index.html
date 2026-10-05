@@ -293,6 +293,49 @@
               <button class="color-preset-chip" style="background:#8C8D8E;" title="Concrete Gray" onclick="updateWallBg('#8C8D8E')"></button>
               <button class="color-preset-chip" style="background:#232528;" title="Exhibition Charcoal" onclick="updateWallBg('#232528')"></button>
             </div>
+
+            <!-- Divider -->
+            <div class="wall-toolbar-divider"></div>
+
+            <!-- Selected Image Controls (Dynamic) -->
+            <div id="selectedImageControls" class="wall-selected-controls" style="display:none;">
+              <span id="selectedImageLabel" class="selected-img-tag">Photo Selected</span>
+              
+              <div class="wall-tool-item">
+                <label>Shape:</label>
+                <select id="selectedImageShape" onchange="applyShapeToSelected(this.value)">
+                  <option value="rectangle">Rectangle</option>
+                  <option value="arch">Arch Vault</option>
+                  <option value="circle">Circle</option>
+                  <option value="oval">Oval</option>
+                  <option value="pill">Stadium / Pill</option>
+                  <option value="hexagon">Hexagon</option>
+                  <option value="soft">Soft (24px)</option>
+                </select>
+              </div>
+
+              <div class="wall-tool-item">
+                <label>Size:</label>
+                <button class="btn-tool-sm" title="Smaller print" onclick="applyScaleToSelected(0.85)">−</button>
+                <button class="btn-tool-sm" title="Larger print" onclick="applyScaleToSelected(1.15)">+</button>
+                <button class="btn-tool-sm" title="Reset to natural proportion size" onclick="resetSelectedToNaturalSize()">1:1 Fit</button>
+              </div>
+
+              <div class="wall-tool-item">
+                <label>Rotate:</label>
+                <button class="btn-tool-sm" title="Rotate 90 degrees" onclick="applyRotateToSelected()">↻ 90°</button>
+              </div>
+
+              <div class="wall-tool-item">
+                <label>Crop Zoom:</label>
+                <button class="btn-tool-sm" title="Zoom out crop (down to 1.0 minimum)" onclick="applyCropZoomToSelected(-0.15)">−</button>
+                <button class="btn-tool-sm" title="Zoom in crop" onclick="applyCropZoomToSelected(0.15)">+</button>
+                <button class="btn-tool-sm" title="Reset crop to full uncropped photo" onclick="resetCropOnSelected()">Reset</button>
+              </div>
+            </div>
+            <div id="noImageSelectedHint" style="font-size:0.8rem;color:var(--text-muted);font-style:italic;">
+              Click any photo to adjust shape, print size, or zoom crop
+            </div>
           </div>
 
           <div class="wall-toolbar-right">

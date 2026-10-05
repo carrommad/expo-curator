@@ -836,5 +836,216 @@
         "book_sequence_index": 160
       }
     ]
+  },
+  {
+    "id": 1791243049312,
+    "name": "Triptych_CHROMATIC_green_#5 (Copy)",
+    "strategy": "chromatic",
+    "group_size": 3,
+    "saved_at": "2026-10-05T23:30:49.312Z",
+    "images": [
+      {
+        "file_name": "P1030807.JPG",
+        "dominant_hue": 94,
+        "dominant_saturation": 0.243,
+        "dominant_value": 0.145,
+        "mean_hue": 76.54,
+        "mean_saturation": 0.392,
+        "mean_brightness": 0.454,
+        "dominant_rgb": [
+          32.4,
+          37.7,
+          28.1
+        ],
+        "is_monochrome": false,
+        "color_bucket": "green",
+        "color_sort_key": 94,
+        "aspect_ratio": 0.75,
+        "orientation": "portrait",
+        "edge_density": 0.0309,
+        "num_contours": 30,
+        "num_significant_contours": 0,
+        "circularity": 0,
+        "solidity": 0,
+        "shape_complexity": 6.09,
+        "shape_category": "moderate / structured",
+        "full_path": "P1030807.JPG",
+        "tags": [
+          "all_filtered"
+        ],
+        "book_sequence_index": 158
+      },
+      {
+        "file_name": "DSC00187.JPG",
+        "dominant_hue": 240,
+        "dominant_saturation": 0.184,
+        "dominant_value": 0.149,
+        "mean_hue": 217.64,
+        "mean_saturation": 0.309,
+        "mean_brightness": 0.577,
+        "dominant_rgb": [
+          31.5,
+          31.9,
+          38.8
+        ],
+        "is_monochrome": false,
+        "color_bucket": "blue",
+        "color_sort_key": 240,
+        "aspect_ratio": 1.5,
+        "orientation": "landscape",
+        "edge_density": 0.0586,
+        "num_contours": 103,
+        "num_significant_contours": 0,
+        "circularity": 0,
+        "solidity": 0,
+        "shape_complexity": 16.16,
+        "shape_category": "dense / intricate",
+        "full_path": "DSC00187.JPG",
+        "tags": [
+          "all_filtered",
+          "fidel"
+        ],
+        "book_sequence_index": 289
+      },
+      {
+        "file_name": "P1040178.JPG",
+        "dominant_hue": 94,
+        "dominant_saturation": 0.565,
+        "dominant_value": 0.216,
+        "mean_hue": 103.6,
+        "mean_saturation": 0.406,
+        "mean_brightness": 0.513,
+        "dominant_rgb": [
+          37.8,
+          55.8,
+          24
+        ],
+        "is_monochrome": false,
+        "color_bucket": "green",
+        "color_sort_key": 94,
+        "aspect_ratio": 1.333,
+        "orientation": "landscape",
+        "edge_density": 0.0698,
+        "num_contours": 106,
+        "num_significant_contours": 0,
+        "circularity": 0,
+        "solidity": 0,
+        "shape_complexity": 17.58,
+        "shape_category": "dense / intricate",
+        "full_path": "P1040178.JPG",
+        "tags": [
+          "all_filtered",
+          "fidel"
+        ],
+        "book_sequence_index": 160
+      }
+    ]
+  },
+  {
+    "id": 1791242727391,
+    "name": "Triptych_CHROMATIC_red_#1",
+    "strategy": "chromatic",
+    "group_size": 3,
+    "saved_at": "2026-10-05T23:25:27.391Z",
+    "images": [
+      {
+        "file_name": "DSC02972.JPG",
+        "dominant_hue": 12,
+        "dominant_saturation": 0.557,
+        "dominant_value": 0.035,
+        "mean_hue": 40.88,
+        "mean_saturation": 0.351,
+        "mean_brightness": 0.342,
+        "dominant_rgb": [
+          9.6,
+          6,
+          4.6
+        ],
+        "is_monochrome": false,
+        "color_bucket": "red",
+        "color_sort_key": 12,
+        "aspect_ratio": 1.5,
+        "orientation": "landscape",
+        "edge_density": 0.019,
+        "num_contours": 20,
+        "num_significant_contours": 0,
+        "circularity": 0,
+        "solidity": 0,
+        "shape_complexity": 3.9,
+        "shape_category": "minimal / smooth",
+        "full_path": "DSC02972.JPG",
+        "tags": [
+          "all_filtered",
+          "fidel",
+          "selection"
+        ],
+        "book_sequence_index": 23
+      },
+      {
+        "file_name": "DSC02671.JPG",
+        "dominant_hue": 12,
+        "dominant_saturation": 0.502,
+        "dominant_value": 0.039,
+        "mean_hue": 61.95,
+        "mean_saturation": 0.48,
+        "mean_brightness": 0.193,
+        "dominant_rgb": [
+          10.4,
+          6.5,
+          5.5
+        ],
+        "is_monochrome": false,
+        "color_bucket": "red",
+        "color_sort_key": 12,
+        "aspect_ratio": 1.5,
+        "orientation": "landscape",
+        "edge_density": 0.0181,
+        "num_contours": 25,
+        "num_significant_contours": 0,
+        "circularity": 0,
+        "solidity": 0,
+        "shape_complexity": 4.31,
+        "shape_category": "minimal / smooth",
+        "full_path": "DSC02671.JPG",
+        "tags": [
+          "all_filtered",
+          "fidel"
+        ],
+        "book_sequence_index": 24
+      },
+      {
+        "file_name": "DSC03000.JPG",
+        "dominant_hue": 12,
+        "dominant_saturation": 0.624,
+        "dominant_value": 0.031,
+        "mean_hue": 101.27,
+        "mean_saturation": 0.415,
+        "mean_brightness": 0.322,
+        "dominant_rgb": [
+          8.2,
+          4.9,
+          3.1
+        ],
+        "is_monochrome": false,
+        "color_bucket": "red",
+        "color_sort_key": 12,
+        "aspect_ratio": 1.5,
+        "orientation": "landscape",
+        "edge_density": 0.0386,
+        "num_contours": 65,
+        "num_significant_contours": 0,
+        "circularity": 0,
+        "solidity": 0,
+        "shape_complexity": 10.36,
+        "shape_category": "moderate / structured",
+        "full_path": "DSC03000.JPG",
+        "tags": [
+          "all_filtered",
+          "fidel",
+          "fidel"
+        ],
+        "book_sequence_index": 25
+      }
+    ]
   }
 ]
