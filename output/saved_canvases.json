@@ -1,0 +1,29 @@
+[
+  {
+    "id": "canvas_1_1791236670466",
+    "title": "OPEN SPREAD 01-02",
+    "pageNumberLeft": 1,
+    "pageNumberRight": 2,
+    "layoutMode": "hero-duo",
+    "shapeMask": "rectangle",
+    "bgColor": "#F4F1EA",
+    "titleText": "COMPOSITION 01",
+    "descText": "Studies in chromatic tonal progression, exploring shape geometry, framing rhythm, and negative space across the double-page spread.",
+    "images": [
+      "DSC00472.JPG",
+      "DSC00439.JPG",
+      "DSC00528.JPG",
+      "DSC00462.JPG",
+      "DSC00938.JPG"
+    ],
+    "framing": {
+      "img_2": {
+        "x": 0,
+        "y": 0,
+        "scale": 1,
+        "rotation": 180
+      }
+    },
+    "saved_at": "2026-10-05T22:19:08.380Z"
+  }
+]

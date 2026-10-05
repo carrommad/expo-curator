@@ -1,0 +1,18 @@
+[project]
+name = "expo"
+version = "0.1.0"
+description = "Image classification by color gradient and shapes for book curation"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "opencv-python-headless>=4.10.0",
+    "numpy>=2.0.0",
+    "pillow>=10.4.0",
+    "scikit-learn>=1.5.0",
+    "pandas>=2.2.0",
+    "tqdm>=4.66.0",
+]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"

@@ -1,0 +1,16 @@
+{
+  "typography": {
+    "fontFamilyTitle": "'Space Grotesk', serif",
+    "fontFamilyBody": "'Plus Jakarta Sans', sans-serif",
+    "titleTracking": "0.15em",
+    "titleCase": "uppercase",
+    "fontSizeTitlePt": 18,
+    "fontSizeBodyPt": 10
+  },
+  "layoutConfig": {
+    "coverTitle": "PHOTO ALBUM BOOK",
+    "authorName": "C. ROMERO",
+    "subtitle": "A Curated Visual Progression by Hue & Form"
+  },
+  "imagesContent": {}
+}

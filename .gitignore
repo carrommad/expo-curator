@@ -1,0 +1,33 @@
+# Python environment & caches
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Image binaries, assets, and backups (DO NOT COMMIT)
+images/
+images_backup/
+output/book_sequence/
+output/saved_booklet_canvases/
+*.JPG
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.gif
+*.raw
+*.CR2
+*.NEF
+*.ARW
+
+# OS, editor & IDE files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log

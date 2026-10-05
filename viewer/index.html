@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expo Image Curation & Exhibition Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <span class="logo-badge">EXPO</span>
+        <div class="title-group">
+          <h1>Curator Studio</h1>
+          <p class="subtitle">Exhibition Sets & 2-Page Canvas Booklet Publisher</p>
+        </div>
+      </div>
+      <div class="header-stats" id="statsBar">
+        <div class="stat-pill"><span class="stat-num" id="statTotal">0</span> images</div>
+        <div class="stat-pill"><span class="stat-num" id="statSaved">0</span> saved sets</div>
+        <div class="stat-pill"><span class="stat-num" id="statSavedCanvases">0</span> saved canvases</div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs">
+      <button class="tab-btn active" id="tabBookletBtn" onclick="switchTab('booklet')">
+        📖 2-Page Canvas Studio (Booklet)
+      </button>
+      <button class="tab-btn" id="tabSavedCanvasesBtn" onclick="switchTab('savedCanvases')">
+        🖼️ Saved Canvases (<span id="tabSavedCanvasesCount">0</span>)
+      </button>
+      <button class="tab-btn" id="tabMuseumBtn" onclick="switchTab('museum')">
+        🏛️ Museum & Sets (3 / 5 Photos)
+      </button>
+      <button class="tab-btn" id="tabSavedBtn" onclick="switchTab('saved')">
+        ⭐ Saved Exhibition Sets (<span id="tabSavedCount">0</span>)
+      </button>
+      <button class="tab-btn" id="tabAnalyticsBtn" onclick="switchTab('analytics')">
+        📊 Visual Analytics & Charts
+      </button>
+      <button class="tab-btn" id="tabGalleryBtn" onclick="switchTab('gallery')">
+        🖼️ Catalog Gallery
+      </button>
+    </nav>
+
+    <!-- Main Content Views -->
+    <main class="content-container">
+
+      <!-- SECTION 1: 2-PAGE CANVAS STUDIO -->
+      <section id="viewBooklet" class="view-panel active">
+        <!-- Canvas Studio Toolbar -->
+        <div class="panel-toolbar">
+          <div class="controls-left">
+            <button class="btn btn-primary" onclick="addNewBlankCanvas()">
+              ➕ Add New 2-Page Canvas
+            </button>
+            <div class="filter-dropdown">
+              <label for="bookletFontTitle">Editorial Font:</label>
+              <select id="bookletFontTitle" onchange="updateGlobalBookletFont()">
+                <option value="'Space Grotesk', sans-serif">Space Grotesk (Modern Editorial)</option>
+                <option value="'Cinzel', serif">Cinzel (Museum Classical Serif)</option>
+                <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans (Clean Minimalist)</option>
+              </select>
+            </div>
+            <div class="filter-dropdown">
+              <label for="filterColorTones">Populate by Hue:</label>
+              <select id="filterColorTones" onchange="generateCanvasesFromHue(this.value)">
+                <option value="all">Color Flow (Full Spectrum)</option>
+                <option value="red">Red Harmony</option>
+                <option value="orange">Orange Harmony</option>
+                <option value="yellow">Yellow Harmony</option>
+                <option value="green">Green Harmony</option>
+                <option value="blue">Blue Harmony</option>
+                <option value="purple">Purple Harmony</option>
+                <option value="monochrome">Monochrome Tonal</option>
+              </select>
+            </div>
+          </div>
+          <div class="controls-right">
+            <button class="btn btn-ghost" onclick="exportBookletManifest()">
+              📑 Export Production Manifest (JSON)
+            </button>
+          </div>
+        </div>
+
+        <!-- 2-Page Canvases Stream -->
+        <div class="canvases-stream" id="canvasesContainer"></div>
+      </section>
+
+      <!-- SECTION 2: SAVED CANVASES REPOSITORY -->
+      <section id="viewSavedCanvases" class="view-panel">
+        <div class="panel-toolbar">
+          <div class="controls-left">
+            <h3 style="font-size:1.05rem;">Booklet Selected Canvases</h3>
+            <span style="font-size:0.85rem;color:var(--text-muted);" id="savedCanvasesSubtext">0 canvases stored</span>
+          </div>
+          <div class="controls-right">
+            <button class="btn btn-primary" onclick="exportSavedCanvasesFolders()">
+              📂 Export Saved Canvases to Folders
+            </button>
+            <button class="btn btn-ghost" onclick="exportSavedCanvasesJson()">
+              💾 Download Manifest (JSON)
+            </button>
+          </div>
+        </div>
+
+        <div id="savedCanvasesContainer" class="canvases-stream"></div>
+      </section>
+
+      <!-- SECTION 3: MUSEUM & SETS -->
+      <section id="viewMuseum" class="view-panel">
+        <div class="panel-toolbar">
+          <div class="controls-left">
+            <div class="btn-group">
+              <button class="btn btn-secondary active" id="mode3Btn" onclick="setGroupSize(3)">3-Photo Triptychs</button>
+              <button class="btn btn-secondary" id="mode5Btn" onclick="setGroupSize(5)">5-Photo Sets</button>
+            </div>
+            <div class="filter-dropdown">
+              <label for="setHarmony">Curatorial Strategy:</label>
+              <select id="setHarmony" onchange="generateSets()">
+                <option value="chromatic">Smooth Color Gradient Flow</option>
+                <option value="monochrome">Monochrome Tonal Progression</option>
+                <option value="contrast">Complementary Color Contrast</option>
+                <option value="shape">Shape Symmetry & Geometric Rhythm</option>
+                <option value="random">Dynamic Eclectic Mix</option>
+              </select>
+            </div>
+            <div class="filter-dropdown">
+              <label for="setFilterTag">Tag Filter:</label>
+              <select id="setFilterTag" onchange="generateSets()">
+                <option value="all">All Photos (481)</option>
+                <option value="selection">Selection Only</option>
+                <option value="fidel">Fidel Only</option>
+                <option value="mini">Mini Only</option>
+              </select>
+            </div>
+          </div>
+          <div class="controls-right">
+            <button class="btn btn-primary" id="regenFullBtn" onclick="generateSets()">
+              ✨ Generate New Full Set
+            </button>
+          </div>
+        </div>
+
+        <div class="excluded-banner" id="excludedBanner" style="display: none;">
+          <span>Excluded photos from current generator: <strong id="excludedCount">0</strong></span>
+          <button class="link-btn" onclick="clearExcluded()">Restore all excluded</button>
+        </div>
+
+        <div id="setsContainer" class="sets-grid"></div>
+      </section>
+
+      <!-- SECTION 4: SAVED SETS -->
+      <section id="viewSaved" class="view-panel">
+        <div class="panel-toolbar">
+          <div class="controls-left">
+            <h3 style="font-size:1.05rem;">Saved Exhibition Compositions</h3>
+            <span style="font-size:0.85rem;color:var(--text-muted);" id="savedSubtext">0 compositions saved</span>
+          </div>
+          <div class="controls-right">
+            <button class="btn btn-primary" onclick="exportSavedSetsFolders()">
+              📂 Export Sets to Folders on Disk
+            </button>
+            <button class="btn btn-ghost" onclick="exportSavedSetsJson()">
+              💾 Download JSON Manifest
+            </button>
+          </div>
+        </div>
+
+        <div id="savedSetsContainer" class="sets-grid"></div>
+      </section>
+
+      <!-- SECTION 5: ANALYTICS & CHARTS -->
+      <section id="viewAnalytics" class="view-panel">
+        <div class="analytics-grid">
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3>Color Wheel Distribution</h3>
+              <p>Image count clustered along the 360° chromatic hue circle</p>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="colorWheelChart"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3>Geometric Shape Complexity</h3>
+              <p>Contour density vs. Edge structure classifications</p>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="shapeComplexityChart"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3>Orientation & Aspect Ratios</h3>
+              <p>Landscape, Portrait, and Square framing distribution</p>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="orientationChart"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3>Tag Overlap Breakdown</h3>
+              <p>Selection, Fidel, Mini, and All Filtered collections</p>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="tagsChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 6: CATALOG GALLERY -->
+      <section id="viewGallery" class="view-panel">
+        <div class="panel-toolbar">
+          <div class="search-input-wrap">
+            <input type="text" id="gallerySearch" placeholder="Search filename, tag, color bucket..." oninput="filterGallery()" />
+          </div>
+          <div class="filter-dropdown">
+            <select id="galleryBucketFilter" onchange="filterGallery()">
+              <option value="all">All Colors</option>
+              <option value="red">Red</option>
+              <option value="orange">Orange</option>
+              <option value="yellow">Yellow</option>
+              <option value="green">Green</option>
+              <option value="blue">Blue</option>
+              <option value="purple">Purple</option>
+              <option value="monochrome">Monochrome</option>
+            </select>
+          </div>
+          <div class="filter-dropdown">
+            <select id="galleryShapeFilter" onchange="filterGallery()">
+              <option value="all">All Shape Classes</option>
+              <option value="minimal / smooth">Minimal / Smooth</option>
+              <option value="moderate / structured">Moderate / Structured</option>
+              <option value="dense / intricate">Dense / Intricate</option>
+            </select>
+          </div>
+          <div class="filter-dropdown">
+            <select id="gallerySort" onchange="sortGallery()">
+              <option value="sequence">Book Sequence (Gradient -> Shapes)</option>
+              <option value="hue">Dominant Hue (0° - 360°)</option>
+              <option value="complexity">Shape Complexity (Low - High)</option>
+              <option value="brightness">Brightness (Dark - Light)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="gallery-grid" id="galleryContainer"></div>
+      </section>
+    </main>
+
+    <!-- Modal for Detailed Inspect -->
+    <div id="detailModal" class="modal-backdrop" onclick="closeModal(event)">
+      <div class="modal-card" onclick="event.stopPropagation()">
+        <button class="modal-close-btn" onclick="closeModal()">&times;</button>
+        <div class="modal-body" id="modalBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
