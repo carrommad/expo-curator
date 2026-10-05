@@ -1708,6 +1708,33 @@ let activeWallConfig = {
 };
 
 let selectedWallItemIdx = null;
+let wallInteractionMode = 'crop'; // 'crop' or 'move'
+
+function setWallInteractionMode(mode) {
+  wallInteractionMode = mode;
+  const moveBtn = document.getElementById("wallModeMoveBtn");
+  const cropBtn = document.getElementById("wallModeCropBtn");
+  const viewport = document.getElementById("exhibitionWallViewport");
+
+  if (moveBtn) moveBtn.classList.toggle("active", mode === 'move');
+  if (cropBtn) cropBtn.classList.toggle("active", mode === 'crop');
+  if (viewport) viewport.classList.toggle("wall-mode-move", mode === 'move');
+}
+
+// Global listener for Ctrl key to show move cursor and enable instant move
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Control") {
+    const viewport = document.getElementById("exhibitionWallViewport");
+    if (viewport) viewport.classList.add("wall-ctrl-held");
+  }
+});
+
+window.addEventListener("keyup", (e) => {
+  if (e.key === "Control") {
+    const viewport = document.getElementById("exhibitionWallViewport");
+    if (viewport) viewport.classList.remove("wall-ctrl-held");
+  }
+});
 
 function openExhibitionWallForSet(sourceType, index) {
   const set = sourceType === 'saved' ? savedSets[index] : currentSets[index];
@@ -1944,12 +1971,21 @@ function renderWallBoard() {
       selectWallItem(idx);
     };
 
-    // Attach Free Move on Frame Box
+    // Attach Free Move on Frame Box or Internal Crop Pan
     node.onmousedown = (e) => {
       if (e.target.classList.contains('wall-resize-handle')) return;
       selectWallItem(idx);
-      // If holding Alt/Shift or clicking frame border, drag whole frame
-      if (e.altKey || e.shiftKey || e.target.classList.contains('wall-photo-inner') || e.target.classList.contains('wall-photo-node')) {
+      // Move whole frame across wall if:
+      // 1. Ctrl / Cmd key is pressed, OR
+      // 2. Alt / Shift key is pressed, OR
+      // 3. Move mode is active on top toolbar, OR
+      // 4. Clicked on frame container directly
+      const shouldMoveFrame = e.ctrlKey || e.metaKey || e.altKey || e.shiftKey ||
+                              wallInteractionMode === 'move' ||
+                              e.target.classList.contains('wall-photo-inner') ||
+                              e.target.classList.contains('wall-photo-node');
+
+      if (shouldMoveFrame) {
         initDragWallItem(e, idx, node);
       } else {
         // Drag photo inside frame for cropping pan

@@ -297,6 +297,19 @@
             <!-- Divider -->
             <div class="wall-toolbar-divider"></div>
 
+            <!-- Interaction Mode Toggle: Move Frame vs Crop Photo -->
+            <div class="wall-mode-toggle">
+              <button id="wallModeMoveBtn" class="btn-mode-toggle" title="Move picture frames across the wall (Shortcut: hold Ctrl)" onclick="setWallInteractionMode('move')">
+                <span class="mode-icon">✥</span> Move
+              </button>
+              <button id="wallModeCropBtn" class="btn-mode-toggle active" title="Pan and crop inside the picture frame" onclick="setWallInteractionMode('crop')">
+                <span class="mode-icon">✂</span> Crop
+              </button>
+            </div>
+
+            <!-- Divider -->
+            <div class="wall-toolbar-divider"></div>
+
             <!-- Selected Image Controls (Dynamic) -->
             <div id="selectedImageControls" class="wall-selected-controls" style="display:none;">
               <span id="selectedImageLabel" class="selected-img-tag">Photo Selected</span>

@@ -1195,6 +1195,44 @@ body {
   margin: 0 0.5rem;
 }
 
+/* Tool Mode Toggle */
+.wall-mode-toggle {
+  display: flex;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.btn-mode-toggle {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 5px 11px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.15s ease;
+}
+
+.btn-mode-toggle:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.btn-mode-toggle.active {
+  background: var(--accent-primary);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
+}
+
+.mode-icon {
+  font-size: 0.95rem;
+}
+
 .wall-selected-controls {
   display: flex;
   align-items: center;
@@ -1302,4 +1340,11 @@ body {
 
 .wall-photo-node img.wall-draggable-crop:active {
   cursor: grabbing;
+}
+
+.wall-mode-move .wall-photo-node img.wall-draggable-crop,
+.wall-ctrl-held .wall-photo-node img.wall-draggable-crop,
+.wall-mode-move .wall-photo-node,
+.wall-ctrl-held .wall-photo-node {
+  cursor: move !important;
 }
