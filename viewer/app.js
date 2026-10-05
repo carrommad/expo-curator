@@ -2296,27 +2296,78 @@ function updateSvgCurveFilter(idx, cfg) {
   `;
 }
 
-function buildInterpolatedCurveTable(pts, gamma = 1.0) {
-  // Sort points by x
+// Monotone Cubic Spline Interpolation (Fritsch-Carlson)
+function createMonotoneCubicSpline(pts) {
+  const n = pts.length;
+  if (n === 0) return (x) => x;
+  if (n === 1) return () => pts[0].y;
+  
+  // Sort points
   const sorted = [...pts].sort((a, b) => a.x - b.x);
+  const xs = sorted.map(p => p.x);
+  const ys = sorted.map(p => p.y);
+
+  // Consecutive slopes
+  const dxs = [];
+  const ms = [];
+  for (let i = 0; i < n - 1; i++) {
+    const dx = xs[i + 1] - xs[i];
+    const dy = ys[i + 1] - ys[i];
+    dxs.push(dx);
+    ms.push(dx === 0 ? 0 : dy / dx);
+  }
+
+  // Tangents at control points
+  const c1s = [ms[0]];
+  for (let i = 0; i < dxs.length - 1; i++) {
+    const m = ms[i];
+    const mNext = ms[i + 1];
+    if (m * mNext <= 0) {
+      c1s.push(0);
+    } else {
+      const dx_ = dxs[i];
+      const dxNext = dxs[i + 1];
+      const common = dx_ + dxNext;
+      c1s.push(3 * common / ((common + dxNext) / m + (common + dx_) / mNext));
+    }
+  }
+  c1s.push(ms[ms.length - 1]);
+
+  // Quadratic/cubic coefficients
+  const c2s = [];
+  const c3s = [];
+  for (let i = 0; i < c1s.length - 1; i++) {
+    const c1 = c1s[i];
+    const m = ms[i];
+    const invDx = 1 / dxs[i];
+    const common = c1 + c1s[i + 1] - 2 * m;
+    c2s.push((m - c1 - common) * invDx);
+    c3s.push(common * invDx * invDx);
+  }
+
+  return function evaluate(x) {
+    if (x <= xs[0]) return ys[0];
+    if (x >= xs[n - 1]) return ys[n - 1];
+
+    let i = 0;
+    while (i < xs.length - 2 && x > xs[i + 1]) {
+      i++;
+    }
+
+    const diff = x - xs[i];
+    const yVal = ys[i] + c1s[i] * diff + c2s[i] * diff * diff + c3s[i] * diff * diff * diff;
+    return Math.max(0, Math.min(1, yVal));
+  };
+}
+
+function buildInterpolatedCurveTable(pts, gamma = 1.0) {
+  const spline = createMonotoneCubicSpline(pts);
   const table = [];
-  const SAMPLES = 32;
+  const SAMPLES = 64;
 
   for (let i = 0; i < SAMPLES; i++) {
     const x = i / (SAMPLES - 1);
-    // Linear piecewise interpolation between points
-    let y = x;
-    for (let p = 0; p < sorted.length - 1; p++) {
-      const p0 = sorted[p];
-      const p1 = sorted[p + 1];
-      if (x >= p0.x && x <= p1.x) {
-        const span = p1.x - p0.x;
-        const t = span === 0 ? 0 : (x - p0.x) / span;
-        y = p0.y + t * (p1.y - p0.y);
-        break;
-      }
-    }
-    // Apply gamma
+    let y = spline(x);
     if (gamma !== 1.0 && y > 0) {
       y = Math.pow(Math.max(0, Math.min(1, y)), 1 / gamma);
     }
@@ -2359,12 +2410,18 @@ function closeColorCurvesModal() {
 
 function syncSlidersFromConfig(cfg) {
   if (!cfg) return;
-  const bEl = document.getElementById("sliderBrightness");
-  if (bEl) {
-    bEl.value = cfg.brightness;
-    const vb = document.getElementById("valBrightness");
-    if (vb) vb.textContent = `${cfg.brightness}%`;
-  }
+  const updateSlider = (id, val, textVal) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val;
+    const txt = document.getElementById("val" + id.replace("slider", ""));
+    if (txt) txt.textContent = textVal;
+  };
+  updateSlider("sliderBrightness", cfg.brightness, `${cfg.brightness}%`);
+  updateSlider("sliderContrast", cfg.contrast, `${cfg.contrast}%`);
+  updateSlider("sliderSaturation", cfg.saturation, `${cfg.saturation}%`);
+  updateSlider("sliderWarmth", cfg.warmth, cfg.warmth);
+  updateSlider("sliderTint", cfg.tint, cfg.tint);
+  updateSlider("sliderGamma", cfg.gamma, Number(cfg.gamma).toFixed(2));
 }
 
 function onColorSliderChange(key, val) {
@@ -2395,12 +2452,11 @@ function switchCurveChannel(channel) {
   drawCurveCanvas();
 }
 
-function resetSelectedPhotoColor() {
+function resetActiveChannelCurve() {
   if (selectedWallItemIdx === null || !activeWallConfig.items[selectedWallItemIdx]) return;
   const item = activeWallConfig.items[selectedWallItemIdx];
   if (!item.colorConfig) item.colorConfig = getDefaultColorConfig();
   
-  // Reset active channel curve to linear diagonal
   item.colorConfig.curves[activeCurveChannel] = [
     { x: 0, y: 0 },
     { x: 0.25, y: 0.25 },
@@ -2412,6 +2468,20 @@ function resetSelectedPhotoColor() {
   updateSvgCurveFilter(selectedWallItemIdx, item.colorConfig);
   applyCurrentColorToPreview();
   drawCurveCanvas();
+}
+
+function resetAllPhotoColor() {
+  if (selectedWallItemIdx === null || !activeWallConfig.items[selectedWallItemIdx]) return;
+  const item = activeWallConfig.items[selectedWallItemIdx];
+  item.colorConfig = getDefaultColorConfig();
+  syncSlidersFromConfig(item.colorConfig);
+  updateSvgCurveFilter(selectedWallItemIdx, item.colorConfig);
+  applyCurrentColorToPreview();
+  drawCurveCanvas();
+}
+
+function resetSelectedPhotoColor() {
+  resetActiveChannelCurve();
 }
 
 function applyCurrentColorToPreview() {
@@ -2538,20 +2608,24 @@ function drawCurveCanvas() {
   if (activeCurveChannel === 'green') strokeColor = "#22c55e";
   if (activeCurveChannel === 'blue') strokeColor = "#3b82f6";
 
-  // 3. Draw Spline / Polyline
+  // 3. Draw Smooth Monotone Spline Curve (120 fine steps)
+  const spline = createMonotoneCubicSpline(pts);
   ctx.strokeStyle = strokeColor;
   ctx.lineWidth = 2.5;
   ctx.beginPath();
-  pts.forEach((pt, idx) => {
-    const cx = pt.x * W;
-    const cy = (1.0 - pt.y) * H;
-    if (idx === 0) ctx.moveTo(cx, cy);
-    else ctx.lineTo(cx, cy);
-  });
+  const STEPS = 120;
+  for (let s = 0; s <= STEPS; s++) {
+    const xNorm = s / STEPS;
+    const yNorm = spline(xNorm);
+    const px = xNorm * W;
+    const py = (1.0 - yNorm) * H;
+    if (s === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
   ctx.stroke();
 
   // 4. Draw Interactive Control Points
-  pts.forEach((pt, idx) => {
+  pts.forEach((pt) => {
     const cx = pt.x * W;
     const cy = (1.0 - pt.y) * H;
 
@@ -2567,3 +2641,4 @@ function drawCurveCanvas() {
 }
 
 window.addEventListener("DOMContentLoaded", initApp);
+

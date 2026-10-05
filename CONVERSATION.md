@@ -1,6 +1,7 @@
 # Project Start
 > **Target:** c:/Users/cromero/Desktop/expo
 
+- 2026-10-06T01:56:55+02:00: Upgraded RGB curve interpolation to smooth Monotone Cubic Spline (Fritsch-Carlson), added handy 'Reset Channel' and 'Reset All' buttons directly beneath the curve graph, and restored live parameter sliders (brightness, contrast, saturation, warmth, tint, gamma). Status: Done.
 - 2026-10-06T01:53:00+02:00: Fixed RGB Curves Studio z-index (raised to 2500 above exhibition wall), enabled direct curve line click-and-drag across all channels (Master, Red, Green, Blue) with live visual feedback, and removed extraneous sliders. Status: Done.
 - 2026-10-06T01:48:15+02:00: Built near-fullscreen RGB Curves and Color Grading Studio accessible by double-clicking any photo on the exhibition wall (or top toolbar button), featuring interactive RGB master and red/green/blue curves graph, real-time tone/color sliders, live frame updates, and persistent disk sync to output/saved_exhibition_walls.json and .csv. Status: Done.
 - 2026-10-06T01:43:30+02:00: Created TODO.md defining upcoming roadmap: individual picture RGB curve / color tone adjustment, real-time preview, and persistent disk sync in exhibition wall configs. Status: Done.

@@ -1491,6 +1491,32 @@ body {
   left: 6px;
 }
 
+.curve-graph-reset-bar {
+  display: flex;
+  gap: 8px;
+  margin: 8px auto 4px;
+  width: 300px;
+}
+
+.btn-sm-reset {
+  flex: 1;
+  font-size: 0.74rem;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #e2e8f0;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: center;
+}
+
+.btn-sm-reset:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
 .curves-sliders-list {
   display: flex;
   flex-direction: column;
