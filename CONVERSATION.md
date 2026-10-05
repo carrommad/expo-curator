@@ -1,6 +1,7 @@
 # Project Start
 > **Target:** c:/Users/cromero/Desktop/expo
 
+- 2026-10-06T01:43:30+02:00: Created TODO.md defining upcoming roadmap: individual picture RGB curve / color tone adjustment, real-time preview, and persistent disk sync in exhibition wall configs. Status: Done.
 - 2026-10-06T01:42:20+02:00: Enabled exhibition photo frame movement by pressing Control key (with interactive move cursor) or selecting the new Move/Crop mode button in the top toolbar. Status: Done.
 - 2026-10-06T01:39:40+02:00: Clamped photo crop panning strictly within frame boundaries so photos can never pull inward to expose empty background, and added 4 corner crop handles enabling unconstrained free-form aspect ratio cropping from any corner. Status: Done.
 - 2026-10-06T01:33:00+02:00: Relocated exhibition wall photo controls (shape, scale, 1:1 natural fit, rotate 90, crop-zoom, crop reset) to top toolbar beside wall tone, enabled full natural aspect ratio display without squashing, added interactive drag crop-panning and wheel zooming inside frames, and persisted configs to output/saved_exhibition_walls.json and .csv. Status: Done.
