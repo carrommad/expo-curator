@@ -1,6 +1,7 @@
 # Project Start
 > **Target:** c:/Users/cromero/Desktop/expo
 
+- 2026-10-06T00:57:00+02:00: Successfully pushed sanitized repository to GitHub at git@github.com:carrommad/expo-curator.git on main branch with zero image binaries tracked. Status: Done.
 - 2026-10-06T00:48:00+02:00: Clamped minimum zoom scale strictly to 1.0 across all renderers and zoom event handlers, and cleaned existing saved canvas data so images can never shrink smaller than full frame. Status: Done.
 - 2026-10-06T00:46:00+02:00: Shifted Expo Curator Studio to dedicated clean port 8085 (http://localhost:8085/) to prevent collisions with SpectroDraw on 8080. Status: Done.
 - 2026-10-06T00:41:00+02:00: Cleared conflicting port 8080 listener and restarted Curator Studio viewer server on port 8080; verified 481 catalog photos reachable. Status: Done.
