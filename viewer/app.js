@@ -1918,7 +1918,9 @@ function renderWallBoard() {
     const cropX = item.cropX || 0;
     const cropY = item.cropY || 0;
 
-    const imgTransform = `transform: translate(${cropX}px, ${cropY}px) rotate(${rot}deg) scale(${zoom});`;
+    // Constrain crop to frame bounds
+    clampCropItem(item);
+    const imgTransform = `transform: translate(${item.cropX}px, ${item.cropY}px) rotate(${rot}deg) scale(${zoom});`;
 
     node.innerHTML = `
       <div class="wall-photo-inner ${maskClass}">
@@ -1927,10 +1929,13 @@ function renderWallBoard() {
           alt="${item.file_name}" 
           class="wall-draggable-crop"
           style="${imgTransform}" 
-          title="Drag image to crop/pan • Mouse wheel to zoom crop"
+          title="Drag inside frame to crop/pan • Mouse wheel to zoom crop"
         />
       </div>
-      <div class="wall-resize-handle" title="Drag to resize print frame" onmousedown="initResizeWallItem(event, ${idx})"></div>
+      <div class="wall-resize-handle handle-se" title="Crop & resize corner" onmousedown="initResizeWallItem(event, ${idx}, 'se')"></div>
+      <div class="wall-resize-handle handle-sw" title="Crop & resize corner" onmousedown="initResizeWallItem(event, ${idx}, 'sw')"></div>
+      <div class="wall-resize-handle handle-ne" title="Crop & resize corner" onmousedown="initResizeWallItem(event, ${idx}, 'ne')"></div>
+      <div class="wall-resize-handle handle-nw" title="Crop & resize corner" onmousedown="initResizeWallItem(event, ${idx}, 'nw')"></div>
     `;
 
     // Click to select
@@ -1943,7 +1948,7 @@ function renderWallBoard() {
     node.onmousedown = (e) => {
       if (e.target.classList.contains('wall-resize-handle')) return;
       selectWallItem(idx);
-      // If holding Alt/Shift or clicking outside image, drag the whole frame
+      // If holding Alt/Shift or clicking frame border, drag whole frame
       if (e.altKey || e.shiftKey || e.target.classList.contains('wall-photo-inner') || e.target.classList.contains('wall-photo-node')) {
         initDragWallItem(e, idx, node);
       } else {
@@ -1958,15 +1963,27 @@ function renderWallBoard() {
       e.stopPropagation();
       selectWallItem(idx);
       const delta = e.deltaY < 0 ? 0.12 : -0.12;
-      item.cropZoom = Math.max(1.0, Math.min(4.5, Math.round(((item.cropZoom || 1.0) + delta) * 100) / 100));
+      item.cropZoom = Math.max(1.0, Math.min(5.0, Math.round(((item.cropZoom || 1.0) + delta) * 100) / 100));
+      clampCropItem(item);
       const imgEl = node.querySelector('img.wall-draggable-crop');
       if (imgEl) {
-        imgEl.style.transform = `translate(${item.cropX || 0}px, ${item.cropY || 0}px) rotate(${item.rotation || 0}deg) scale(${item.cropZoom})`;
+        imgEl.style.transform = `translate(${item.cropX}px, ${item.cropY}px) rotate(${item.rotation || 0}deg) scale(${item.cropZoom})`;
       }
     };
 
     board.appendChild(node);
   });
+}
+
+// Ensure photo covers frame completely: no empty border/background exposed
+function clampCropItem(item) {
+  const zoom = Math.max(1.0, item.cropZoom || 1.0);
+  // Maximum pan allowable so image edges never pull inward past frame
+  const maxPanX = Math.max(0, Math.round(((zoom - 1.0) * item.width) / 2));
+  const maxPanY = Math.max(0, Math.round(((zoom - 1.0) * item.height) / 2));
+
+  item.cropX = Math.max(-maxPanX, Math.min(maxPanX, item.cropX || 0));
+  item.cropY = Math.max(-maxPanY, Math.min(maxPanY, item.cropY || 0));
 }
 
 // Drag entire picture frame across exhibition wall
@@ -2000,7 +2017,7 @@ function initDragWallItem(e, idx, node) {
   window.addEventListener("mouseup", onMouseUp);
 }
 
-// Pan & crop photo within the frame
+// Pan & crop photo strictly within frame boundaries
 function initCropPanWallItem(e, idx, node) {
   if (e.button !== 0) return;
   e.preventDefault();
@@ -2017,6 +2034,7 @@ function initCropPanWallItem(e, idx, node) {
     const dy = moveEvent.clientY - startMouseY;
     item.cropX = Math.round(startCropX + dx);
     item.cropY = Math.round(startCropY + dy);
+    clampCropItem(item);
     if (imgEl) {
       imgEl.style.transform = `translate(${item.cropX}px, ${item.cropY}px) rotate(${item.rotation || 0}deg) scale(${item.cropZoom || 1.0})`;
     }
@@ -2031,8 +2049,8 @@ function initCropPanWallItem(e, idx, node) {
   window.addEventListener("mouseup", onMouseUp);
 }
 
-// Resize print dimensions via corner handle
-function initResizeWallItem(e, idx) {
+// Free-form corner crop/resize: grab any corner and crop freely regardless of original shape
+function initResizeWallItem(e, idx, corner = 'se') {
   if (e.button !== 0) return;
   e.preventDefault();
   e.stopPropagation();
@@ -2041,22 +2059,55 @@ function initResizeWallItem(e, idx) {
   const item = activeWallConfig.items[idx];
   const startMouseX = e.clientX;
   const startMouseY = e.clientY;
+  const startX = item.x;
+  const startY = item.y;
   const startW = item.width;
   const startH = item.height;
-  const aspectRatio = startW / startH;
 
   const node = document.querySelector(`.wall-photo-node[data-idx="${idx}"]`);
 
   function onMouseMove(moveEvent) {
-    const dw = moveEvent.clientX - startMouseX;
-    let newW = Math.max(140, Math.min(1200, Math.round(startW + dw)));
-    let newH = Math.round(newW / aspectRatio);
+    const dx = moveEvent.clientX - startMouseX;
+    const dy = moveEvent.clientY - startMouseY;
 
-    item.width = newW;
-    item.height = newH;
+    let newX = startX;
+    let newY = startY;
+    let newW = startW;
+    let newH = startH;
+
+    if (corner === 'se') {
+      newW = Math.max(120, Math.min(1800, startW + dx));
+      newH = Math.max(120, Math.min(1100, startH + dy));
+    } else if (corner === 'sw') {
+      newW = Math.max(120, Math.min(1800, startW - dx));
+      newH = Math.max(120, Math.min(1100, startH + dy));
+      newX = startX + (startW - newW);
+    } else if (corner === 'ne') {
+      newW = Math.max(120, Math.min(1800, startW + dx));
+      newH = Math.max(120, Math.min(1100, startH - dy));
+      newY = startY + (startH - newH);
+    } else if (corner === 'nw') {
+      newW = Math.max(120, Math.min(1800, startW - dx));
+      newH = Math.max(120, Math.min(1100, startH - dy));
+      newX = startX + (startW - newW);
+      newY = startY + (startH - newH);
+    }
+
+    item.x = Math.round(newX);
+    item.y = Math.round(newY);
+    item.width = Math.round(newW);
+    item.height = Math.round(newH);
+    clampCropItem(item);
+
     if (node) {
-      node.style.width = `${newW}px`;
-      node.style.height = `${newH}px`;
+      node.style.left = `${item.x}px`;
+      node.style.top = `${item.y}px`;
+      node.style.width = `${item.width}px`;
+      node.style.height = `${item.height}px`;
+      const imgEl = node.querySelector('img.wall-draggable-crop');
+      if (imgEl) {
+        imgEl.style.transform = `translate(${item.cropX}px, ${item.cropY}px) rotate(${item.rotation || 0}deg) scale(${item.cropZoom || 1.0})`;
+      }
     }
   }
 
