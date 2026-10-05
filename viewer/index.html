@@ -269,6 +269,54 @@
         <div class="modal-body" id="modalBody"></div>
       </div>
     </div>
+
+    <!-- MODAL: EXHIBITION WALL STUDIO (WHITEBOARD) -->
+    <div id="wallModal" class="wall-modal-backdrop" style="display:none;">
+      <div class="wall-modal-container">
+        <!-- Top Wall Toolbar -->
+        <div class="wall-toolbar">
+          <div class="wall-toolbar-left">
+            <span class="wall-badge">🏛️ EXHIBITION WALL STUDIO</span>
+            <span id="wallSetName" class="wall-set-name">Set Name</span>
+          </div>
+
+          <div class="wall-toolbar-center">
+            <!-- Wall Color Picker & Presets -->
+            <div class="wall-tool-item">
+              <label>Wall Tone:</label>
+              <input type="color" id="wallBgColor" value="#E8E5DF" onchange="updateWallBg(this.value)" />
+            </div>
+            <div class="wall-color-presets">
+              <button class="color-preset-chip" style="background:#FFFFFF;" title="Pure White" onclick="updateWallBg('#FFFFFF')"></button>
+              <button class="color-preset-chip" style="background:#F4F1EA;" title="Gallery Warm Limestone" onclick="updateWallBg('#F4F1EA')"></button>
+              <button class="color-preset-chip" style="background:#E2DFD8;" title="Museum Neutral" onclick="updateWallBg('#E2DFD8')"></button>
+              <button class="color-preset-chip" style="background:#8C8D8E;" title="Concrete Gray" onclick="updateWallBg('#8C8D8E')"></button>
+              <button class="color-preset-chip" style="background:#232528;" title="Exhibition Charcoal" onclick="updateWallBg('#232528')"></button>
+            </div>
+          </div>
+
+          <div class="wall-toolbar-right">
+            <button class="btn btn-ghost" onclick="resetWallArrangement()">
+              🔄 Reset Layout
+            </button>
+            <button class="btn btn-primary" onclick="saveExhibitionWall()">
+              ⭐ Save Wall Config
+            </button>
+            <button class="modal-close-btn" style="position:static;font-size:1.8rem;" onclick="closeWallModal()">&times;</button>
+          </div>
+        </div>
+
+        <!-- The Interactive Exhibition Wall Space -->
+        <div id="exhibitionWallViewport" class="exhibition-wall-viewport">
+          <div class="wall-guide-measurements">
+            <span class="wall-height-tag">← 3.00m Physical Exhibition Wall Height →</span>
+          </div>
+          <div id="wallCanvasBoard" class="wall-canvas-board">
+            <!-- Freely positioned photo nodes dynamically rendered here -->
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script src="app.js"></script>

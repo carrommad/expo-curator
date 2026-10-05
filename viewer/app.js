@@ -4,6 +4,7 @@ let currentGroupSize = 3;
 let currentSets = [];
 let savedSets = [];
 let savedCanvases = [];
+let savedWalls = [];
 let activeCanvases = [];
 let chartsInitialized = false;
 
@@ -15,16 +16,18 @@ let globalTypography = {
 // 1. Initial Load
 async function initApp() {
   try {
-    const [catRes, setsRes, canvRes, bookRes] = await Promise.all([
+    const [catRes, setsRes, canvRes, wallsRes, bookRes] = await Promise.all([
       fetch("/api/catalog"),
       fetch("/api/saved_sets"),
       fetch("/api/saved_canvases"),
+      fetch("/api/saved_exhibition_walls"),
       fetch("/api/booklet_content")
     ]);
 
     catalogData = await catRes.json();
     savedSets = await setsRes.json();
     savedCanvases = await canvRes.json();
+    savedWalls = await wallsRes.json();
     const bookletJson = await bookRes.json();
 
     if (bookletJson && bookletJson.typography) {
@@ -1228,6 +1231,9 @@ function renderSetsUI() {
           <span style="font-size:0.8rem;color:var(--text-muted);">Tones: ${dominantHues}</span>
         </div>
         <div style="display:flex;gap:0.6rem;align-items:center;">
+          <button class="btn btn-ghost" style="padding:0.4rem 0.85rem;font-size:0.8rem;" onclick="openExhibitionWallForSet('live', ${setIndex})">
+            🏛️ Exhibition Wall
+          </button>
           <button class="btn btn-ghost" style="padding:0.4rem 0.85rem;font-size:0.8rem;" onclick="replaceSingleSet(${setIndex})">
             🔄 Refresh Set
           </button>
@@ -1320,6 +1326,9 @@ function renderSavedSetsUI() {
           <span style="font-size:0.75rem;color:var(--text-muted);">${new Date(set.saved_at).toLocaleDateString()}</span>
         </div>
         <div style="display:flex;gap:0.5rem;align-items:center;">
+          <button class="btn btn-ghost" style="padding:0.35rem 0.65rem;font-size:0.8rem;" onclick="openExhibitionWallForSet('saved', ${sIdx})">
+            🏛️ Exhibition Wall
+          </button>
           <button class="btn btn-ghost" style="padding:0.35rem 0.65rem;font-size:0.8rem;" onclick="duplicateSavedSet(${sIdx})">
             📋 Duplicate Set
           </button>
@@ -1684,6 +1693,255 @@ function openModal(filename) {
 
 function closeModal(event) {
   document.getElementById("detailModal").classList.remove("active");
+}
+
+// ==========================================================
+// EXHIBITION WALL STUDIO (WHITEBOARD)
+// ==========================================================
+let activeWallConfig = {
+  id: null,
+  setName: "",
+  bgColor: "#E8E5DF",
+  wallWidth: 2400,
+  wallHeight: 1200,
+  items: []
+};
+
+function openExhibitionWallForSet(sourceType, index) {
+  const set = sourceType === 'saved' ? savedSets[index] : currentSets[index];
+  if (!set || !set.images || !set.images.length) return;
+
+  const setName = set.name || set.suggestedName || `Set_${index + 1}`;
+  
+  // Check if we have an existing saved wall layout for this set
+  const existingWall = savedWalls.find(w => w.setName === setName);
+
+  if (existingWall) {
+    activeWallConfig = JSON.parse(JSON.stringify(existingWall));
+  } else {
+    // Generate fresh default exhibition layout
+    const count = set.images.length;
+    const baseWidth = count === 3 ? 420 : 320;
+    const baseHeight = count === 3 ? 290 : 220;
+    const totalSpan = count * (baseWidth + 50) - 50;
+    const startX = Math.max(100, Math.round((2400 - totalSpan) / 2));
+    const startY = Math.round((1200 - baseHeight) / 2);
+
+    activeWallConfig = {
+      id: "wall_" + Date.now(),
+      setName: setName,
+      bgColor: "#E8E5DF",
+      wallWidth: 2400,
+      wallHeight: 1200,
+      items: set.images.map((img, idx) => ({
+        file_name: img.file_name,
+        x: startX + idx * (baseWidth + 50),
+        y: startY,
+        width: baseWidth,
+        height: baseHeight,
+        shape: "rectangle",
+        rotation: img.rotation || 0
+      }))
+    };
+  }
+
+  // Update UI Elements
+  document.getElementById("wallSetName").textContent = activeWallConfig.setName;
+  document.getElementById("wallBgColor").value = activeWallConfig.bgColor;
+  document.getElementById("exhibitionWallViewport").style.backgroundColor = activeWallConfig.bgColor;
+  document.getElementById("wallModal").style.display = "flex";
+
+  renderWallBoard();
+}
+
+function closeWallModal() {
+  document.getElementById("wallModal").style.display = "none";
+}
+
+function updateWallBg(color) {
+  activeWallConfig.bgColor = color;
+  document.getElementById("wallBgColor").value = color;
+  document.getElementById("exhibitionWallViewport").style.backgroundColor = color;
+}
+
+function resetWallArrangement() {
+  if (!activeWallConfig.items.length) return;
+  const count = activeWallConfig.items.length;
+  const baseWidth = count === 3 ? 420 : 320;
+  const baseHeight = count === 3 ? 290 : 220;
+  const totalSpan = count * (baseWidth + 50) - 50;
+  const startX = Math.max(100, Math.round((2400 - totalSpan) / 2));
+  const startY = Math.round((1200 - baseHeight) / 2);
+
+  activeWallConfig.items.forEach((item, idx) => {
+    item.x = startX + idx * (baseWidth + 50);
+    item.y = startY;
+    item.width = baseWidth;
+    item.height = baseHeight;
+    item.shape = "rectangle";
+    item.rotation = 0;
+  });
+
+  renderWallBoard();
+}
+
+function renderWallBoard() {
+  const board = document.getElementById("wallCanvasBoard");
+  board.innerHTML = "";
+
+  activeWallConfig.items.forEach((item, idx) => {
+    const node = document.createElement("div");
+    node.className = "wall-photo-node";
+    node.style.left = `${item.x}px`;
+    node.style.top = `${item.y}px`;
+    node.style.width = `${item.width}px`;
+    node.style.height = `${item.height}px`;
+    node.dataset.idx = idx;
+
+    const maskClass = `mask-${item.shape || 'rectangle'}`;
+    const rot = item.rotation || 0;
+
+    node.innerHTML = `
+      <div class="wall-node-controls">
+        <select onchange="updateWallItemShape(${idx}, this.value)">
+          <option value="rectangle" ${item.shape === 'rectangle' ? 'selected' : ''}>Rectangle</option>
+          <option value="arch" ${item.shape === 'arch' ? 'selected' : ''}>Arch Cut</option>
+          <option value="circle" ${item.shape === 'circle' ? 'selected' : ''}>Circle</option>
+          <option value="oval" ${item.shape === 'oval' ? 'selected' : ''}>Oval</option>
+          <option value="pill" ${item.shape === 'pill' ? 'selected' : ''}>Pill</option>
+          <option value="hexagon" ${item.shape === 'hexagon' ? 'selected' : ''}>Hexagon</option>
+          <option value="soft" ${item.shape === 'soft' ? 'selected' : ''}>Soft (24px)</option>
+        </select>
+        <button title="Rotate 90°" onclick="rotateWallItem(${idx})">↻</button>
+        <button title="Make Smaller" onclick="scaleWallItem(${idx}, 0.85)">−</button>
+        <button title="Make Larger" onclick="scaleWallItem(${idx}, 1.15)">+</button>
+      </div>
+      <div class="wall-photo-inner ${maskClass}">
+        <img src="/image/${encodeURIComponent(item.file_name)}" alt="${item.file_name}" style="transform: rotate(${rot}deg);" />
+      </div>
+      <div class="wall-resize-handle" onmousedown="initResizeWallItem(event, ${idx})"></div>
+    `;
+
+    // Attach Free Dragging
+    node.onmousedown = (e) => initDragWallItem(e, idx, node);
+    board.appendChild(node);
+  });
+}
+
+function updateWallItemShape(idx, shape) {
+  if (activeWallConfig.items[idx]) {
+    activeWallConfig.items[idx].shape = shape;
+    renderWallBoard();
+  }
+}
+
+function rotateWallItem(idx) {
+  if (activeWallConfig.items[idx]) {
+    activeWallConfig.items[idx].rotation = ((activeWallConfig.items[idx].rotation || 0) + 90) % 360;
+    renderWallBoard();
+  }
+}
+
+function scaleWallItem(idx, factor) {
+  const item = activeWallConfig.items[idx];
+  if (!item) return;
+  item.width = Math.max(140, Math.min(1000, Math.round(item.width * factor)));
+  item.height = Math.max(100, Math.min(800, Math.round(item.height * factor)));
+  renderWallBoard();
+}
+
+function initDragWallItem(e, idx, node) {
+  if (e.target.closest('.wall-node-controls') || e.target.classList.contains('wall-resize-handle')) {
+    return;
+  }
+  if (e.button !== 0) return;
+  e.preventDefault();
+
+  node.classList.add("is-dragging");
+  const item = activeWallConfig.items[idx];
+  const startMouseX = e.clientX;
+  const startMouseY = e.clientY;
+  const startX = item.x;
+  const startY = item.y;
+
+  function onMouseMove(moveEvent) {
+    const dx = moveEvent.clientX - startMouseX;
+    const dy = moveEvent.clientY - startMouseY;
+    item.x = Math.max(0, Math.min(2400 - item.width, Math.round(startX + dx)));
+    item.y = Math.max(0, Math.min(1200 - item.height, Math.round(startY + dy)));
+    node.style.left = `${item.x}px`;
+    node.style.top = `${item.y}px`;
+  }
+
+  function onMouseUp() {
+    node.classList.remove("is-dragging");
+    window.removeEventListener("mousemove", onMouseMove);
+    window.removeEventListener("mouseup", onMouseUp);
+  }
+
+  window.addEventListener("mousemove", onMouseMove);
+  window.addEventListener("mouseup", onMouseUp);
+}
+
+function initResizeWallItem(e, idx) {
+  if (e.button !== 0) return;
+  e.preventDefault();
+  e.stopPropagation();
+
+  const item = activeWallConfig.items[idx];
+  const startMouseX = e.clientX;
+  const startMouseY = e.clientY;
+  const startW = item.width;
+  const startH = item.height;
+  const aspectRatio = startW / startH;
+
+  const node = document.querySelector(`.wall-photo-node[data-idx="${idx}"]`);
+
+  function onMouseMove(moveEvent) {
+    const dw = moveEvent.clientX - startMouseX;
+    let newW = Math.max(120, Math.min(1100, Math.round(startW + dw)));
+    let newH = Math.round(newW / aspectRatio);
+
+    item.width = newW;
+    item.height = newH;
+    if (node) {
+      node.style.width = `${newW}px`;
+      node.style.height = `${newH}px`;
+    }
+  }
+
+  function onMouseUp() {
+    window.removeEventListener("mousemove", onMouseMove);
+    window.removeEventListener("mouseup", onMouseUp);
+    renderWallBoard();
+  }
+
+  window.addEventListener("mousemove", onMouseMove);
+  window.addEventListener("mouseup", onMouseUp);
+}
+
+async function saveExhibitionWall() {
+  activeWallConfig.saved_at = new Date().toISOString();
+
+  // Find or insert in savedWalls
+  const existingIdx = savedWalls.findIndex(w => w.setName === activeWallConfig.setName);
+  if (existingIdx >= 0) {
+    savedWalls[existingIdx] = JSON.parse(JSON.stringify(activeWallConfig));
+  } else {
+    savedWalls.push(JSON.parse(JSON.stringify(activeWallConfig)));
+  }
+
+  try {
+    const res = await fetch("/api/saved_exhibition_walls", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(savedWalls, null, 2)
+    });
+    const data = await res.json();
+    alert(`Exhibition Wall arrangement saved successfully for "${activeWallConfig.setName}"! Synchronized to disk.`);
+  } catch (err) {
+    alert("Error saving exhibition wall: " + err);
+  }
 }
 
 window.addEventListener("DOMContentLoaded", initApp);

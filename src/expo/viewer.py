@@ -18,7 +18,57 @@ SAVED_SETS_JSON_PATH = BASE_DIR / "output" / "saved_sets.json"
 SAVED_SETS_CSV_PATH = BASE_DIR / "output" / "saved_sets.csv"
 SAVED_CANVASES_JSON_PATH = BASE_DIR / "output" / "saved_canvases.json"
 SAVED_CANVASES_CSV_PATH = BASE_DIR / "output" / "saved_canvases.csv"
+SAVED_WALLS_JSON_PATH = BASE_DIR / "output" / "saved_exhibition_walls.json"
+SAVED_WALLS_CSV_PATH = BASE_DIR / "output" / "saved_exhibition_walls.csv"
 BOOKLET_METADATA_PATH = BASE_DIR / "output" / "booklet_content.json"
+
+
+def sync_saved_walls_to_csv(walls_list: list[dict]) -> None:
+    """Write saved exhibition wall layouts into a structured CSV file."""
+    SAVED_WALLS_CSV_PATH.parent.mkdir(parents=True, exist_ok=True)
+    fieldnames = [
+        "wall_id",
+        "set_name",
+        "bg_color",
+        "wall_width_px",
+        "wall_height_px",
+        "photo_index",
+        "file_name",
+        "x",
+        "y",
+        "width",
+        "height",
+        "shape",
+        "rotation",
+        "saved_at",
+    ]
+    with open(SAVED_WALLS_CSV_PATH, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
+        for w in walls_list:
+            w_id = w.get("id", "")
+            s_name = w.get("setName", "")
+            bg = w.get("bgColor", "#E8E5DF")
+            ww = w.get("wallWidth", 1600)
+            wh = w.get("wallHeight", 900)
+            s_time = w.get("saved_at", "")
+            for p_idx, item in enumerate(w.get("items", [])):
+                writer.writerow({
+                    "wall_id": w_id,
+                    "set_name": s_name,
+                    "bg_color": bg,
+                    "wall_width_px": ww,
+                    "wall_height_px": wh,
+                    "photo_index": p_idx + 1,
+                    "file_name": item.get("file_name", ""),
+                    "x": item.get("x", 0),
+                    "y": item.get("y", 0),
+                    "width": item.get("width", 320),
+                    "height": item.get("height", 220),
+                    "shape": item.get("shape", "rectangle"),
+                    "rotation": item.get("rotation", 0),
+                    "saved_at": s_time,
+                })
 
 
 def sync_saved_sets_to_csv(sets_list: list[dict]) -> None:
@@ -137,6 +187,18 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                 self.wfile.write(b"[]")
             return
 
+        if path == "/api/saved_exhibition_walls":
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            if SAVED_WALLS_JSON_PATH.exists():
+                with open(SAVED_WALLS_JSON_PATH, "rb") as f:
+                    self.wfile.write(f.read())
+            else:
+                self.wfile.write(b"[]")
+            return
+
         if path == "/api/booklet_content":
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -203,6 +265,25 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                     sync_saved_canvases_to_csv(data)
             except Exception as e:
                 print("Error syncing saved_canvases to CSV:", e)
+
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(b'{"status": "ok"}')
+            return
+
+        if path == "/api/saved_exhibition_walls":
+            SAVED_WALLS_JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
+            with open(SAVED_WALLS_JSON_PATH, "wb") as f:
+                f.write(body)
+            # Sync to CSV
+            try:
+                data = json.loads(body.decode("utf-8"))
+                if isinstance(data, list):
+                    sync_saved_walls_to_csv(data)
+            except Exception as e:
+                print("Error syncing saved_walls to CSV:", e)
 
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
@@ -300,6 +381,12 @@ def run_server(port: int = PORT):
         try:
             with open(SAVED_CANVASES_JSON_PATH, "r", encoding="utf-8") as f:
                 sync_saved_canvases_to_csv(json.load(f))
+        except Exception:
+            pass
+    if SAVED_WALLS_JSON_PATH.exists():
+        try:
+            with open(SAVED_WALLS_JSON_PATH, "r", encoding="utf-8") as f:
+                sync_saved_walls_to_csv(json.load(f))
         except Exception:
             pass
 
