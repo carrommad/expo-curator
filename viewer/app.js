@@ -2358,23 +2358,13 @@ function closeColorCurvesModal() {
 }
 
 function syncSlidersFromConfig(cfg) {
-  document.getElementById("sliderBrightness").value = cfg.brightness;
-  document.getElementById("valBrightness").textContent = `${cfg.brightness}%`;
-
-  document.getElementById("sliderContrast").value = cfg.contrast;
-  document.getElementById("valContrast").textContent = `${cfg.contrast}%`;
-
-  document.getElementById("sliderSaturation").value = cfg.saturation;
-  document.getElementById("valSaturation").textContent = `${cfg.saturation}%`;
-
-  document.getElementById("sliderWarmth").value = cfg.warmth;
-  document.getElementById("valWarmth").textContent = cfg.warmth;
-
-  document.getElementById("sliderTint").value = cfg.tint;
-  document.getElementById("valTint").textContent = cfg.tint;
-
-  document.getElementById("sliderGamma").value = cfg.gamma;
-  document.getElementById("valGamma").textContent = cfg.gamma;
+  if (!cfg) return;
+  const bEl = document.getElementById("sliderBrightness");
+  if (bEl) {
+    bEl.value = cfg.brightness;
+    const vb = document.getElementById("valBrightness");
+    if (vb) vb.textContent = `${cfg.brightness}%`;
+  }
 }
 
 function onColorSliderChange(key, val) {
@@ -2408,8 +2398,17 @@ function switchCurveChannel(channel) {
 function resetSelectedPhotoColor() {
   if (selectedWallItemIdx === null || !activeWallConfig.items[selectedWallItemIdx]) return;
   const item = activeWallConfig.items[selectedWallItemIdx];
-  item.colorConfig = getDefaultColorConfig();
-  syncSlidersFromConfig(item.colorConfig);
+  if (!item.colorConfig) item.colorConfig = getDefaultColorConfig();
+  
+  // Reset active channel curve to linear diagonal
+  item.colorConfig.curves[activeCurveChannel] = [
+    { x: 0, y: 0 },
+    { x: 0.25, y: 0.25 },
+    { x: 0.5, y: 0.5 },
+    { x: 0.75, y: 0.75 },
+    { x: 1, y: 1 }
+  ];
+
   updateSvgCurveFilter(selectedWallItemIdx, item.colorConfig);
   applyCurrentColorToPreview();
   drawCurveCanvas();
@@ -2438,9 +2437,9 @@ function initCurveCanvas() {
     const mouseX = (e.clientX - rect.left) / canvas.width;
     const mouseY = 1.0 - ((e.clientY - rect.top) / canvas.height);
 
-    // Find closest point within threshold
+    // Find closest point within threshold (or create a new point if clicking along the curve line)
     let closestIdx = -1;
-    let minDist = 0.1;
+    let minDist = 0.08;
     pts.forEach((pt, pIdx) => {
       const dist = Math.hypot(pt.x - mouseX, pt.y - mouseY);
       if (dist < minDist) {
@@ -2451,6 +2450,12 @@ function initCurveCanvas() {
 
     if (closestIdx >= 0) {
       activeCurveDragPoint = closestIdx;
+    } else {
+      // User clicked directly on the line or canvas to bend it: insert new point
+      const newPt = { x: Math.max(0.02, Math.min(0.98, mouseX)), y: Math.max(0, Math.min(1, mouseY)) };
+      pts.push(newPt);
+      pts.sort((a, b) => a.x - b.x);
+      activeCurveDragPoint = pts.indexOf(newPt);
     }
 
     function onMouseMove(moveEvent) {

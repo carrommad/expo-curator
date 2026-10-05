@@ -380,15 +380,15 @@
   </div>
 
   <!-- Color & RGB Curves Fullscreen Studio Modal -->
-  <div id="colorCurvesModal" class="modal-backdrop" style="display:none; z-index:220;">
+  <div id="colorCurvesModal" class="modal-backdrop wall-color-modal-backdrop" style="display:none; z-index:2500;">
     <div class="modal-content color-curves-modal-fullscreen">
       <div class="modal-header">
         <div style="display:flex;align-items:center;gap:0.75rem;">
-          <h2 style="margin:0;font-size:1.15rem;display:flex;align-items:center;gap:0.5rem;">🎨 RGB Curves & Color Grading Studio</h2>
+          <h2 style="margin:0;font-size:1.15rem;display:flex;align-items:center;gap:0.5rem;">🎨 RGB Curves Tone Studio</h2>
           <span id="colorCurvesPhotoLabel" style="font-size:0.8rem;color:var(--accent-primary);font-weight:700;">PHOTO</span>
         </div>
         <div style="display:flex;align-items:center;gap:0.75rem;">
-          <button class="btn btn-ghost" style="padding:4px 10px;font-size:0.8rem;" onclick="resetSelectedPhotoColor()">🔄 Reset Color</button>
+          <button class="btn btn-ghost" style="padding:4px 10px;font-size:0.8rem;" onclick="resetSelectedPhotoColor()">🔄 Reset Curve to Linear</button>
           <button class="btn btn-primary" style="padding:4px 14px;font-size:0.8rem;" onclick="closeColorCurvesModal()">Apply & Close</button>
           <button class="modal-close-btn" onclick="closeColorCurvesModal()">&times;</button>
         </div>
@@ -401,7 +401,7 @@
             <img id="curveModalPreviewImg" src="" alt="Full Preview" />
           </div>
           <div class="curve-preview-hint">
-            Live preview of RGB curves & color modifications
+            Live preview: drag anywhere along the curve line in the graph to reshape tone
           </div>
         </div>
 
@@ -421,41 +421,14 @@
             <div class="curve-axis-label x-label">Input Tone</div>
             <div class="curve-axis-label y-label">Output</div>
           </div>
-          <div style="font-size:0.72rem;color:var(--text-muted);text-align:center;margin:0.25rem 0 0.75rem;">
-            Drag control points (Blacks, Shadows, Midtones, Highlights, Whites)
+          <div style="font-size:0.75rem;color:var(--text-muted);text-align:center;margin:0.5rem 0 1rem;line-height:1.4;">
+            <strong style="color:#fff;">Click or drag anywhere on the line</strong> to add points and curve tones for the selected channel (Master, Red, Green, Blue).
           </div>
 
-          <!-- Sliders -->
-          <div class="curves-sliders-list">
-            <div class="curve-slider-group">
-              <div class="slider-header"><label>Brightness</label><span id="valBrightness">100%</span></div>
-              <input type="range" id="sliderBrightness" min="40" max="180" value="100" oninput="onColorSliderChange('brightness', this.value)" />
-            </div>
-
-            <div class="curve-slider-group">
-              <div class="slider-header"><label>Contrast</label><span id="valContrast">100%</span></div>
-              <input type="range" id="sliderContrast" min="40" max="200" value="100" oninput="onColorSliderChange('contrast', this.value)" />
-            </div>
-
-            <div class="curve-slider-group">
-              <div class="slider-header"><label>Saturation</label><span id="valSaturation">100%</span></div>
-              <input type="range" id="sliderSaturation" min="0" max="220" value="100" oninput="onColorSliderChange('saturation', this.value)" />
-            </div>
-
-            <div class="curve-slider-group">
-              <div class="slider-header"><label>Warmth (Color Temp)</label><span id="valWarmth">0</span></div>
-              <input type="range" id="sliderWarmth" min="-50" max="50" value="0" oninput="onColorSliderChange('warmth', this.value)" />
-            </div>
-
-            <div class="curve-slider-group">
-              <div class="slider-header"><label>Tint (Green ↔ Magenta)</label><span id="valTint">0</span></div>
-              <input type="range" id="sliderTint" min="-50" max="50" value="0" oninput="onColorSliderChange('tint', this.value)" />
-            </div>
-
-            <div class="curve-slider-group">
-              <div class="slider-header"><label>Exposure / Gamma</label><span id="valGamma">1.0</span></div>
-              <input type="range" id="sliderGamma" min="0.5" max="1.8" step="0.05" value="1.0" oninput="onColorSliderChange('gamma', this.value)" />
-            </div>
+          <div style="margin-top:auto;padding-top:1rem;border-top:1px solid rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:0.5rem;">
+            <button class="btn btn-ghost" style="width:100%;font-size:0.8rem;" onclick="resetSelectedPhotoColor()">
+              🔄 Reset Selected Channel
+            </button>
           </div>
         </div>
       </div>
