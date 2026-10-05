@@ -248,8 +248,9 @@ function renderCanvasesUI() {
       const fKey = `img_${imgPosIdx}`;
       const fData = canvas.framing[fKey] || { x: 0, y: 0, scale: 1.0, rotation: 0 };
       const rot = fData.rotation || 0;
+      const safeScale = Math.max(1.0, fData.scale || 1.0);
 
-      const transformStyle = `transform: translate(${fData.x}px, ${fData.y}px) rotate(${rot}deg) scale(${fData.scale});`;
+      const transformStyle = `transform: translate(${fData.x}px, ${fData.y}px) rotate(${rot}deg) scale(${safeScale});`;
 
       return `
         <div class="masked-img-box ${maskClass}" style="height:${customHeight};position:relative;" data-canvas-idx="${idx}" data-img-pos="${imgPosIdx}">
@@ -455,9 +456,9 @@ function handleWheelZoom(e, canvasIdx, imgPosIdx) {
   }
   const fData = canvas.framing[fKey];
 
-  // Responsive zoom steps
+  // Responsive zoom steps - clamped strictly to 1.0 minimum (cannot zoom out beyond original size)
   const delta = e.deltaY < 0 ? 0.12 : -0.12;
-  fData.scale = Math.max(0.2, Math.min(5.0, Math.round((fData.scale + delta) * 100) / 100));
+  fData.scale = Math.max(1.0, Math.min(5.0, Math.round((fData.scale + delta) * 100) / 100));
 
   const imgEl = e.currentTarget;
   const rot = fData.rotation || 0;
@@ -821,7 +822,8 @@ function renderSavedCanvasesUI() {
       const fKey = `img_${imgPosIdx}`;
       const fData = (canvas.framing && canvas.framing[fKey]) || { x: 0, y: 0, scale: 1.0, rotation: 0 };
       const rot = fData.rotation || 0;
-      const transformStyle = `transform: translate(${fData.x}px, ${fData.y}px) rotate(${rot}deg) scale(${fData.scale});`;
+      const safeScale = Math.max(1.0, fData.scale || 1.0);
+      const transformStyle = `transform: translate(${fData.x}px, ${fData.y}px) rotate(${rot}deg) scale(${safeScale});`;
 
       return `
         <div class="masked-img-box ${maskClass}" style="height:${customHeight};position:relative;">
@@ -1013,7 +1015,7 @@ function handleSavedWheelZoom(e, savedIdx, imgPosIdx) {
   const fData = canvas.framing[fKey];
 
   const delta = e.deltaY < 0 ? 0.12 : -0.12;
-  fData.scale = Math.max(0.2, Math.min(5.0, Math.round((fData.scale + delta) * 100) / 100));
+  fData.scale = Math.max(1.0, Math.min(5.0, Math.round((fData.scale + delta) * 100) / 100));
 
   const imgEl = e.currentTarget;
   const rot = fData.rotation || 0;
