@@ -2239,8 +2239,27 @@ function getDefaultColorConfig() {
   };
 }
 
+function isCurveIdentity(pts) {
+  if (!pts || !pts.length) return true;
+  for (let i = 0; i < pts.length; i++) {
+    if (Math.abs(pts[i].x - pts[i].y) > 0.005) return false;
+  }
+  return true;
+}
+
+function isColorConfigIdentity(cfg) {
+  if (!cfg) return true;
+  if (cfg.brightness !== 100 || cfg.contrast !== 100 || cfg.saturation !== 100) return false;
+  if (cfg.warmth !== 0 || cfg.tint !== 0 || (cfg.gamma && cfg.gamma !== 1.0)) return false;
+  if (!cfg.curves) return true;
+  return isCurveIdentity(cfg.curves.master) &&
+         isCurveIdentity(cfg.curves.red) &&
+         isCurveIdentity(cfg.curves.green) &&
+         isCurveIdentity(cfg.curves.blue);
+}
+
 function getColorFilterCss(cfg) {
-  if (!cfg) return "none";
+  if (!cfg || isColorConfigIdentity(cfg)) return "none";
   let filterStr = "";
   if (cfg.brightness !== 100) filterStr += `brightness(${cfg.brightness}%) `;
   if (cfg.contrast !== 100) filterStr += `contrast(${cfg.contrast}%) `;
@@ -2255,8 +2274,15 @@ function getColorFilterCss(cfg) {
   if (cfg.tint && cfg.tint !== 0) {
     filterStr += `hue-rotate(${cfg.tint * 0.6}deg) `;
   }
-  // Check if curve or gamma has an active SVG filter
-  if (cfg.filterId) {
+  
+  // Only attach SVG filter if curves or gamma actually deviate from identity
+  const needsCurveFilter = (cfg.gamma && cfg.gamma !== 1.0) ||
+    !isCurveIdentity(cfg.curves.master) ||
+    !isCurveIdentity(cfg.curves.red) ||
+    !isCurveIdentity(cfg.curves.green) ||
+    !isCurveIdentity(cfg.curves.blue);
+
+  if (needsCurveFilter && cfg.filterId) {
     filterStr += `url(#${cfg.filterId}) `;
   }
   return filterStr.trim() || "none";
@@ -2288,10 +2314,10 @@ function updateSvgCurveFilter(idx, cfg) {
   const combinedB = masterTable.map((v, i) => Math.min(1, Math.max(0, v * (blueTable[i] || 1))));
 
   existing.innerHTML = `
-    <feComponentTransfer>
-      <feFuncR type="table" tableValues="${combinedR.map(v => v.toFixed(3)).join(' ')}" />
-      <feFuncG type="table" tableValues="${combinedG.map(v => v.toFixed(3)).join(' ')}" />
-      <feFuncB type="table" tableValues="${combinedB.map(v => v.toFixed(3)).join(' ')}" />
+    <feComponentTransfer color-interpolation-filters="sRGB">
+      <feFuncR type="table" tableValues="${combinedR.map(v => v.toFixed(4)).join(' ')}" />
+      <feFuncG type="table" tableValues="${combinedG.map(v => v.toFixed(4)).join(' ')}" />
+      <feFuncB type="table" tableValues="${combinedB.map(v => v.toFixed(4)).join(' ')}" />
     </feComponentTransfer>
   `;
 }
