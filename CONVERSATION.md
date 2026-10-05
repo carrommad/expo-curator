@@ -1,6 +1,7 @@
 # Project Start
 > **Target:** c:/Users/cromero/Desktop/expo
 
+- 2026-10-06T00:40:00+02:00: Initialized Git repository on main branch, sanitized absolute local user paths from catalog outputs, configured .gitignore to completely exclude image binaries, backups, and local environment files, and created initial clean commit. Status: Done.
 - 2026-10-06T00:31:00+02:00: Fixed image cropping in frames by enabling unconstrained natural panning and multi-range zoom, auto-persisting pan/zoom coordinates directly to disk on mouse release, loading saved canvases on studio start, and stripping all emojis from documentation. Status: Done.
 - 2026-10-06T00:14:00+02:00: Verified and resolved saved canvas preview discrepancy; synchronized active framing, rotation, and layout rendering, and ensured local viewer server is active on port 8080. Status: Done.
 - 2026-10-05T23:59:55+02:00: Unified photo action toolbar across both Canvases and Sets with position reordering, 90-degree rotation, random harmonious swap, gallery picker modal, and delete. Status: Done.
