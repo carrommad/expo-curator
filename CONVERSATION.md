@@ -2,6 +2,7 @@
 > **Target:** c:/Users/cromero/Desktop/expo
 
 - 2026-10-06T01:15:00+02:00: Created 1-click Windows desktop shortcut ('Expo Curator.lnk') and automated startup script ('start_curator.bat') to launch server and open curator in browser directly. Status: Done.
+- 2026-10-06T01:16:00+02:00: Created 1-click launcher 'Curator.bat' on Windows Desktop to instantly boot the server and open Curator Studio in the browser. Status: Done.
 - 2026-10-06T00:57:00+02:00: Successfully pushed sanitized repository to GitHub at git@github.com:carrommad/expo-curator.git on main branch with zero image binaries tracked. Status: Done.
 - 2026-10-06T00:48:00+02:00: Clamped minimum zoom scale strictly to 1.0 across all renderers and zoom event handlers, and cleaned existing saved canvas data so images can never shrink smaller than full frame. Status: Done.
 - 2026-10-06T00:46:00+02:00: Shifted Expo Curator Studio to dedicated clean port 8085 (http://localhost:8085/) to prevent collisions with SpectroDraw on 8080. Status: Done.
