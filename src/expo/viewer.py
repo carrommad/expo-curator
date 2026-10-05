@@ -313,4 +313,8 @@ def run_server(port: int = PORT):
 
 
 if __name__ == "__main__":
-    run_server()
+    import argparse
+    parser = argparse.ArgumentParser(description="Expo Viewer Server")
+    parser.add_argument("--port", type=int, default=PORT, help="Port to listen on")
+    args = parser.parse_args()
+    run_server(args.port)

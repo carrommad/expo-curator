@@ -1,6 +1,7 @@
 # Project Start
 > **Target:** c:/Users/cromero/Desktop/expo
 
+- 2026-10-06T00:46:00+02:00: Shifted Expo Curator Studio to dedicated clean port 8085 (http://localhost:8085/) to prevent collisions with SpectroDraw on 8080. Status: Done.
 - 2026-10-06T00:41:00+02:00: Cleared conflicting port 8080 listener and restarted Curator Studio viewer server on port 8080; verified 481 catalog photos reachable. Status: Done.
 - 2026-10-06T00:40:00+02:00: Initialized Git repository on main branch, sanitized absolute local user paths from catalog outputs, configured .gitignore to completely exclude image binaries, backups, and local environment files, and created initial clean commit. Status: Done.
 - 2026-10-06T00:31:00+02:00: Fixed image cropping in frames by enabling unconstrained natural panning and multi-range zoom, auto-persisting pan/zoom coordinates directly to disk on mouse release, loading saved canvases on studio start, and stripping all emojis from documentation. Status: Done.
