@@ -1,6 +1,27 @@
 # Project Start
 > **Target:** c:/Users/cromero/Desktop/expo (branch: simplified-booklet)
 
+- 2026-10-06T19:19:00+02:00: Silenced unique ID badge display (`.canvas-spread-id-tag`, `.canvas-id-badge`) from canvas spread and toolbar while keeping underlying identifier data models intact for future activation; bumped cache busters. Status: Done.
+
+- 2026-10-06T19:15:00+02:00: Fixed unique ID badge rendering across all 20 layout templates in Booklet & Canvases and Saved Canvases (displayed both in toolbar row 2 and directly at the bottom right of each canvas viewport); bumped cache busters. Status: Done.
+
+- 2026-10-06T19:11:00+02:00: Added unique identifier badge (`.canvas-spread-id-tag`) at the bottom right of each canvas in Booklet & Canvases and Saved Canvases using the matching Courier Prime typographer font; bumped script/CSS cache busters. Status: Done.
+
+- 2026-10-06T19:07:00+02:00: Added active tab persistence across page reloads and browser sessions using URL hash and localStorage; bumped script cache busters. Status: Done.
+
+- 2026-10-06T19:05:00+02:00: Refined saved canvas modification confirmation message to explicitly state that the original saved canvas remains unchanged and a new modified canvas will be created. Status: Done.
+
+- 2026-10-06T19:03:00+02:00: Protected Saved Canvases from unintended modification: added confirmation dialog ("Do you want to create a copy of this canvas?") when modifying saved canvases, detached edited canvases as unsaved copies, and removed auto-syncing mutations; bumped script cache busters. Status: Done.
+
+- 2026-10-06T18:57:00+02:00: Fixed Curator.bat launch target to `expo.curator.viewer` to resolve server launch failure on port 8085. Status: Done.
+
+- 2026-10-06T18:54:00+02:00: Fixed CSV export in importer.py by unifying fieldnames across heterogeneous catalog entries and stringifying nested structures. Status: Done.
+
+- 2026-10-06T18:52:00+02:00: Fixed NameError in importer.py (`existing_manifest` removed) and cast OpenCV JPEG quality parameter in thumbnail generation. Status: Done.
+
+- 2026-10-06T17:14:00+02:00: Reorganized Saved Canvases card toolbar into 2 rows (full-width title on Line 1; badges and right-aligned action buttons on Line 2); prioritized canvas.title strictly in spread text metadata tag; configured modifications (crop, zoom, title) to generate distinct canvas entities preserving prior versions; bumped index.html cache busters. Status: Done.
+- 2026-10-06T17:06:00+02:00: Preserved and restored previous crop window position (objPosX, objPosY) and zoom scale (down to 0.5x) when re-opening photos in Crop & Framing Viewer; bumped index.html cache buster. Status: Done.
+- 2026-10-06T17:04:00+02:00: Moved action buttons (Export, Save as PDF, Duplicate Canvas, Remove) in Saved Canvases card headers to the right using flex-wrap and auto-margin; bumped index.html cache buster. Status: Done.
 - 2026-10-06T16:52:00+02:00: Resolved white margin edge clipping by replacing translate offsets with CSS `object-position: {x}% {y}%` percentage mapping; photo cover fills the frame with 0 white gaps regardless of crop position; bumped index.html cache busters. Status: Done.
 - 2026-10-06T15:36:00+02:00: Resolved crop exploration freedom (1.35x cover buffer with full pan mobility without edge clipping/white gaps); upgraded 'Swap Photos' to cycle complete permutations (N! factorial combinations); expanded set/canvas title inputs to full width; implemented symmetrically centered circle overlap across double-page spreads; expanded layout library to 20 distinct presets across 1-5 photos. Status: Done.
 - 2026-10-06T15:24:00+02:00: Created branch `simplified-booklet` and implemented simplified Booklet & Canvases Studio: each spread selects saved 3/5 photo sets inheriting RGB curves; 12 generous layouts (1–5 photos) with geometric shape masks; fixed frames with pan/crop boundary clamping; background color picker (default #FFFFFF); Courier Prime typographer font; top-right set/photo description tag (removed bottom folios); swap permutation cycling; cleared saved canvases per user request (backed up to history). Status: Done.

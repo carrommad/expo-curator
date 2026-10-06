@@ -46,6 +46,13 @@ async function initApp() {
     // Initialize initial 2-page canvases
     initInitialCanvases();
     renderCanvasesUI();
+
+    // Restore active tab from URL hash or localStorage
+    const hashTab = window.location.hash ? window.location.hash.replace("#", "") : "";
+    const savedTab = hashTab || localStorage.getItem("curator_active_tab");
+    if (savedTab) {
+      switchTab(savedTab);
+    }
   } catch (err) {
     console.error("Initialization error:", err);
   }
@@ -61,7 +68,7 @@ function renderStats() {
   document.getElementById("tabSavedCanvasesCount").textContent = savedCanvases.length;
 }
 
-// Tab Switching
+// Tab Switching with persistence
 function switchTab(tab) {
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
   document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
@@ -90,6 +97,16 @@ function switchTab(tab) {
   } else if (tab === "gallery") {
     document.getElementById("tabGalleryBtn").classList.add("active");
     document.getElementById("viewGallery").classList.add("active");
+  }
+
+  // Persist current tab
+  try {
+    localStorage.setItem("curator_active_tab", tab);
+    if (history.replaceState) {
+      history.replaceState(null, null, "#" + tab);
+    }
+  } catch (e) {
+    // ignore storage restrictions
   }
 }
 

@@ -9,6 +9,6 @@ if %ERRORLEVEL% equ 0 (
     exit /b 0
 )
 
-start "" /b "C:\Users\cromero\Desktop\expo\.venv\Scripts\python.exe" -m expo.viewer --port 8085
+start "" /b "C:\Users\cromero\Desktop\expo\.venv\Scripts\python.exe" -m expo.curator.viewer --port 8085
 timeout /t 2 /nobreak >nul
 start http://localhost:8085/

@@ -1,1 +1,161 @@
-[]
+[
+  {
+    "id": "canvas_3_1791298411023",
+    "sourceSetId": 1791236990183,
+    "sourceSetName": "Triptych_RANDOM_red-monochrome-yellow_#6",
+    "title": "Triptych_RANDOM_red-monochrome-yellow_#6",
+    "layoutMode": "triptych-classic",
+    "shapeMask": "rectangle",
+    "bgColor": "#FFFFFF",
+    "images": [
+      "DSC00562.JPG",
+      "DSC03175.JPG",
+      "DSC03243.JPG"
+    ],
+    "framing": {
+      "img_0": {
+        "x": 0,
+        "y": 0,
+        "objPosX": 26,
+        "objPosY": 49,
+        "scale": 1,
+        "rotation": 0,
+        "colorConfig": null
+      },
+      "img_1": {
+        "x": 0,
+        "y": 0,
+        "objPosX": 57,
+        "objPosY": 50,
+        "scale": 2.35,
+        "rotation": 0,
+        "colorConfig": null
+      },
+      "img_2": {
+        "x": 0,
+        "y": 0,
+        "objPosX": 52,
+        "objPosY": 50,
+        "scale": 1,
+        "rotation": 0,
+        "colorConfig": null
+      }
+    },
+    "permutationIndex": 0,
+    "originalImages": [
+      "DSC00562.JPG",
+      "DSC03175.JPG",
+      "DSC03243.JPG"
+    ],
+    "originalColorConfigs": [
+      null,
+      null,
+      null
+    ],
+    "saved_at": "2026-10-06T14:58:14.098Z"
+  },
+  {
+    "id": "canvas_1791298811072",
+    "sourceSetId": 1791242727391,
+    "sourceSetName": "Triptych_CHROMATIC_red_#1",
+    "title": "Triptych_CHROMATIC_red_#1-1",
+    "layoutMode": "bleed-single",
+    "shapeMask": "rectangle",
+    "bgColor": "#FFFFFF",
+    "images": [
+      "DSC02972.JPG",
+      "DSC02671.JPG",
+      "DSC03000.JPG"
+    ],
+    "framing": {
+      "img_0": {
+        "x": 0,
+        "y": 0,
+        "objPosX": 50,
+        "objPosY": 37,
+        "scale": 0.8,
+        "rotation": 0,
+        "colorConfig": null
+      },
+      "img_1": {
+        "x": 0,
+        "y": 0,
+        "scale": 1,
+        "rotation": 0,
+        "colorConfig": null
+      },
+      "img_2": {
+        "x": 0,
+        "y": 0,
+        "scale": 1,
+        "rotation": 0,
+        "colorConfig": null
+      }
+    },
+    "permutationIndex": 0,
+    "originalImages": [
+      "DSC02972.JPG",
+      "DSC02671.JPG",
+      "DSC03000.JPG"
+    ],
+    "originalColorConfigs": [
+      null,
+      null,
+      null
+    ],
+    "saved_at": "2026-10-06T15:00:13.485Z"
+  },
+  {
+    "id": "canvas_1791298878017",
+    "sourceSetId": 1791242727391,
+    "sourceSetName": "Triptych_CHROMATIC_red_#1",
+    "title": "Triptych_CHROMATIC_red_#1-2",
+    "layoutMode": "diptych-split-pages",
+    "shapeMask": "rectangle",
+    "bgColor": "#FFFFFF",
+    "images": [
+      "DSC02671.JPG",
+      "DSC03000.JPG",
+      "DSC02972.JPG"
+    ],
+    "framing": {
+      "img_0": {
+        "x": 0,
+        "y": 0,
+        "objPosX": 50,
+        "objPosY": 54,
+        "scale": 1,
+        "rotation": 0,
+        "colorConfig": null
+      },
+      "img_1": {
+        "x": 0,
+        "y": 0,
+        "objPosX": 52,
+        "objPosY": 50,
+        "scale": 1,
+        "rotation": 0,
+        "colorConfig": null
+      },
+      "img_2": {
+        "x": 0,
+        "y": 0,
+        "scale": 1,
+        "rotation": 0,
+        "colorConfig": null
+      }
+    },
+    "permutationIndex": 3,
+    "originalImages": [
+      "DSC02972.JPG",
+      "DSC02671.JPG",
+      "DSC03000.JPG"
+    ],
+    "originalColorConfigs": [
+      null,
+      null,
+      null
+    ],
+    "saved_at": "2026-10-06T15:01:22.426Z"
+  }
+]

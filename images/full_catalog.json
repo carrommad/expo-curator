@@ -23095,5 +23095,86 @@
         "urban"
       ]
     }
+  },
+  {
+    "file_name": "Screenshot 2026-09-21 215232.png",
+    "dominant_hue": 318.0,
+    "dominant_saturation": 0.784,
+    "dominant_value": 0.18,
+    "mean_hue": 291.64,
+    "mean_saturation": 0.571,
+    "mean_brightness": 0.322,
+    "dominant_rgb": [
+      46.9,
+      10.3,
+      35.4
+    ],
+    "is_monochrome": false,
+    "color_bucket": "purple",
+    "color_sort_key": 318.0,
+    "aspect_ratio": 1.5643,
+    "orientation": "landscape",
+    "shape_sublabel": "landscape",
+    "edge_density": 0.0174,
+    "num_contours": 30,
+    "num_significant_contours": 0,
+    "circularity": 0.0,
+    "solidity": 0.0,
+    "shape_complexity": 4.74,
+    "shape_category": "minimal / smooth",
+    "scene_tags": [],
+    "full_path": "C:\\Users\\cromero\\Pictures\\Screenshots\\Screenshot 2026-09-21 215232.png",
+    "thumbnail_path": "thumbnails/Screenshot 2026-09-21 215232.png",
+    "tags": [
+      "landscape",
+      "purple",
+      "test_label"
+    ],
+    "book_sequence_index": 483
+  },
+  {
+    "file_name": "Screenshot 2026-10-06 185305.png",
+    "dominant_hue": 0.0,
+    "dominant_saturation": 0.0,
+    "dominant_value": 0.047,
+    "mean_hue": 0.0,
+    "mean_saturation": 0.0,
+    "mean_brightness": 0.1,
+    "dominant_rgb": [
+      12.5,
+      12.5,
+      12.5
+    ],
+    "is_monochrome": true,
+    "color_bucket": "monochrome",
+    "color_sort_key": 1000.05,
+    "aspect_ratio": 1.992,
+    "orientation": "panoramic",
+    "shape_sublabel": "panoramic",
+    "edge_density": 0.1275,
+    "num_contours": 113,
+    "num_significant_contours": 7,
+    "circularity": 0.031,
+    "solidity": 0.475,
+    "shape_complexity": 24.05,
+    "shape_category": "dense / intricate",
+    "scene_tags": [
+      "lowlight",
+      "abstract",
+      "architecture",
+      "urban"
+    ],
+    "full_path": "C:\\Users\\cromero\\Pictures\\Screenshots\\Screenshot 2026-10-06 185305.png",
+    "thumbnail_path": "thumbnails/Screenshot 2026-10-06 185305.png",
+    "tags": [
+      "abstract",
+      "architecture",
+      "lowlight",
+      "monochrome",
+      "panoramic",
+      "test_label",
+      "urban"
+    ],
+    "book_sequence_index": 483
   }
 ]

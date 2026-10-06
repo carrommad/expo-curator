@@ -187,10 +187,34 @@ function addNewBlankCanvas() {
   renderCanvasesUI();
 }
 
+// Helper: Ensure canvas is a detached editable copy if it matches a saved canvas
+function prepareCanvasForModification(canvasIdx) {
+  const canvas = activeCanvases[canvasIdx];
+  if (!canvas) return false;
+
+  const isSaved = savedCanvases && savedCanvases.some(sc => sc.id === canvas.id);
+  if (isSaved) {
+    const confirmCopy = confirm("Do you want to modify this \"Saved Canvas\"? This will create a new modified canvas (the original saved version will remain unchanged).");
+    if (!confirmCopy) {
+      return false;
+    }
+    // Detach as a new unsaved copy
+    canvas.id = "canvas_" + Date.now();
+  } else if (!canvas.id || String(canvas.id).startsWith("canvas_") === false) {
+    canvas.id = "canvas_" + Date.now();
+  }
+  return true;
+}
+
 // Associate canvas with a different saved set and inherit photos + RGB configs
 function selectSavedSetForCanvas(canvasIdx, setId) {
   const canvas = activeCanvases[canvasIdx];
   if (!canvas) return;
+
+  if (!prepareCanvasForModification(canvasIdx)) {
+    renderCanvasesUI();
+    return;
+  }
 
   const targetSet = savedSets.find(s => String(s.id) === String(setId));
   if (!targetSet) return;
@@ -244,6 +268,10 @@ function cycleSwapCanvasPhotos(canvasIdx) {
   const canvas = activeCanvases[canvasIdx];
   if (!canvas || !canvas.images || canvas.images.length <= 1) return;
 
+  if (!prepareCanvasForModification(canvasIdx)) {
+    return;
+  }
+
   if (!canvas.originalImages || canvas.originalImages.length !== canvas.images.length) {
     canvas.originalImages = [...canvas.images];
     canvas.originalColorConfigs = canvas.images.map((img, i) => {
@@ -286,6 +314,10 @@ function cycleSwapCanvasPhotos(canvasIdx) {
 
 function updateCanvasField(idx, field, val) {
   if (activeCanvases[idx]) {
+    if (!prepareCanvasForModification(idx)) {
+      renderCanvasesUI();
+      return;
+    }
     activeCanvases[idx][field] = val;
     activeCanvases[idx].id = "canvas_" + Date.now();
     renderCanvasesUI();
@@ -304,14 +336,7 @@ function renderCanvasesUI() {
     const card = document.createElement("div");
     card.className = `canvas-card format-${globalBookletFormat}`;
 
-    const isSaved = savedCanvases.some(sc => {
-      if (sc.id !== canvas.id && sc.title !== canvas.title) return false;
-      if (!sc.images || !canvas.images || sc.images.length !== canvas.images.length) return false;
-      const sameImgs = sc.images.every((img, i) => img === canvas.images[i]);
-      const sameBg = (sc.bgColor || '#FFFFFF') === (canvas.bgColor || '#FFFFFF');
-      const sameLayout = sc.layoutMode === canvas.layoutMode;
-      return sameImgs && sameBg && sameLayout;
-    });
+    const isSaved = savedCanvases.some(sc => sc.id === canvas.id);
 
     const photoCount = (canvas.images || []).length;
     const currentMode = normalizeLayoutMode(canvas.layoutMode, photoCount);
@@ -351,14 +376,15 @@ function renderCanvasesUI() {
           </button>
         </div>
 
-        <!-- ROW 2: Set Selector (Left) + Layout + Shape + Background + Swap (Right) -->
+        <!-- ROW 2: Set Selector (Left) + ID Badge + Layout + Shape + Background + Swap (Right) -->
         <div class="canvas-ctrl-row-2">
           <!-- Left: Set Selector with full name visibility -->
           <div style="display:flex;align-items:center;gap:0.5rem;flex:1;min-width:280px;">
             <span style="font-size:0.75rem;color:var(--text-muted);font-weight:600;white-space:nowrap;">Set:</span>
-            <select style="font-weight:600;width:100%;max-width:480px;" onchange="selectSavedSetForCanvas(${idx}, this.value)" title="Select saved 3 or 5 photo set for this canvas">
+            <select style="font-weight:600;width:100%;max-width:420px;" onchange="selectSavedSetForCanvas(${idx}, this.value)" title="Select saved 3 or 5 photo set for this canvas">
               ${setOptionsHtml}
             </select>
+            <span class="canvas-id-badge" style="font-family:'Courier Prime',monospace;font-size:0.72rem;background:rgba(255,255,255,0.08);padding:3px 8px;border-radius:4px;letter-spacing:0.05em;color:var(--text-muted);white-space:nowrap;" title="Unique Canvas Identifier">ID: ${canvas.id || `canvas_${idx + 1}`}</span>
           </div>
 
           <!-- Right: Spread Controls -->
@@ -403,9 +429,13 @@ function renderCanvasesUI() {
     const isDarkBg = isColorDark(canvas.bgColor || '#FFFFFF');
     const spreadBg = canvas.bgColor || '#FFFFFF';
 
-    // Top-Right Metadata Tag
-    const metaTagText = canvas.sourceSetName || canvas.title || `Set #${idx + 1}`;
+    // Top-Right Metadata Tag: strictly display canvas title
+    const metaTagText = canvas.title || canvas.sourceSetName || `Spread #${idx + 1}`;
     const metaTagHtml = `<div class="canvas-spread-meta-tag" title="${metaTagText}">${metaTagText}</div>`;
+
+    // Bottom-Right Unique Identifier Tag
+    const canvasIdText = String(canvas.id || `canvas_${idx + 1}`);
+    const idTagHtml = `<div class="canvas-spread-id-tag" title="Canvas ID: ${canvasIdText}">ID: ${canvasIdText}</div>`;
 
     // Helper: Render interactive photo with generous crop/pan freedom
     function renderMaskedImg(imgFileName, imgPosIdx, customClass = "", customHeight = "100%") {
@@ -460,6 +490,7 @@ function renderCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-bleed-single ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           <div class="bleed-single-container">
             ${renderMaskedImg(imgs[0], 0, "bleed-img", "540px")}
           </div>
@@ -470,6 +501,7 @@ function renderCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-center-single ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderMaskedImg(imgs[0], 0, "center-single-frame", "440px")}
         </div>
       `;
@@ -478,6 +510,7 @@ function renderCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-single-horizon ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderMaskedImg(imgs[0], 0, "", "420px")}
         </div>
       `;
@@ -487,6 +520,7 @@ function renderCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-diptych-equal ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderMaskedImg(imgs[0], 0, "", "440px")}
           ${renderMaskedImg(imgs[1], 1, "", "440px")}
         </div>
@@ -496,6 +530,7 @@ function renderCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-diptych-asym ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderMaskedImg(imgs[0], 0, "", "440px")}
           ${renderMaskedImg(imgs[1], 1, "", "360px")}
         </div>
@@ -505,6 +540,7 @@ function renderCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-diptych-split-pages ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderMaskedImg(imgs[0], 0, "", "420px")}
           ${renderMaskedImg(imgs[1], 1, "", "420px")}
         </div>
@@ -514,6 +550,7 @@ function renderCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-diptych-stepped ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderMaskedImg(imgs[0], 0, "", "450px")}
           ${renderMaskedImg(imgs[1], 1, "", "290px")}
         </div>
@@ -524,6 +561,7 @@ function renderCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-triptych-overlap ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderMaskedImg(imgs[0], 0, "", "360px")}
           ${renderMaskedImg(imgs[1], 1, "", "360px")}
           ${renderMaskedImg(imgs[2], 2, "", "360px")}
@@ -534,6 +572,7 @@ function renderCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-triptych-classic ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderMaskedImg(imgs[0], 0, "", "430px")}
           ${renderMaskedImg(imgs[1], 1, "", "430px")}
           ${renderMaskedImg(imgs[2], 2, "", "430px")}
@@ -544,6 +583,7 @@ function renderCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-triptych-flanked ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderMaskedImg(imgs[0], 0, "", "340px")}
           ${renderMaskedImg(imgs[1], 1, "hero", "460px")}
           ${renderMaskedImg(imgs[2], 2, "", "340px")}
@@ -554,6 +594,7 @@ function renderCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-triptych-hero-left ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderMaskedImg(imgs[0], 0, "hero", "440px")}
           <div class="stack-col">
             ${renderMaskedImg(imgs[1], 1, "", "210px")}
@@ -566,6 +607,7 @@ function renderCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-triptych-hero-right ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           <div class="stack-col">
             ${renderMaskedImg(imgs[0], 0, "", "210px")}
             ${renderMaskedImg(imgs[1], 1, "", "210px")}
@@ -579,6 +621,7 @@ function renderCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-quad-grid ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderMaskedImg(imgs[0], 0, "", "215px")}
           ${renderMaskedImg(imgs[1], 1, "", "215px")}
           ${renderMaskedImg(imgs[2], 2, "", "215px")}
@@ -590,6 +633,7 @@ function renderCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-quad-duo-stacks ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           <div class="col-pair">
             ${renderMaskedImg(imgs[0], 0, "", "215px")}
             ${renderMaskedImg(imgs[1], 1, "", "215px")}
@@ -605,6 +649,7 @@ function renderCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-quad-staggered ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderMaskedImg(imgs[0], 0, "", "420px")}
           ${renderMaskedImg(imgs[1], 1, "", "420px")}
           ${renderMaskedImg(imgs[2], 2, "", "420px")}
@@ -617,6 +662,7 @@ function renderCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-penta-mosaic ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           <div class="penta-stack">
             ${renderMaskedImg(imgs[0], 0, "", "215px")}
             ${renderMaskedImg(imgs[1], 1, "", "215px")}
@@ -633,6 +679,7 @@ function renderCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-penta-salon ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           <div class="penta-side-col">
             ${renderMaskedImg(imgs[0], 0, "", "205px")}
             ${renderMaskedImg(imgs[1], 1, "", "205px")}
@@ -649,6 +696,7 @@ function renderCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-penta-cinematic ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderMaskedImg(imgs[0], 0, "", "450px")}
           ${renderMaskedImg(imgs[1], 1, "", "410px")}
           ${renderMaskedImg(imgs[2], 2, "", "410px")}
@@ -661,6 +709,7 @@ function renderCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-penta-strip ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderMaskedImg(imgs[0], 0, "", "430px")}
           ${renderMaskedImg(imgs[1], 1, "", "430px")}
           ${renderMaskedImg(imgs[2], 2, "", "430px")}
@@ -674,6 +723,7 @@ function renderCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-penta-magazine ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderMaskedImg(imgs[0], 0, "penta-hero", "450px")}
           <div class="penta-subgrid">
             ${renderMaskedImg(imgs[1], 1, "", "215px")}
@@ -683,6 +733,11 @@ function renderCanvasesUI() {
           </div>
         </div>
       `;
+    }
+
+    // Inject ID tag into spread viewport before attaching
+    if (viewportHtml && idTagHtml) {
+      viewportHtml = viewportHtml.replace('</div>\n      `;', `${idTagHtml}\n        </div>\n      \`;`).replace('</div>\n        `;', `${idTagHtml}\n        </div>\n        \`;`);
     }
 
     card.innerHTML = ctrlBarHtml + viewportHtml;
@@ -800,6 +855,11 @@ function rotatePhotoInCanvas(e, canvasIdx, imgPosIdx) {
   e.stopPropagation();
   const canvas = activeCanvases[canvasIdx];
   if (!canvas) return;
+
+  if (!prepareCanvasForModification(canvasIdx)) {
+    return;
+  }
+
   if (!canvas.framing) canvas.framing = {};
   const fKey = `img_${imgPosIdx}`;
   if (!canvas.framing[fKey]) {
@@ -807,32 +867,12 @@ function rotatePhotoInCanvas(e, canvasIdx, imgPosIdx) {
   }
   const fData = canvas.framing[fKey];
   fData.rotation = ((fData.rotation || 0) + 90) % 360;
-  syncCanvasFraming(canvasIdx);
+  canvas.id = "canvas_" + Date.now();
   renderCanvasesUI();
 }
 
 async function syncCanvasFraming(canvasIdx) {
-  const canvas = activeCanvases[canvasIdx];
-  if (!canvas) return;
-
-  const sIdx = savedCanvases.findIndex(sc => sc.id === canvas.id || sc.title === canvas.title);
-  if (sIdx >= 0) {
-    savedCanvases[sIdx].framing = JSON.parse(JSON.stringify(canvas.framing || {}));
-    savedCanvases[sIdx].images = [...canvas.images];
-    savedCanvases[sIdx].layoutMode = canvas.layoutMode;
-    savedCanvases[sIdx].shapeMask = canvas.shapeMask;
-    savedCanvases[sIdx].bgColor = canvas.bgColor;
-    try {
-      await fetch("/api/saved_canvases", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(savedCanvases, null, 2)
-      });
-      if (typeof renderSavedCanvasesUI === "function") renderSavedCanvasesUI();
-    } catch (err) {
-      console.error("Failed auto-syncing saved canvas:", err);
-    }
-  }
+  // Saved canvases are immutable; edits only affect active un-saved canvas
 }
 
 // ==========================================================
@@ -865,7 +905,7 @@ function openCropModalForCanvasPhoto(canvasIdx, imgPosIdx) {
     slotW,
     slotH,
     fData: JSON.parse(JSON.stringify(fData)),
-    scale: Math.max(1.0, fData.scale || 1.0),
+    scale: Math.max(0.5, fData.scale || 1.0),
     rotation: fData.rotation || 0,
     cropPos: { x: 0, y: 0, w: 0, h: 0 }
   };
@@ -928,14 +968,18 @@ function initCropWindowPlacement() {
     winH = Math.floor(winW / slotAspect);
   }
 
-  // Adjust crop window size by the inverse zoom factor (zoom in = smaller crop window)
-  const zoom = Math.max(1.0, activeCropTarget.scale);
-  winW = Math.max(60, Math.floor(winW / zoom));
-  winH = Math.max(60, Math.floor(winH / zoom));
+  // Adjust crop window size by the inverse zoom factor (zoom in = smaller crop window, zoom out = larger)
+  const zoom = Math.max(0.5, activeCropTarget.scale || 1.0);
+  winW = Math.max(60, Math.min(dispW, Math.floor(winW / zoom)));
+  winH = Math.max(60, Math.min(dispH, Math.floor(winH / zoom)));
 
-  // Center the crop window
-  const posX = Math.max(0, Math.min(dispW - winW, Math.floor((dispW - winW) / 2)));
-  const posY = Math.max(0, Math.min(dispH - winH, Math.floor((dispH - winH) / 2)));
+  // Center or restore previous position from framing metadata
+  const fData = activeCropTarget.fData || {};
+  const pctX = (fData.objPosX !== undefined ? fData.objPosX : 50) / 100;
+  const pctY = (fData.objPosY !== undefined ? fData.objPosY : 50) / 100;
+
+  const posX = Math.max(0, Math.min(dispW - winW, Math.round(pctX * dispW - winW / 2)));
+  const posY = Math.max(0, Math.min(dispH - winH, Math.round(pctY * dispH - winH / 2)));
 
   activeCropTarget.cropPos = { x: posX, y: posY, w: winW, h: winH };
   renderCropWindow();
@@ -1006,6 +1050,10 @@ function resetCropModalFraming() {
   if (!activeCropTarget) return;
   activeCropTarget.scale = 1.0;
   activeCropTarget.rotation = 0;
+  if (activeCropTarget.fData) {
+    activeCropTarget.fData.objPosX = 50;
+    activeCropTarget.fData.objPosY = 50;
+  }
   document.getElementById("cropZoomSlider").value = 1.0;
   document.getElementById("cropZoomVal").textContent = "1.00×";
   const fullImg = document.getElementById("cropFullImg");
@@ -1075,6 +1123,11 @@ function applyCropModal() {
   const fullImg = document.getElementById("cropFullImg");
   const canvas = activeCanvases[canvasIdx];
 
+  if (!prepareCanvasForModification(canvasIdx)) {
+    closeCropModal();
+    return;
+  }
+
   if (canvas && fullImg && fullImg.clientWidth && fullImg.clientHeight) {
     const dispW = fullImg.clientWidth;
     const dispH = fullImg.clientHeight;
@@ -1115,12 +1168,13 @@ function applyCropModal() {
       y: 0,
       objPosX,
       objPosY,
-      scale: Math.max(1.0, scale),
+      scale: Math.max(0.5, scale),
       rotation: rotation,
       colorConfig: canvas.framing[fKey] ? canvas.framing[fKey].colorConfig : null
     };
 
-    syncCanvasFraming(canvasIdx);
+    // Any framing change produces a new canvas ID
+    canvas.id = "canvas_" + Date.now();
     renderCanvasesUI();
   }
 

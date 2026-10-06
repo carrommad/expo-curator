@@ -3,13 +3,13 @@
 // ==========================================================
 async function toggleSaveIndividualCanvas(idx) {
   const canvas = activeCanvases[idx];
-  const existingIndex = savedCanvases.findIndex(sc => sc.id === canvas.id || sc.title === canvas.title);
+  const existingIndex = savedCanvases.findIndex(sc => sc.id === canvas.id);
 
   if (existingIndex >= 0) {
     savedCanvases.splice(existingIndex, 1);
   } else {
     savedCanvases.push({
-      ...canvas,
+      ...JSON.parse(JSON.stringify(canvas)),
       saved_at: new Date().toISOString()
     });
   }
@@ -49,25 +49,32 @@ function renderSavedCanvasesUI() {
 
     const ctrlBarHtml = `
       <div class="canvas-ctrl-bar">
-        <div style="display:flex;align-items:center;gap:0.75rem;">
-          <input type="text" class="canvas-title-edit" value="${canvas.title}" onchange="renameSavedCanvas(${idx}, this.value)" />
-          <span style="font-size:0.75rem;color:var(--text-muted);">${new Date(canvas.saved_at || Date.now()).toLocaleDateString()}</span>
-          <span style="font-size:0.75rem;background:rgba(255,255,255,0.08);padding:2px 6px;border-radius:4px;">${canvas.layoutMode.toUpperCase()}</span>
-          <span style="font-size:0.75rem;background:rgba(255,255,255,0.08);padding:2px 6px;border-radius:4px;">SHAPE: ${canvas.shapeMask.toUpperCase()}</span>
+        <!-- ROW 1: Full-width Canvas Title -->
+        <div class="canvas-ctrl-row-1" style="width:100%;">
+          <input type="text" class="canvas-title-edit" value="${canvas.title || ''}" onchange="renameSavedCanvas(${idx}, this.value)" placeholder="Enter Canvas Name..." title="Canvas Title (editable)" style="width:100%;font-size:1.1rem;font-weight:700;" />
         </div>
-        <div style="display:flex;gap:0.5rem;align-items:center;">
-          <button class="btn-export ${canvas.exported ? 'exported' : ''}" style="padding:0.35rem 0.65rem;font-size:0.8rem;" onclick="toggleExportIndividualCanvas(${idx})">
-            ${canvas.exported ? '✓ Exported' : '💾 Export'}
-          </button>
-          <button class="btn btn-ghost" style="padding:0.35rem 0.65rem;font-size:0.8rem;" onclick="exportSingleCanvasPdf(${idx})" title="Export this 2-page canvas to tablet-ready PDF">
-            📄 Save as PDF
-          </button>
-          <button class="btn btn-ghost" style="padding:0.35rem 0.65rem;font-size:0.8rem;" onclick="duplicateSavedCanvas(${idx})">
-            📋 Duplicate Canvas
-          </button>
-          <button class="btn btn-ghost" style="color:#ef4444;padding:0.35rem 0.65rem;font-size:0.8rem;" onclick="removeSavedCanvas(${idx})">
-            ✕ Remove
-          </button>
+        <!-- ROW 2: Metadata Badges (Left) & Actions (Right) -->
+        <div class="canvas-ctrl-row-2" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;width:100%;padding-top:0.4rem;border-top:1px solid rgba(255,255,255,0.06);">
+          <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+            <span class="canvas-id-badge" style="font-family:'Courier Prime',monospace;font-size:0.72rem;background:rgba(255,255,255,0.08);padding:3px 8px;border-radius:4px;letter-spacing:0.05em;color:var(--text-muted);" title="Unique Canvas Identifier">ID: ${canvas.id || `canvas_${idx + 1}`}</span>
+            <span style="font-size:0.75rem;color:var(--text-muted);">${new Date(canvas.saved_at || Date.now()).toLocaleDateString()}</span>
+            <span style="font-size:0.75rem;background:rgba(255,255,255,0.08);padding:2px 6px;border-radius:4px;">${canvas.layoutMode.toUpperCase()}</span>
+            <span style="font-size:0.75rem;background:rgba(255,255,255,0.08);padding:2px 6px;border-radius:4px;">SHAPE: ${canvas.shapeMask.toUpperCase()}</span>
+          </div>
+          <div style="display:flex;gap:0.5rem;align-items:center;margin-left:auto;">
+            <button class="btn-export ${canvas.exported ? 'exported' : ''}" style="padding:0.35rem 0.65rem;font-size:0.8rem;" onclick="toggleExportIndividualCanvas(${idx})">
+              ${canvas.exported ? '✓ Exported' : '💾 Export'}
+            </button>
+            <button class="btn btn-ghost" style="padding:0.35rem 0.65rem;font-size:0.8rem;" onclick="exportSingleCanvasPdf(${idx})" title="Export this 2-page canvas to tablet-ready PDF">
+              📄 Save as PDF
+            </button>
+            <button class="btn btn-ghost" style="padding:0.35rem 0.65rem;font-size:0.8rem;" onclick="duplicateSavedCanvas(${idx})">
+              📋 Duplicate Canvas
+            </button>
+            <button class="btn btn-ghost" style="color:#ef4444;padding:0.35rem 0.65rem;font-size:0.8rem;" onclick="removeSavedCanvas(${idx})">
+              ✕ Remove
+            </button>
+          </div>
         </div>
       </div>
     `;
@@ -80,9 +87,13 @@ function renderSavedCanvasesUI() {
     const isDarkBg = isColorDark(canvas.bgColor || '#FFFFFF');
     const spreadBg = canvas.bgColor || '#FFFFFF';
 
-    // Top-Right Metadata Tag
-    const metaTagText = canvas.sourceSetName || canvas.title || `Canvas #${idx + 1}`;
+    // Top-Right Metadata Tag: strictly display canvas title
+    const metaTagText = canvas.title || canvas.sourceSetName || `Canvas #${idx + 1}`;
     const metaTagHtml = `<div class="canvas-spread-meta-tag" title="${metaTagText}">${metaTagText}</div>`;
+
+    // Bottom-Right Unique Identifier Tag
+    const canvasIdText = String(canvas.id || `canvas_${idx + 1}`);
+    const idTagHtml = `<div class="canvas-spread-id-tag" title="Canvas ID: ${canvasIdText}">ID: ${canvasIdText}</div>`;
 
     function renderSavedMaskedImg(imgFileName, imgPosIdx, customClass = "", customHeight = "100%") {
       if (!imgFileName) {
@@ -124,6 +135,7 @@ function renderSavedCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-bleed-single ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           <div class="bleed-single-container">
             ${renderSavedMaskedImg(imgs[0], 0, "bleed-img", "540px")}
           </div>
@@ -134,6 +146,7 @@ function renderSavedCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-center-single ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderSavedMaskedImg(imgs[0], 0, "center-single-frame", "440px")}
         </div>
       `;
@@ -142,6 +155,7 @@ function renderSavedCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-single-horizon ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderSavedMaskedImg(imgs[0], 0, "", "420px")}
         </div>
       `;
@@ -151,6 +165,7 @@ function renderSavedCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-diptych-equal ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderSavedMaskedImg(imgs[0], 0, "", "440px")}
           ${renderSavedMaskedImg(imgs[1], 1, "", "440px")}
         </div>
@@ -160,6 +175,7 @@ function renderSavedCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-diptych-asym ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderSavedMaskedImg(imgs[0], 0, "", "440px")}
           ${renderSavedMaskedImg(imgs[1], 1, "", "360px")}
         </div>
@@ -169,6 +185,7 @@ function renderSavedCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-diptych-split-pages ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderSavedMaskedImg(imgs[0], 0, "", "420px")}
           ${renderSavedMaskedImg(imgs[1], 1, "", "420px")}
         </div>
@@ -178,6 +195,7 @@ function renderSavedCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-diptych-stepped ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderSavedMaskedImg(imgs[0], 0, "", "450px")}
           ${renderSavedMaskedImg(imgs[1], 1, "", "290px")}
         </div>
@@ -188,6 +206,7 @@ function renderSavedCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-triptych-overlap ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderSavedMaskedImg(imgs[0], 0, "", "360px")}
           ${renderSavedMaskedImg(imgs[1], 1, "", "360px")}
           ${renderSavedMaskedImg(imgs[2], 2, "", "360px")}
@@ -198,6 +217,7 @@ function renderSavedCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-triptych-classic ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderSavedMaskedImg(imgs[0], 0, "", "430px")}
           ${renderSavedMaskedImg(imgs[1], 1, "", "430px")}
           ${renderSavedMaskedImg(imgs[2], 2, "", "430px")}
@@ -208,6 +228,7 @@ function renderSavedCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-triptych-flanked ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderSavedMaskedImg(imgs[0], 0, "", "340px")}
           ${renderSavedMaskedImg(imgs[1], 1, "hero", "460px")}
           ${renderSavedMaskedImg(imgs[2], 2, "", "340px")}
@@ -218,6 +239,7 @@ function renderSavedCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-triptych-hero-left ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderSavedMaskedImg(imgs[0], 0, "hero", "440px")}
           <div class="stack-col">
             ${renderSavedMaskedImg(imgs[1], 1, "", "210px")}
@@ -230,6 +252,7 @@ function renderSavedCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-triptych-hero-right ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           <div class="stack-col">
             ${renderSavedMaskedImg(imgs[0], 0, "", "210px")}
             ${renderSavedMaskedImg(imgs[1], 1, "", "210px")}
@@ -243,6 +266,7 @@ function renderSavedCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-quad-grid ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderSavedMaskedImg(imgs[0], 0, "", "215px")}
           ${renderSavedMaskedImg(imgs[1], 1, "", "215px")}
           ${renderSavedMaskedImg(imgs[2], 2, "", "215px")}
@@ -254,6 +278,7 @@ function renderSavedCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-quad-duo-stacks ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           <div class="col-pair">
             ${renderSavedMaskedImg(imgs[0], 0, "", "215px")}
             ${renderSavedMaskedImg(imgs[1], 1, "", "215px")}
@@ -269,6 +294,7 @@ function renderSavedCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-quad-staggered ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderSavedMaskedImg(imgs[0], 0, "", "420px")}
           ${renderSavedMaskedImg(imgs[1], 1, "", "420px")}
           ${renderSavedMaskedImg(imgs[2], 2, "", "420px")}
@@ -281,6 +307,7 @@ function renderSavedCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-penta-mosaic ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           <div class="penta-stack">
             ${renderSavedMaskedImg(imgs[0], 0, "", "215px")}
             ${renderSavedMaskedImg(imgs[1], 1, "", "215px")}
@@ -297,6 +324,7 @@ function renderSavedCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-penta-salon ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           <div class="penta-side-col">
             ${renderSavedMaskedImg(imgs[0], 0, "", "205px")}
             ${renderSavedMaskedImg(imgs[1], 1, "", "205px")}
@@ -313,6 +341,7 @@ function renderSavedCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-penta-cinematic ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderSavedMaskedImg(imgs[0], 0, "", "450px")}
           ${renderSavedMaskedImg(imgs[1], 1, "", "410px")}
           ${renderSavedMaskedImg(imgs[2], 2, "", "410px")}
@@ -325,6 +354,7 @@ function renderSavedCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-penta-strip ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderSavedMaskedImg(imgs[0], 0, "", "430px")}
           ${renderSavedMaskedImg(imgs[1], 1, "", "430px")}
           ${renderSavedMaskedImg(imgs[2], 2, "", "430px")}
@@ -338,6 +368,7 @@ function renderSavedCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport layout-penta-magazine ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
           ${metaTagHtml}
+          ${idTagHtml}
           ${renderSavedMaskedImg(imgs[0], 0, "penta-hero", "450px")}
           <div class="penta-subgrid">
             ${renderSavedMaskedImg(imgs[1], 1, "", "215px")}
@@ -347,6 +378,11 @@ function renderSavedCanvasesUI() {
           </div>
         </div>
       `;
+    }
+
+    // Inject ID tag into spread viewport before attaching
+    if (viewportHtml && idTagHtml) {
+      viewportHtml = viewportHtml.replace('</div>\n      `;', `${idTagHtml}\n        </div>\n      \`;`).replace('</div>\n        `;', `${idTagHtml}\n        </div>\n        \`;`);
     }
 
     card.innerHTML = ctrlBarHtml + viewportHtml;
@@ -459,14 +495,32 @@ function loadSavedCanvasIntoStudio(idx) {
 }
 
 async function renameSavedCanvas(idx, val) {
-  if (savedCanvases[idx]) {
-    savedCanvases[idx].title = val;
+  const original = savedCanvases[idx];
+  if (!original) return;
+  const newTitle = (val || "").trim();
+  if (!newTitle || newTitle === original.title) return;
+
+  // Create new canvas with updated title, preserving original
+  const newCanvas = {
+    ...JSON.parse(JSON.stringify(original)),
+    id: "canvas_" + Date.now(),
+    title: newTitle,
+    saved_at: new Date().toISOString()
+  };
+
+  savedCanvases.splice(idx, 0, newCanvas);
+  try {
     await fetch("/api/saved_canvases", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(savedCanvases, null, 2)
     });
+  } catch (err) {
+    console.error("Failed saving renamed canvas:", err);
   }
+
+  renderStats();
+  renderSavedCanvasesUI();
 }
 
 async function duplicateSavedCanvas(idx) {

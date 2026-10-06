@@ -132,7 +132,7 @@ def create_thumbnail(src_path: Path, dest_path: Path, max_dim: int = 500) -> boo
             resized = cv2.resize(img, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_AREA)
         else:
             resized = img
-        cv2.imwrite(str(dest_path), resized, [cv2.IMWRITE_JPEG_QUALITY, 85])
+        cv2.imwrite(str(dest_path), resized, [int(cv2.IMWRITE_JPEG_QUALITY), 85])
         return True
     except Exception as e:
         print(f"Warning: Failed to thumbnail {src_path.name}: {e}")
@@ -355,13 +355,6 @@ def run_import_cli():
             tags_set.update(scene_tags)
             all_tags = sorted(list(tags_set))
 
-            # Update manifest
-            existing_manifest[fname] = {
-                "filename": fname,
-                "tags": all_tags,
-                "external_path": str(img_file)
-            }
-
             # Update / Create catalog record
             cat_entry = {
                 "file_name": fname,
@@ -413,12 +406,20 @@ def run_import_cli():
 
     # Sync to full_catalog.csv
     if final_catalog:
+        # Collect all unique fieldnames across all items preserving discovery order
+        all_fieldnames = list(dict.fromkeys(k for row in final_catalog for k in row.keys()))
         with open(catalog_csv_path, "w", newline="", encoding="utf-8") as f:
-            fieldnames = [k for k in final_catalog[0].keys()]
-            writer = csv.DictWriter(f, fieldnames=fieldnames)
+            writer = csv.DictWriter(f, fieldnames=all_fieldnames, extrasaction="ignore")
             writer.writeheader()
             for row in final_catalog:
-                writer.writerow(row)
+                # Stringify complex fields for clean CSV export
+                flat_row = {}
+                for k, v in row.items():
+                    if isinstance(v, (list, dict)):
+                        flat_row[k] = json.dumps(v, ensure_ascii=False)
+                    else:
+                        flat_row[k] = v
+                writer.writerow(flat_row)
 
     print("\n" + "=" * 65)
     print(f"SUCCESS: In-place import complete!")
