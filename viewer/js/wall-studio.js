@@ -412,12 +412,26 @@ function getWallImgBaseDims(item) {
     else if (catItem.orientation === "portrait") imgAspect = 2 / 3;
   }
   let w = frameW, h = frameH;
-  if (imgAspect > frameAspect) w = frameH * imgAspect;
-  else h = frameW / Math.max(0.01, imgAspect);
-  return { w: Math.round(w), h: Math.round(h), left: Math.round((frameW - w) / 2), top: Math.round((frameH - h) / 2) };
+  if (imgAspect > frameAspect) {
+    h = frameH;
+    w = frameH * imgAspect;
+  } else {
+    w = frameW;
+    h = frameW / Math.max(0.01, imgAspect);
+  }
+  // Allow an inherent padding factor (1.15x) so user can always pan vertically & horizontally even when zoom is 1.0
+  const panSlack = 1.25;
+  const finalW = Math.round(w * panSlack);
+  const finalH = Math.round(h * panSlack);
+  return { 
+    w: finalW, 
+    h: finalH, 
+    left: Math.round((frameW - finalW) / 2), 
+    top: Math.round((frameH - finalH) / 2) 
+  };
 }
 
-// Clamp pan so the photo always covers the frame; allows panning across overflow
+// Clamp pan so the photo always covers the frame; allows panning across overflow in both X and Y
 function clampCropItem(item) {
   const zoom = Math.max(1.0, item.cropZoom || 1.0);
   const base = getWallImgBaseDims(item);

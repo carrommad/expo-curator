@@ -208,17 +208,100 @@ function buildInterpolatedCurveTable(pts, gamma = 1.0) {
   return table;
 }
 
-function openColorCurvesModalForSelected() {
-  if (selectedWallItemIdx === null || !activeWallConfig.items[selectedWallItemIdx]) return;
+let activeColorTarget = null; // null (wall) or { type: 'wall', idx: number } or { type: 'canvas', canvasIdx: number, imgPosIdx: number, isSaved: boolean }
 
+function getActiveColorItem() {
+  if (activeColorTarget && activeColorTarget.type === 'canvas') {
+    const list = activeColorTarget.isSaved ? savedCanvases : activeCanvases;
+    const canvas = list[activeColorTarget.canvasIdx];
+    if (!canvas) return null;
+    const fKey = `img_${activeColorTarget.imgPosIdx}`;
+    if (!canvas.framing) canvas.framing = {};
+    if (!canvas.framing[fKey]) {
+      canvas.framing[fKey] = { x: 0, y: 0, scale: 1.0, rotation: 0 };
+    }
+    const fData = canvas.framing[fKey];
+    if (!fData.colorConfig) {
+      fData.colorConfig = getDefaultColorConfig();
+    }
+    const fileName = (canvas.images && canvas.images[activeColorTarget.imgPosIdx]) || "";
+    return {
+      file_name: fileName,
+      colorConfig: fData.colorConfig,
+      filterId: `canvas_curve_filter_${activeColorTarget.canvasIdx}_${activeColorTarget.imgPosIdx}${activeColorTarget.isSaved ? '_saved' : ''}`
+    };
+  }
+
+  // Fallback to wall item
+  if (selectedWallItemIdx === null || !activeWallConfig || !activeWallConfig.items[selectedWallItemIdx]) return null;
   const item = activeWallConfig.items[selectedWallItemIdx];
   if (!item.colorConfig) {
     item.colorConfig = getDefaultColorConfig();
   }
+  return item;
+}
 
-  document.getElementById("colorCurvesPhotoLabel").textContent = `PHOTO #${selectedWallItemIdx + 1} (${item.file_name})`;
+function updateActiveItemSvgFilter() {
+  const item = getActiveColorItem();
+  if (!item || !item.colorConfig) return;
+  const filterId = item.filterId || `wall_curve_filter_${selectedWallItemIdx}`;
+  updateSvgCurveFilterById(filterId, item.colorConfig);
+}
+
+function updateSvgCurveFilterById(filterId, cfg) {
+  const svgEl = document.getElementById("wallFiltersSvg");
+  if (!svgEl || !cfg) return;
+
+  cfg.filterId = filterId;
+
+  let existing = document.getElementById(filterId);
+  if (!existing) {
+    existing = document.createElementNS("http://www.w3.org/2000/svg", "filter");
+    existing.id = filterId;
+    svgEl.appendChild(existing);
+  }
+
+  // Build feComponentTransfer lookup tables
+  const masterTable = buildInterpolatedCurveTable(cfg.curves.master, cfg.gamma || 1.0);
+  const redTable = buildInterpolatedCurveTable(cfg.curves.red, 1.0);
+  const greenTable = buildInterpolatedCurveTable(cfg.curves.green, 1.0);
+  const blueTable = buildInterpolatedCurveTable(cfg.curves.blue, 1.0);
+
+  // Combine master with individual channels
+  const combinedR = masterTable.map((v, i) => Math.min(1, Math.max(0, v * (redTable[i] || 1))));
+  const combinedG = masterTable.map((v, i) => Math.min(1, Math.max(0, v * (greenTable[i] || 1))));
+  const combinedB = masterTable.map((v, i) => Math.min(1, Math.max(0, v * (blueTable[i] || 1))));
+
+  existing.innerHTML = `
+    <feComponentTransfer color-interpolation-filters="sRGB">
+      <feFuncR type="table" tableValues="${combinedR.map(v => v.toFixed(4)).join(' ')}" />
+      <feFuncG type="table" tableValues="${combinedG.map(v => v.toFixed(4)).join(' ')}" />
+      <feFuncB type="table" tableValues="${combinedB.map(v => v.toFixed(4)).join(' ')}" />
+    </feComponentTransfer>
+  `;
+}
+
+function openColorCurvesModalForSelected() {
+  activeColorTarget = { type: 'wall', idx: selectedWallItemIdx };
+  const item = getActiveColorItem();
+  if (!item) return;
+
+  setupAndShowColorCurvesModal(`PHOTO #${selectedWallItemIdx + 1} (${item.file_name})`, item.file_name, item.colorConfig);
+}
+
+function openColorCurvesModalForCanvasPhoto(canvasIdx, imgPosIdx, isSaved = false) {
+  activeColorTarget = { type: 'canvas', canvasIdx, imgPosIdx, isSaved };
+  const item = getActiveColorItem();
+  if (!item || !item.file_name) return;
+
+  const targetLabel = isSaved ? `SAVED CANVAS #${canvasIdx + 1} • PHOTO #${imgPosIdx + 1}` : `CANVAS #${canvasIdx + 1} • PHOTO #${imgPosIdx + 1}`;
+  setupAndShowColorCurvesModal(`${targetLabel} (${item.file_name})`, item.file_name, item.colorConfig);
+}
+
+function setupAndShowColorCurvesModal(label, fileName, colorConfig) {
+  document.getElementById("colorCurvesPhotoLabel").textContent = label;
   const previewImg = document.getElementById("curveModalPreviewImg");
-  previewImg.src = `/image/${encodeURIComponent(item.file_name)}`;
+  previewImg.src = `/image/${encodeURIComponent(fileName)}`;
 
   // Compute luminance and color distribution histogram
   const triggerHist = () => {
@@ -232,13 +315,13 @@ function openColorCurvesModalForSelected() {
   }
 
   // Populate slider values
-  syncSlidersFromConfig(item.colorConfig);
+  syncSlidersFromConfig(colorConfig);
 
   // Switch to Master channel tab by default
   switchCurveChannel('master');
 
   // Update SVG curve filter & real-time preview
-  updateSvgCurveFilter(selectedWallItemIdx, item.colorConfig);
+  updateActiveItemSvgFilter();
   applyCurrentColorToPreview();
 
   document.getElementById("colorCurvesModal").style.display = "flex";
@@ -249,8 +332,16 @@ function openColorCurvesModalForSelected() {
 
 function closeColorCurvesModal() {
   document.getElementById("colorCurvesModal").style.display = "none";
-  // Re-render exhibition wall node with updated filter
-  renderWallBoard();
+  if (activeColorTarget && activeColorTarget.type === 'canvas') {
+    if (activeColorTarget.isSaved) {
+      if (typeof renderSavedCanvasesUI === "function") renderSavedCanvasesUI();
+    } else {
+      if (typeof renderCanvasesUI === "function") renderCanvasesUI();
+    }
+  } else {
+    // Re-render exhibition wall node with updated filter
+    if (typeof renderWallBoard === "function") renderWallBoard();
+  }
 }
 
 function syncSlidersFromConfig(cfg) {
@@ -270,9 +361,8 @@ function syncSlidersFromConfig(cfg) {
 }
 
 function onColorSliderChange(key, val) {
-  if (selectedWallItemIdx === null || !activeWallConfig.items[selectedWallItemIdx]) return;
-  const item = activeWallConfig.items[selectedWallItemIdx];
-  if (!item.colorConfig) item.colorConfig = getDefaultColorConfig();
+  const item = getActiveColorItem();
+  if (!item) return;
 
   const num = parseFloat(val);
   item.colorConfig[key] = num;
@@ -284,7 +374,7 @@ function onColorSliderChange(key, val) {
   if (key === 'tint') document.getElementById("valTint").textContent = num;
   if (key === 'gamma') document.getElementById("valGamma").textContent = num.toFixed(2);
 
-  updateSvgCurveFilter(selectedWallItemIdx, item.colorConfig);
+  updateActiveItemSvgFilter();
   applyCurrentColorToPreview();
   drawCurveCanvas();
   drawHistogram();
@@ -300,9 +390,8 @@ function switchCurveChannel(channel) {
 }
 
 function resetActiveChannelCurve() {
-  if (selectedWallItemIdx === null || !activeWallConfig.items[selectedWallItemIdx]) return;
-  const item = activeWallConfig.items[selectedWallItemIdx];
-  if (!item.colorConfig) item.colorConfig = getDefaultColorConfig();
+  const item = getActiveColorItem();
+  if (!item) return;
   
   item.colorConfig.curves[activeCurveChannel] = [
     { x: 0, y: 0 },
@@ -312,18 +401,18 @@ function resetActiveChannelCurve() {
     { x: 1, y: 1 }
   ];
 
-  updateSvgCurveFilter(selectedWallItemIdx, item.colorConfig);
+  updateActiveItemSvgFilter();
   applyCurrentColorToPreview();
   drawCurveCanvas();
   drawHistogram();
 }
 
 function resetAllPhotoColor() {
-  if (selectedWallItemIdx === null || !activeWallConfig.items[selectedWallItemIdx]) return;
-  const item = activeWallConfig.items[selectedWallItemIdx];
+  const item = getActiveColorItem();
+  if (!item) return;
   item.colorConfig = getDefaultColorConfig();
   syncSlidersFromConfig(item.colorConfig);
-  updateSvgCurveFilter(selectedWallItemIdx, item.colorConfig);
+  updateActiveItemSvgFilter();
   applyCurrentColorToPreview();
   drawCurveCanvas();
   drawHistogram();
@@ -334,8 +423,8 @@ function resetSelectedPhotoColor() {
 }
 
 function applyCurrentColorToPreview() {
-  if (selectedWallItemIdx === null || !activeWallConfig.items[selectedWallItemIdx]) return;
-  const item = activeWallConfig.items[selectedWallItemIdx];
+  const item = getActiveColorItem();
+  if (!item) return;
   const previewImg = document.getElementById("curveModalPreviewImg");
   if (previewImg) {
     previewImg.style.filter = getColorFilterCss(item.colorConfig);
@@ -348,8 +437,8 @@ function initCurveCanvas() {
   if (!canvas) return;
 
   canvas.onmousedown = (e) => {
-    if (selectedWallItemIdx === null || !activeWallConfig.items[selectedWallItemIdx]) return;
-    const item = activeWallConfig.items[selectedWallItemIdx];
+    const item = getActiveColorItem();
+    if (!item) return;
     const pts = item.colorConfig.curves[activeCurveChannel];
 
     const rect = canvas.getBoundingClientRect();
@@ -393,7 +482,7 @@ function initCurveCanvas() {
       }
 
       pts.sort((a, b) => a.x - b.x);
-      updateSvgCurveFilter(selectedWallItemIdx, item.colorConfig);
+      updateActiveItemSvgFilter();
       applyCurrentColorToPreview();
       drawCurveCanvas();
       drawHistogram();
@@ -446,9 +535,8 @@ function drawCurveCanvas() {
   ctx.stroke();
   ctx.setLineDash([]);
 
-  if (selectedWallItemIdx === null || !activeWallConfig.items[selectedWallItemIdx]) return;
-  const item = activeWallConfig.items[selectedWallItemIdx];
-  if (!item.colorConfig) item.colorConfig = getDefaultColorConfig();
+  const item = getActiveColorItem();
+  if (!item) return;
 
   const pts = item.colorConfig.curves[activeCurveChannel];
 
@@ -661,11 +749,9 @@ function drawHistogram() {
 
   // Get live active transformed histogram
   let hist = cachedHistogramData;
-  if (selectedWallItemIdx !== null && activeWallConfig && activeWallConfig.items[selectedWallItemIdx]) {
-    const item = activeWallConfig.items[selectedWallItemIdx];
-    if (item.colorConfig) {
-      hist = getTransformedHistogram(item.colorConfig) || cachedHistogramData;
-    }
+  const activeItem = getActiveColorItem();
+  if (activeItem && activeItem.colorConfig) {
+    hist = getTransformedHistogram(activeItem.colorConfig) || cachedHistogramData;
   }
 
   const badge = document.getElementById("histogramChannelBadge");
@@ -770,9 +856,8 @@ async function populateCustomPresetsMenu() {
 }
 
 async function saveCurrentLookAsPreset() {
-  if (selectedWallItemIdx === null || !activeWallConfig.items[selectedWallItemIdx]) return;
-  const item = activeWallConfig.items[selectedWallItemIdx];
-  if (!item.colorConfig) return;
+  const item = getActiveColorItem();
+  if (!item || !item.colorConfig) return;
 
   if (!loadedColorPresets) await fetchColorPresets();
   if (!loadedColorPresets) loadedColorPresets = {};
@@ -827,9 +912,8 @@ async function applySelectedCustomPreset() {
 }
 
 async function applyAutoCorrect(type) {
-  if (selectedWallItemIdx === null || !activeWallConfig.items[selectedWallItemIdx]) return;
-  const item = activeWallConfig.items[selectedWallItemIdx];
-  if (!item.colorConfig) item.colorConfig = getDefaultColorConfig();
+  const item = getActiveColorItem();
+  if (!item || !item.colorConfig) return;
 
   if (!loadedColorPresets) {
     await fetchColorPresets();
@@ -920,7 +1004,7 @@ async function applyAutoCorrect(type) {
     syncSlidersFromConfig(item.colorConfig);
   }
 
-  updateSvgCurveFilter(selectedWallItemIdx, item.colorConfig);
+  updateActiveItemSvgFilter();
   applyCurrentColorToPreview();
   drawCurveCanvas();
   drawHistogram();

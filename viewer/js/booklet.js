@@ -1,6 +1,21 @@
 // ==========================================================
 // 2-PAGE CANVAS STUDIO LOGIC
 // ==========================================================
+let canvasInteractionMode = 'crop'; // 'crop' or 'move'
+
+function setCanvasInteractionMode(mode) {
+  canvasInteractionMode = mode;
+  renderCanvasesUI();
+}
+
+function updateShapeType(canvasIdx, sIdx, val) {
+  const canvas = activeCanvases[canvasIdx];
+  if (canvas && canvas.shapes && canvas.shapes[sIdx]) {
+    canvas.shapes[sIdx].type = val;
+    renderCanvasesUI();
+  }
+}
+
 function initInitialCanvases() {
   activeCanvases = [];
   // If we already have saved canvases on disk, load them into active studio first!
@@ -119,52 +134,122 @@ function renderCanvasesUI() {
     const card = document.createElement("div");
     card.className = `canvas-card format-${globalBookletFormat}`;
 
-    const isSaved = savedCanvases.some(sc => sc.id === canvas.id || sc.title === canvas.title);
+    // A canvas is ONLY considered saved if an entry in savedCanvases has matching id and matching content
+    const isSaved = savedCanvases.some(sc => {
+      if (sc.id !== canvas.id) return false;
+      if (!sc.images || !canvas.images || sc.images.length !== canvas.images.length) return false;
+      const sameImgs = sc.images.every((img, i) => img === canvas.images[i]);
+      const sameShapes = JSON.stringify(sc.shapes || []) === JSON.stringify(canvas.shapes || []);
+      const sameBg = (sc.bgColor || '#F4F1EA') === (canvas.bgColor || '#F4F1EA');
+      const sameLayout = sc.layoutMode === canvas.layoutMode;
+      return sameImgs && sameShapes && sameBg && sameLayout;
+    });
 
-    // Toolbar Header for Canvas
+    // Toolbar Header for Canvas (2-Line Editorial Studio Toolbar)
     const ctrlBarHtml = `
-      <div class="canvas-ctrl-bar">
-        <div style="display:flex;align-items:center;gap:0.75rem;">
-          <input type="text" class="canvas-title-edit" value="${canvas.title}" onchange="updateCanvasField(${idx}, 'title', this.value)" />
-          <span style="font-size:0.75rem;color:var(--text-muted);">Pages ${canvas.pageNumberLeft}-${canvas.pageNumberRight}</span>
-        </div>
-
-        <div class="canvas-options-group">
-          <!-- Layout Template -->
-          <select onchange="updateCanvasField(${idx}, 'layoutMode', this.value)">
-            <option value="hero-duo" ${canvas.layoutMode === 'hero-duo' ? 'selected' : ''}>Layout: 3-Photo Hero & Duo</option>
-            <option value="bleed-double" ${canvas.layoutMode === 'bleed-double' ? 'selected' : ''}>Layout: 1 Full-Bleed 2-Page Image</option>
-            <option value="grid-four" ${canvas.layoutMode === 'grid-four' ? 'selected' : ''}>Layout: 4-Photo Balanced Grid</option>
-            <option value="hero-arch" ${canvas.layoutMode === 'hero-arch' ? 'selected' : ''}>Layout: Hero Feature + Story Panel</option>
-            <option value="panoramic-quad" ${canvas.layoutMode === 'panoramic-quad' ? 'selected' : ''}>Layout: 5-Photo Magazine Showcase</option>
-          </select>
-
-          <!-- Shape Mask Cut -->
-          <select onchange="updateCanvasField(${idx}, 'shapeMask', this.value)">
-            <option value="rectangle" ${canvas.shapeMask === 'rectangle' ? 'selected' : ''}>Shape: Clean Rectangle</option>
-            <option value="arch" ${canvas.shapeMask === 'arch' ? 'selected' : ''}>Shape: Editorial Arch / Vault</option>
-            <option value="circle" ${canvas.shapeMask === 'circle' ? 'selected' : ''}>Shape: Circle / Medallion</option>
-            <option value="oval" ${canvas.shapeMask === 'oval' ? 'selected' : ''}>Shape: Oval Vignette</option>
-            <option value="pill" ${canvas.shapeMask === 'pill' ? 'selected' : ''}>Shape: Stadium / Pill</option>
-            <option value="hexagon" ${canvas.shapeMask === 'hexagon' ? 'selected' : ''}>Shape: Hexagon Cut</option>
-            <option value="diagonal" ${canvas.shapeMask === 'diagonal' ? 'selected' : ''}>Shape: Angled Polygon Cut</option>
-            <option value="soft" ${canvas.shapeMask === 'soft' ? 'selected' : ''}>Shape: Soft Rounded (24px)</option>
-          </select>
-
-          <!-- Background Color -->
-          <div class="color-input-badge">
-            <input type="color" value="${canvas.bgColor || '#F4F1EA'}" onchange="updateCanvasField(${idx}, 'bgColor', this.value)" title="Choose Background Color" />
-            <span style="font-size:0.75rem;">Bg</span>
+      <div class="canvas-ctrl-bar" style="flex-direction:column;align-items:stretch;gap:0.65rem;padding:0.75rem 1rem;">
+        <!-- LINE 1: Title, Pages, Layout, Frame Shape, and Save Canvas -->
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <input type="text" class="canvas-title-edit" value="${canvas.title}" onchange="updateCanvasField(${idx}, 'title', this.value)" />
+            <span style="font-size:0.75rem;color:var(--text-muted);">Pages ${canvas.pageNumberLeft}-${canvas.pageNumberRight}</span>
           </div>
 
-          <!-- Shuffle Photos in this canvas -->
-          <button class="btn btn-ghost" style="padding:0.35rem 0.65rem;font-size:0.75rem;" onclick="shuffleCanvasPhotos(${idx})">
-            ⇄ Swap Photos
+          <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+            <!-- Layout Selector -->
+            <select onchange="updateCanvasField(${idx}, 'layoutMode', this.value)">
+              <option value="hero-duo" ${canvas.layoutMode === 'hero-duo' ? 'selected' : ''}>Layout: 3-Photo Hero & Duo</option>
+              <option value="bleed-double" ${canvas.layoutMode === 'bleed-double' ? 'selected' : ''}>Layout: 1 Full-Bleed 2-Page Image</option>
+              <option value="grid-four" ${canvas.layoutMode === 'grid-four' ? 'selected' : ''}>Layout: 4-Photo Balanced Grid</option>
+              <option value="triptych-story" ${canvas.layoutMode === 'triptych-story' ? 'selected' : ''}>Layout: Triptych Story (1 Full + 2 Stack)</option>
+              <option value="diptych-vertical" ${canvas.layoutMode === 'diptych-vertical' ? 'selected' : ''}>Layout: Vertical Diptych Columns</option>
+              <option value="mosaic-six" ${canvas.layoutMode === 'mosaic-six' ? 'selected' : ''}>Layout: 6-Photo Gallery Mosaic</option>
+              <option value="hero-arch" ${canvas.layoutMode === 'hero-arch' ? 'selected' : ''}>Layout: Hero Feature + Story Panel</option>
+              <option value="panoramic-quad" ${canvas.layoutMode === 'panoramic-quad' ? 'selected' : ''}>Layout: 5-Photo Magazine Showcase</option>
+            </select>
+
+            <!-- Frame Shape Cut -->
+            <select onchange="updateCanvasField(${idx}, 'shapeMask', this.value)">
+              <option value="rectangle" ${canvas.shapeMask === 'rectangle' ? 'selected' : ''}>Shape: Clean Rectangle</option>
+              <option value="arch" ${canvas.shapeMask === 'arch' ? 'selected' : ''}>Shape: Editorial Arch / Vault</option>
+              <option value="circle" ${canvas.shapeMask === 'circle' ? 'selected' : ''}>Shape: Circle / Medallion</option>
+              <option value="oval" ${canvas.shapeMask === 'oval' ? 'selected' : ''}>Shape: Oval Vignette</option>
+              <option value="pill" ${canvas.shapeMask === 'pill' ? 'selected' : ''}>Shape: Stadium / Pill</option>
+              <option value="hexagon" ${canvas.shapeMask === 'hexagon' ? 'selected' : ''}>Shape: Hexagon Cut</option>
+              <option value="diagonal" ${canvas.shapeMask === 'diagonal' ? 'selected' : ''}>Shape: Angled Polygon Cut</option>
+              <option value="soft" ${canvas.shapeMask === 'soft' ? 'selected' : ''}>Shape: Soft Rounded (24px)</option>
+            </select>
+
+            <!-- SAVE THIS CANVAS BUTTON -->
+            <button class="btn-save ${isSaved ? 'saved' : ''}" onclick="toggleSaveIndividualCanvas(${idx})">
+              ${isSaved ? '✓ Canvas Saved' : '⭐ Save Canvas'}
+            </button>
+          </div>
+        </div>
+
+        <!-- LINE 2: All Editing Tools -->
+        <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;padding-top:0.4rem;border-top:1px solid rgba(255,255,255,0.06);">
+          <!-- Move vs Crop Mode Toggle -->
+          <div class="wall-mode-toggle">
+            <button class="btn-mode-toggle ${canvasInteractionMode === 'move' ? 'active' : ''}" 
+              title="Move frame boxes across the canvas" 
+              onclick="setCanvasInteractionMode('move')">
+              <span class="mode-icon">✋</span> Move
+            </button>
+            <button class="btn-mode-toggle ${canvasInteractionMode === 'crop' ? 'active' : ''}" 
+              title="Crop and pan photo inside frame" 
+              onclick="setCanvasInteractionMode('crop')">
+              <span class="mode-icon">✂️</span> Crop
+            </button>
+          </div>
+
+          <!-- Add / Toggle Text Block -->
+          <button class="btn btn-ghost" style="padding:0.35rem 0.65rem;font-size:0.75rem;" onclick="toggleCanvasText(${idx})">
+            📝 Text: ${canvas.showText !== false ? 'On' : 'Off'}
           </button>
 
-          <!-- SAVE THIS CANVAS INDIVIDUALLY -->
-          <button class="btn-save ${isSaved ? 'saved' : ''}" onclick="toggleSaveIndividualCanvas(${idx})">
-            ${isSaved ? '✓ Canvas Saved' : '⭐ Save This Canvas'}
+          <!-- Editorial Font Selector -->
+          <select style="font-size:0.75rem;padding:0.3rem 0.5rem;" onchange="updateCanvasField(${idx}, 'titleFont', this.value)">
+            <option value="var(--font-serif)" ${canvas.titleFont === 'var(--font-serif)' ? 'selected' : ''}>Font: Playfair Display</option>
+            <option value="var(--font-display)" ${canvas.titleFont === 'var(--font-display)' ? 'selected' : ''}>Font: Space Grotesk</option>
+            <option value="var(--font-sans)" ${canvas.titleFont === 'var(--font-sans)' ? 'selected' : ''}>Font: Inter Neutral</option>
+          </select>
+
+          <!-- Background Color Badge -->
+          <div class="color-input-badge" title="Canvas Page Background Color" style="display:flex;align-items:center;gap:5px;background:rgba(255,255,255,0.08);padding:3px 8px;border-radius:4px;border:1px solid rgba(255,255,255,0.18);cursor:pointer;">
+            <input type="color" value="${canvas.bgColor || '#F4F1EA'}" onchange="updateCanvasField(${idx}, 'bgColor', this.value)" style="width:18px;height:18px;border:none;border-radius:50%;cursor:pointer;padding:0;background:none;" />
+            <span style="font-size:0.75rem;font-weight:600;">Background</span>
+          </div>
+
+          <!-- Add New Frame Button -->
+          <button class="btn btn-secondary" style="padding:0.35rem 0.65rem;font-size:0.75rem;background:var(--accent-primary);color:#fff;" onclick="addFrameToCanvas(${idx})">
+            ＋ Add Frame
+          </button>
+
+          <!-- Add Decorative Solid Accent -->
+          <button class="btn btn-secondary" style="padding:0.35rem 0.65rem;font-size:0.75rem;background:rgba(255,255,255,0.12);color:#fff;" onclick="addShapeToCanvas(${idx})">
+            🔶 Add Solid
+          </button>
+
+          <!-- Solid Shape Preset Type Selector -->
+          <select id="solidDefaultType_${idx}" title="Choose geometry for newly added solids" style="font-size:0.75rem;padding:0.3rem 0.5rem;" onchange="updateCanvasField(${idx}, 'defaultSolidShape', this.value)">
+            <option value="arch" ${canvas.defaultSolidShape === 'arch' ? 'selected' : ''}>Solid: Arch</option>
+            <option value="circle" ${canvas.defaultSolidShape === 'circle' ? 'selected' : ''}>Solid: Circle</option>
+            <option value="pill" ${canvas.defaultSolidShape === 'pill' ? 'selected' : ''}>Solid: Pill</option>
+            <option value="rectangle" ${canvas.defaultSolidShape === 'rectangle' ? 'selected' : ''}>Solid: Rectangle</option>
+            <option value="soft" ${canvas.defaultSolidShape === 'soft' ? 'selected' : ''}>Solid: Soft Rounded</option>
+            <option value="hexagon" ${canvas.defaultSolidShape === 'hexagon' ? 'selected' : ''}>Solid: Hexagon</option>
+            <option value="diagonal" ${canvas.defaultSolidShape === 'diagonal' ? 'selected' : ''}>Solid: Diagonal</option>
+          </select>
+
+          <!-- Reset Moved / Resized Frames to Grid -->
+          <button class="btn btn-ghost" style="padding:0.35rem 0.65rem;font-size:0.75rem;" title="Reset all custom moved frames back to grid alignment" onclick="resetCanvasFrames(${idx})">
+            🔄 Reset Frames
+          </button>
+
+          <!-- Swap Photos in this canvas -->
+          <button class="btn btn-ghost" style="padding:0.35rem 0.65rem;font-size:0.75rem;" onclick="shuffleCanvasPhotos(${idx})">
+            ⇄ Swap Photos
           </button>
         </div>
       </div>
@@ -188,10 +273,19 @@ function renderCanvasesUI() {
       const rot = fData.rotation || 0;
       const safeScale = Math.max(1.0, fData.scale || 1.0);
 
-      const transformStyle = `transform: translate(${fData.x}px, ${fData.y}px) rotate(${rot}deg) scale(${safeScale});`;
+      // Color filter & curves
+      if (fData.colorConfig && typeof updateSvgCurveFilterById === 'function') {
+        const filterId = `canvas_curve_filter_${idx}_${imgPosIdx}`;
+        updateSvgCurveFilterById(filterId, fData.colorConfig);
+      }
+      const filterCss = (typeof getColorFilterCss === 'function' && fData.colorConfig) ? getColorFilterCss(fData.colorConfig) : 'none';
+
+      const transformStyle = `transform: translate(${fData.x}px, ${fData.y}px) rotate(${rot}deg) scale(${safeScale}); filter: ${filterCss};`;
+
+      const boxTransform = (fData.boxX || fData.boxY) ? `transform: translate(${fData.boxX || 0}px, ${fData.boxY || 0}px);` : '';
 
       return `
-        <div class="masked-img-box ${maskClass}" style="height:${customHeight};position:relative;" data-canvas-idx="${idx}" data-img-pos="${imgPosIdx}">
+        <div class="masked-img-box ${maskClass}" style="height:${fData.customH || customHeight};position:relative;${boxTransform}" data-canvas-idx="${idx}" data-img-pos="${imgPosIdx}">
           <img 
             src="/image/${encodeURIComponent(imgFileName)}" 
             alt="${imgFileName}" 
@@ -199,9 +293,10 @@ function renderCanvasesUI() {
             style="${transformStyle}" 
             onmousedown="startDragFraming(event, ${idx}, ${imgPosIdx})"
             onwheel="handleWheelZoom(event, ${idx}, ${imgPosIdx})"
-            ondblclick="openModal('${imgFileName}')"
-            title="Drag with mouse to frame • Scroll wheel to zoom • Click ↻ to rotate • Double click for info"
+            ondblclick="openColorCurvesModalForCanvasPhoto(${idx}, ${imgPosIdx}, false)"
+            title="Drag with mouse to frame • Scroll wheel to zoom • Click ↻ to rotate • Double click for RGB Curves & Color Panel"
           />
+          <div class="canvas-resize-handle handle-se" title="Drag to reshape frame" onmousedown="initResizeCanvasBox(event, ${idx}, ${imgPosIdx})"></div>
           <div class="canvas-img-overlay-controls">
             ${imgPosIdx > 0 ? `<button class="canvas-ctrl-btn" title="Move image backward" onclick="reorderPhotoInCanvas(event, ${idx}, ${imgPosIdx}, -1)">◀</button>` : ''}
             ${imgPosIdx < (canvas.images.length - 1) ? `<button class="canvas-ctrl-btn" title="Move image forward" onclick="reorderPhotoInCanvas(event, ${idx}, ${imgPosIdx}, 1)">▶</button>` : ''}
@@ -212,6 +307,37 @@ function renderCanvasesUI() {
           </div>
         </div>
       `;
+    }
+
+    // Helper to render decorative shape layers
+    function renderCanvasShapes() {
+      if (!canvas.shapes || !canvas.shapes.length) return "";
+      return canvas.shapes.map((sh, sIdx) => {
+        const z = sh.layer === "front" ? 15 : 2;
+        const mask = `mask-${sh.type || 'arch'}`;
+        return `
+          <div class="canvas-decorative-shape ${mask}" 
+            style="position:absolute;left:${sh.x}px;top:${sh.y}px;width:${sh.w}px;height:${sh.h}px;background:${sh.color};z-index:${z};opacity:${sh.opacity || 0.85};box-shadow:0 8px 24px rgba(0,0,0,0.12);"
+            onmousedown="startDragShape(event, ${idx}, ${sIdx})">
+            <div class="shape-controls-bar">
+              <select onchange="updateShapeType(${idx}, ${sIdx}, this.value)" title="Choose Shape Cut" style="background:rgba(0,0,0,0.6);color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:4px;font-size:0.7rem;padding:2px 4px;outline:none;">
+                <option value="arch" ${sh.type === 'arch' ? 'selected' : ''}>Arch</option>
+                <option value="circle" ${sh.type === 'circle' ? 'selected' : ''}>Circle</option>
+                <option value="oval" ${sh.type === 'oval' ? 'selected' : ''}>Oval</option>
+                <option value="pill" ${sh.type === 'pill' ? 'selected' : ''}>Pill</option>
+                <option value="rectangle" ${sh.type === 'rectangle' ? 'selected' : ''}>Rectangle</option>
+                <option value="soft" ${sh.type === 'soft' ? 'selected' : ''}>Soft (24px)</option>
+                <option value="hexagon" ${sh.type === 'hexagon' ? 'selected' : ''}>Hexagon</option>
+                <option value="diagonal" ${sh.type === 'diagonal' ? 'selected' : ''}>Diagonal</option>
+              </select>
+              <input type="color" value="${sh.color}" onchange="updateShapeColor(${idx}, ${sIdx}, this.value)" title="Shape Fill Color" />
+              <button title="Bring to Foreground" onclick="toggleShapeLayer(${idx}, ${sIdx}, 'front')">⏫</button>
+              <button title="Send to Background" onclick="toggleShapeLayer(${idx}, ${sIdx}, 'back')">⏬</button>
+              <button title="Remove Shape" class="btn-del" onclick="removeShapeFromCanvas(${idx}, ${sIdx})">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     if (canvas.layoutMode === "bleed-double") {
@@ -243,6 +369,59 @@ function renderCanvasesUI() {
             <div class="layout-stack-2">
               ${renderMaskedImg(imgs[2], 2, "185px")}
               ${renderMaskedImg(imgs[3], 3, "185px")}
+            </div>
+            <div class="page-folio">${canvas.pageNumberRight}</div>
+          </div>
+        </div>
+      `;
+    }
+    else if (canvas.layoutMode === "triptych-story") {
+      viewportHtml = `
+        <div class="spread-viewport ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${canvas.bgColor};">
+          <div class="page-half left">
+            ${renderMaskedImg(imgs[0], 0, "430px")}
+            <div class="page-folio">${canvas.pageNumberLeft} — TRIPTYCH LEAD</div>
+          </div>
+          <div class="page-half right">
+            <div class="layout-stack-2">
+              ${renderMaskedImg(imgs[1], 1, "205px")}
+              ${renderMaskedImg(imgs[2], 2, "205px")}
+            </div>
+            <div class="page-folio">${canvas.pageNumberRight}</div>
+          </div>
+        </div>
+      `;
+    }
+    else if (canvas.layoutMode === "diptych-vertical") {
+      viewportHtml = `
+        <div class="spread-viewport ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${canvas.bgColor};">
+          <div class="page-half left">
+            ${renderMaskedImg(imgs[0], 0, "440px")}
+            <div class="page-folio">${canvas.pageNumberLeft} — DIPTYCH 1</div>
+          </div>
+          <div class="page-half right">
+            ${renderMaskedImg(imgs[1], 1, "440px")}
+            <div class="page-folio">${canvas.pageNumberRight} — DIPTYCH 2</div>
+          </div>
+        </div>
+      `;
+    }
+    else if (canvas.layoutMode === "mosaic-six") {
+      viewportHtml = `
+        <div class="spread-viewport ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${canvas.bgColor};">
+          <div class="page-half left">
+            <div class="layout-grid-mosaic">
+              ${renderMaskedImg(imgs[0], 0, "135px")}
+              ${renderMaskedImg(imgs[1], 1, "135px")}
+              ${renderMaskedImg(imgs[2], 2, "135px")}
+            </div>
+            <div class="page-folio">${canvas.pageNumberLeft} — MOSAIC</div>
+          </div>
+          <div class="page-half right">
+            <div class="layout-grid-mosaic">
+              ${renderMaskedImg(imgs[3], 3, "135px")}
+              ${renderMaskedImg(imgs[4], 4, "135px")}
+              ${renderMaskedImg(imgs[5], 5, "135px")}
             </div>
             <div class="page-folio">${canvas.pageNumberRight}</div>
           </div>
@@ -299,17 +478,18 @@ function renderCanvasesUI() {
       viewportHtml = `
         <div class="spread-viewport ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${canvas.bgColor};">
           <div class="page-half left">
-            <div class="editorial-text-block">
-              <input type="text" class="editorial-title-input" style="font-family:${titleFont};" value="${canvas.titleText}" onchange="updateCanvasField(${idx}, 'titleText', this.value)" />
-              <textarea class="editorial-desc-input" onchange="updateCanvasField(${idx}, 'descText', this.value)">${canvas.descText}</textarea>
-            </div>
-            ${renderMaskedImg(imgs[0], 0, "230px")}
+            ${canvas.showText !== false ? `
+              <div class="editorial-text-block">
+                <input type="text" class="editorial-title-input" style="font-family:${titleFont};" value="${canvas.titleText}" onchange="updateCanvasField(${idx}, 'titleText', this.value)" />
+                <textarea class="editorial-desc-input" onchange="updateCanvasField(${idx}, 'descText', this.value)">${canvas.descText}</textarea>
+              </div>
+            ` : ''}
+            ${renderMaskedImg(imgs[0], 0, canvas.showText !== false ? "230px" : "420px")}
             <div class="page-folio">${canvas.pageNumberLeft} — EXPO COLLECTION</div>
           </div>
           <div class="page-half right">
             <div class="layout-stack-2">
-              ${renderMaskedImg(imgs[1], 1, "185px")}
-              ${renderMaskedImg(imgs[2], 2, "185px")}
+              ${imgs.slice(1).map((imgName, pIdx) => renderMaskedImg(imgName, pIdx + 1, imgs.length > 3 ? "140px" : "185px")).join("")}
             </div>
             <div class="page-folio">${canvas.pageNumberRight}</div>
           </div>
@@ -318,13 +498,38 @@ function renderCanvasesUI() {
     }
 
     card.innerHTML = ctrlBarHtml + viewportHtml;
+    // Inject shapes into spread-viewport so they overlay correctly
+    const vpEl = card.querySelector('.spread-viewport');
+    if (vpEl && canvas.shapes && canvas.shapes.length) {
+      vpEl.insertAdjacentHTML('beforeend', renderCanvasShapes());
+    }
     container.appendChild(card);
   });
+}
+
+function toggleCanvasText(idx) {
+  const canvas = activeCanvases[idx];
+  if (canvas) {
+    canvas.showText = canvas.showText === false ? true : false;
+    canvas.id = "canvas_" + Date.now();
+    renderCanvasesUI();
+  }
+}
+
+function resetCanvasFrames(idx) {
+  const canvas = activeCanvases[idx];
+  if (canvas) {
+    canvas.framing = {};
+    canvas.shapes = [];
+    canvas.id = "canvas_" + Date.now();
+    renderCanvasesUI();
+  }
 }
 
 function updateCanvasField(idx, field, val) {
   if (activeCanvases[idx]) {
     activeCanvases[idx][field] = val;
+    activeCanvases[idx].id = "canvas_" + Date.now();
     renderCanvasesUI();
   }
 }
@@ -333,8 +538,145 @@ function shuffleCanvasPhotos(idx) {
   if (activeCanvases[idx]) {
     const shuffled = [...catalogData].sort(() => 0.5 - Math.random());
     activeCanvases[idx].images = shuffled.slice(0, 5).map(c => c.file_name);
+    activeCanvases[idx].id = "canvas_" + Date.now();
     renderCanvasesUI();
   }
+}
+
+function addShapeToCanvas(canvasIdx) {
+  const canvas = activeCanvases[canvasIdx];
+  if (!canvas) return;
+  if (!canvas.shapes) canvas.shapes = [];
+
+  const types = ["arch", "circle", "pill", "rectangle", "soft"];
+  const colors = ["#D97706", "#2563EB", "#059669", "#DC2626", "#7C3AED", "#1E293B"];
+  const pickType = canvas.defaultSolidShape || types[canvas.shapes.length % types.length];
+  const pickColor = colors[canvas.shapes.length % colors.length];
+
+  canvas.shapes.push({
+    type: pickType,
+    color: pickColor,
+    x: 80 + (canvas.shapes.length * 40),
+    y: 60 + (canvas.shapes.length * 30),
+    w: 220,
+    h: 300,
+    layer: "back" // "back" (z-index 2) or "front" (z-index 15)
+  });
+  canvas.id = "canvas_" + Date.now();
+  renderCanvasesUI();
+}
+
+function updateShapeColor(canvasIdx, sIdx, val) {
+  const canvas = activeCanvases[canvasIdx];
+  if (canvas && canvas.shapes && canvas.shapes[sIdx]) {
+    canvas.shapes[sIdx].color = val;
+    canvas.id = "canvas_" + Date.now();
+    renderCanvasesUI();
+  }
+}
+
+function toggleShapeLayer(canvasIdx, sIdx, layer) {
+  const canvas = activeCanvases[canvasIdx];
+  if (canvas && canvas.shapes && canvas.shapes[sIdx]) {
+    canvas.shapes[sIdx].layer = layer;
+    canvas.id = "canvas_" + Date.now();
+    renderCanvasesUI();
+  }
+}
+
+function removeShapeFromCanvas(canvasIdx, sIdx) {
+  const canvas = activeCanvases[canvasIdx];
+  if (canvas && canvas.shapes) {
+    canvas.shapes.splice(sIdx, 1);
+    canvas.id = "canvas_" + Date.now();
+    renderCanvasesUI();
+  }
+}
+
+function startDragShape(e, canvasIdx, sIdx) {
+  if (e.button !== 0 || e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || e.target.tagName === 'SELECT') return;
+  e.preventDefault();
+
+  const canvas = activeCanvases[canvasIdx];
+  if (!canvas || !canvas.shapes || !canvas.shapes[sIdx]) return;
+  const sh = canvas.shapes[sIdx];
+
+  const startMouseX = e.clientX;
+  const startMouseY = e.clientY;
+  const initialX = sh.x;
+  const initialY = sh.y;
+  const node = e.currentTarget;
+
+  function onMouseMove(moveEvent) {
+    const dx = moveEvent.clientX - startMouseX;
+    const dy = moveEvent.clientY - startMouseY;
+    sh.x = Math.round(initialX + dx);
+    sh.y = Math.round(initialY + dy);
+    node.style.left = `${sh.x}px`;
+    node.style.top = `${sh.y}px`;
+    canvas.id = "canvas_" + Date.now();
+  }
+
+  function onMouseUp() {
+    window.removeEventListener("mousemove", onMouseMove);
+    window.removeEventListener("mouseup", onMouseUp);
+    renderCanvasesUI();
+  }
+
+  window.addEventListener("mousemove", onMouseMove);
+  window.addEventListener("mouseup", onMouseUp);
+}
+
+function addFrameToCanvas(canvasIdx) {
+  const canvas = activeCanvases[canvasIdx];
+  if (!canvas) return;
+  if (!canvas.images) canvas.images = [];
+  
+  // Pick an unused photo from catalog or random
+  const currentSet = new Set(canvas.images);
+  const candidate = catalogData.find(c => !currentSet.has(c.file_name)) || catalogData[0];
+  const nextPos = canvas.images.length;
+  canvas.images.push(candidate ? candidate.file_name : "");
+  canvas.id = "canvas_" + Date.now();
+  if (!canvas.framing) canvas.framing = {};
+  canvas.framing[`img_${nextPos}`] = { x: 0, y: 0, scale: 1.0, rotation: 0 };
+  
+  renderCanvasesUI();
+}
+
+function initResizeCanvasBox(e, canvasIdx, imgPosIdx) {
+  if (e.button !== 0) return;
+  e.preventDefault();
+  e.stopPropagation();
+
+  const canvas = activeCanvases[canvasIdx];
+  if (!canvas) return;
+  if (!canvas.framing) canvas.framing = {};
+  const fKey = `img_${imgPosIdx}`;
+  if (!canvas.framing[fKey]) canvas.framing[fKey] = { x: 0, y: 0, scale: 1.0, rotation: 0 };
+  const fData = canvas.framing[fKey];
+
+  const box = e.currentTarget.parentElement;
+  const startMouseY = e.clientY;
+  const initialH = box.clientHeight || 180;
+
+  function onMouseMove(moveEvent) {
+    const dy = moveEvent.clientY - startMouseY;
+    const newH = Math.max(100, Math.min(520, initialH + dy));
+    box.style.height = `${newH}px`;
+    fData.customH = `${newH}px`;
+    const imgEl = box.querySelector('img.draggable-frame');
+    if (imgEl) clampCanvasFraming(imgEl, fData);
+  }
+
+  function onMouseUp() {
+    window.removeEventListener("mousemove", onMouseMove);
+    window.removeEventListener("mouseup", onMouseUp);
+    syncCanvasFraming(canvasIdx);
+  }
+
+  window.addEventListener("mousemove", onMouseMove);
+  window.addEventListener("mouseup", onMouseUp);
 }
 
 // ==========================================================
@@ -380,13 +722,43 @@ function startDragFraming(e, canvasIdx, imgPosIdx) {
   if (!canvas.framing) canvas.framing = {};
   const fKey = `img_${imgPosIdx}`;
   if (!canvas.framing[fKey]) {
-    canvas.framing[fKey] = { x: 0, y: 0, scale: 1.0 };
+    canvas.framing[fKey] = { x: 0, y: 0, scale: 1.0, boxX: 0, boxY: 0 };
   }
   const fData = canvas.framing[fKey];
 
   const imgEl = e.currentTarget;
+  const box = imgEl.parentElement;
   const startMouseX = e.clientX;
   const startMouseY = e.clientY;
+
+  // Check if we are in 'move' mode or user holds Ctrl key
+  const shouldMoveFrame = (canvasInteractionMode === 'move') || e.ctrlKey || e.metaKey || e.altKey;
+
+  if (shouldMoveFrame) {
+    const initialBoxX = fData.boxX || 0;
+    const initialBoxY = fData.boxY || 0;
+
+    function onBoxMouseMove(moveEvent) {
+      const dx = moveEvent.clientX - startMouseX;
+      const dy = moveEvent.clientY - startMouseY;
+      fData.boxX = Math.round(initialBoxX + dx);
+      fData.boxY = Math.round(initialBoxY + dy);
+      box.style.transform = `translate(${fData.boxX}px, ${fData.boxY}px)`;
+      canvas.id = "canvas_" + Date.now();
+    }
+
+    function onBoxMouseUp() {
+      window.removeEventListener("mousemove", onBoxMouseMove);
+      window.removeEventListener("mouseup", onBoxMouseUp);
+      renderCanvasesUI();
+    }
+
+    window.addEventListener("mousemove", onBoxMouseMove);
+    window.addEventListener("mouseup", onBoxMouseUp);
+    return;
+  }
+
+  // Otherwise, default to Crop / Pan photo inside frame
   const initialX = fData.x;
   const initialY = fData.y;
 

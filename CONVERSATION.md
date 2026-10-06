@@ -1,7 +1,8 @@
 # Project Start
 > **Target:** c:/Users/cromero/Desktop/expo
 
-- 2026-10-06T14:19:00+02:00: Standardized terminology across UI: unified slot criteria selector from 'Any Label' to 'All Labels' to match main toolbar 'All Tags' and 'All Labels'; incremented cache version. Status: Done.
+- 2026-10-06T15:00:00+02:00: Implemented double-click to open RGB Curves Studio on canvas photos in Booklet & Canvases and Saved Canvases; generalized color target handling and SVG filters. Status: Done.
+- 2026-10-06T14:44:45+02:00: Reorganized Canvas Studio toolbar into 2 clean lines: Line 1 (Title, Layout, Frame Shape, Save Canvas) and Line 2 (Move/Crop toggle, Add/Toggle Text, Editorial Font, Background Color, Add Frame, Add Solid, Solid Shape preset, Reset Frames, Swap Photos). Status: Done.
 - 2026-10-06T14:07:30+02:00: Created 3 comprehensive git commits (modular backend, modular viewer frontend, consolidated catalogs & saved collections) and pushed cleanly to origin/main. Status: Done.
 - 2026-10-06T14:03:00+02:00: Completed catalog consolidation: created images/full_catalog.json, images/full_catalog.csv, and images/catalogs/exhibition_guru.json; removed output/catalog.* and images/tags_manifest.json; updated viewer.py, classifier.py, importer.py, and pipeline.py to use the unified master catalog structure. Status: Done.
 - 2026-10-06T12:11:00+02:00: Reverted human scale figure and 3D perspective mode from Exhibition Wall across index.html, wall-studio.js, and wall-studio.css per user decision, restoring clean studio whiteboard. Status: Done.

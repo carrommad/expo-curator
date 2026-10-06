@@ -18,6 +18,7 @@
 - Prefer reversible changes. Warn before anything destructive.
 - No silent retries. Report failures.
 - Separate facts from opinions.
+- **No redundant or repetitive file inspections.** Never re-read files in small sequential slices over and over. Know the codebase state, use targeted single-shot edits, and avoid repetitive exploratory searches.
 
 ## HPC Environment
 

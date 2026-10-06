@@ -85,7 +85,15 @@ function renderSavedCanvasesUI() {
       const fData = (canvas.framing && canvas.framing[fKey]) || { x: 0, y: 0, scale: 1.0, rotation: 0 };
       const rot = fData.rotation || 0;
       const safeScale = Math.max(1.0, fData.scale || 1.0);
-      const transformStyle = `transform: translate(${fData.x}px, ${fData.y}px) rotate(${rot}deg) scale(${safeScale});`;
+
+      // Color filter & curves
+      if (fData.colorConfig && typeof updateSvgCurveFilterById === 'function') {
+        const filterId = `canvas_curve_filter_${idx}_${imgPosIdx}_saved`;
+        updateSvgCurveFilterById(filterId, fData.colorConfig);
+      }
+      const filterCss = (typeof getColorFilterCss === 'function' && fData.colorConfig) ? getColorFilterCss(fData.colorConfig) : 'none';
+
+      const transformStyle = `transform: translate(${fData.x}px, ${fData.y}px) rotate(${rot}deg) scale(${safeScale}); filter: ${filterCss};`;
 
       return `
         <div class="masked-img-box ${maskClass}" style="height:${customHeight};position:relative;">
@@ -96,8 +104,8 @@ function renderSavedCanvasesUI() {
             style="${transformStyle}" 
             onmousedown="startSavedDragFraming(event, ${idx}, ${imgPosIdx})"
             onwheel="handleSavedWheelZoom(event, ${idx}, ${imgPosIdx})"
-            ondblclick="openModal('${imgFileName}')"
-            title="Drag with mouse to frame • Scroll wheel to zoom • Click Edit in Studio for full controls"
+            ondblclick="openColorCurvesModalForCanvasPhoto(${idx}, ${imgPosIdx}, true)"
+            title="Drag with mouse to frame • Scroll wheel to zoom • Double click for RGB Curves & Color Panel"
           />
         </div>
       `;
@@ -132,6 +140,59 @@ function renderSavedCanvasesUI() {
             <div class="layout-stack-2">
               ${renderSavedMaskedImg(imgs[2], 2, "185px")}
               ${renderSavedMaskedImg(imgs[3], 3, "185px")}
+            </div>
+            <div class="page-folio">${canvas.pageNumberRight}</div>
+          </div>
+        </div>
+      `;
+    }
+    else if (canvas.layoutMode === "triptych-story") {
+      viewportHtml = `
+        <div class="spread-viewport ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${canvas.bgColor};">
+          <div class="page-half left">
+            ${renderSavedMaskedImg(imgs[0], 0, "430px")}
+            <div class="page-folio">${canvas.pageNumberLeft} — TRIPTYCH LEAD</div>
+          </div>
+          <div class="page-half right">
+            <div class="layout-stack-2">
+              ${renderSavedMaskedImg(imgs[1], 1, "205px")}
+              ${renderSavedMaskedImg(imgs[2], 2, "205px")}
+            </div>
+            <div class="page-folio">${canvas.pageNumberRight}</div>
+          </div>
+        </div>
+      `;
+    }
+    else if (canvas.layoutMode === "diptych-vertical") {
+      viewportHtml = `
+        <div class="spread-viewport ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${canvas.bgColor};">
+          <div class="page-half left">
+            ${renderSavedMaskedImg(imgs[0], 0, "440px")}
+            <div class="page-folio">${canvas.pageNumberLeft} — DIPTYCH 1</div>
+          </div>
+          <div class="page-half right">
+            ${renderSavedMaskedImg(imgs[1], 1, "440px")}
+            <div class="page-folio">${canvas.pageNumberRight} — DIPTYCH 2</div>
+          </div>
+        </div>
+      `;
+    }
+    else if (canvas.layoutMode === "mosaic-six") {
+      viewportHtml = `
+        <div class="spread-viewport ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${canvas.bgColor};">
+          <div class="page-half left">
+            <div class="layout-grid-mosaic">
+              ${renderSavedMaskedImg(imgs[0], 0, "135px")}
+              ${renderSavedMaskedImg(imgs[1], 1, "135px")}
+              ${renderSavedMaskedImg(imgs[2], 2, "135px")}
+            </div>
+            <div class="page-folio">${canvas.pageNumberLeft} — MOSAIC</div>
+          </div>
+          <div class="page-half right">
+            <div class="layout-grid-mosaic">
+              ${renderSavedMaskedImg(imgs[3], 3, "135px")}
+              ${renderSavedMaskedImg(imgs[4], 4, "135px")}
+              ${renderSavedMaskedImg(imgs[5], 5, "135px")}
             </div>
             <div class="page-folio">${canvas.pageNumberRight}</div>
           </div>
