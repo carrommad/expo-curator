@@ -141,7 +141,7 @@ function renderSavedCanvasesUI() {
           ${metaTagHtml}
           ${idTagHtml}
           <div class="bleed-single-container">
-            ${renderSavedMaskedImg(imgs[0], 0, "bleed-img", "540px")}
+            ${renderSavedMaskedImg(imgs[0], 0, "bleed-img", "100%")}
           </div>
         </div>
       `;
@@ -606,27 +606,135 @@ async function toggleExportIndividualCanvas(idx) {
   }
 }
 
-async function exportSingleCanvasPdf(idx) {
-  const canvas = savedCanvases[idx];
-  if (!canvas) return;
-  try {
-    const res = await fetch("/api/export_canvases_pdf", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ canvases: [canvas], title: canvas.title })
-    });
-    const data = await res.json();
-    if (data.status === "ok" && data.pdf_url) {
-      // Trigger download
-      const a = document.createElement("a");
-      a.href = data.pdf_url;
-      a.download = `${canvas.title.replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`;
-      a.click();
-    } else {
-      throw new Error(data.error || "PDF generation failed");
+async function captureSpreadForPdf(viewportEl) {
+  return await html2canvas(viewportEl, {
+    scale: 2,
+    useCORS: true,
+    logging: false,
+    allowTaint: true,
+    backgroundColor: null,
+    onclone: (clonedDoc, clonedElement) => {
+      // html2canvas does not support CSS object-fit: cover on <img> tags and stretches images.
+      // We convert <img> draggable-frame elements into background-image styled containers with background-size: cover.
+      const imgBoxes = clonedElement.querySelectorAll(".masked-img-box");
+      imgBoxes.forEach(box => {
+        const img = box.querySelector("img.draggable-frame");
+        if (!img || !img.src) return;
+
+        const src = img.src;
+        const style = img.getAttribute("style") || "";
+        
+        // Extract object-position or transform-origin if present
+        const posMatch = style.match(/object-position:\s*([^;]+)/i);
+        const bgPos = posMatch ? posMatch[1] : "center center";
+
+        // Extract filter
+        const filterMatch = style.match(/filter:\s*([^;]+)/i);
+        const filterCss = filterMatch ? filterMatch[1] : "none";
+
+        // Create a background-layer div that html2canvas renders with true aspect ratio cover
+        const bgDiv = clonedDoc.createElement("div");
+        bgDiv.className = "pdf-bg-cover-frame";
+        bgDiv.style.cssText = `
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background-image: url("${src}");
+          background-size: cover;
+          background-position: ${bgPos};
+          background-repeat: no-repeat;
+          filter: ${filterCss};
+          pointer-events: none;
+        `;
+
+        // Hide original img and insert background container
+        img.style.display = "none";
+        box.insertBefore(bgDiv, img);
+      });
     }
+  });
+}
+
+async function renderSpreadToTwoPagesPdf(viewportEl, pdfDoc, isFirstCanvas = true) {
+  const canvas = await captureSpreadForPdf(viewportEl);
+
+  const fullW = canvas.width;
+  const fullH = canvas.height;
+  const halfW = Math.floor(fullW / 2);
+  const orientation = halfW > fullH ? 'landscape' : 'portrait';
+
+  // Left Page
+  const leftCanvas = document.createElement("canvas");
+  leftCanvas.width = halfW;
+  leftCanvas.height = fullH;
+  const leftCtx = leftCanvas.getContext("2d");
+  leftCtx.drawImage(canvas, 0, 0, halfW, fullH, 0, 0, halfW, fullH);
+  const leftDataUrl = leftCanvas.toDataURL("image/jpeg", 0.96);
+
+  // Right Page
+  const rightCanvas = document.createElement("canvas");
+  rightCanvas.width = halfW;
+  rightCanvas.height = fullH;
+  const rightCtx = rightCanvas.getContext("2d");
+  rightCtx.drawImage(canvas, halfW, 0, halfW, fullH, 0, 0, halfW, fullH);
+  const rightDataUrl = rightCanvas.toDataURL("image/jpeg", 0.96);
+
+  // Page 1 (Left Page)
+  if (!isFirstCanvas) {
+    pdfDoc.addPage([halfW, fullH], orientation);
+  }
+  pdfDoc.addImage(leftDataUrl, 'JPEG', 0, 0, halfW, fullH);
+
+  // Page 2 (Right Page) - exact same dimensions
+  pdfDoc.addPage([halfW, fullH], orientation);
+  pdfDoc.addImage(rightDataUrl, 'JPEG', 0, 0, halfW, fullH);
+}
+
+async function exportSingleCanvasPdf(idx) {
+  const cData = savedCanvases[idx];
+  if (!cData) return;
+
+  const card = document.getElementById(`saved_canvas_card_${idx}`);
+  const viewport = card ? card.querySelector(".spread-viewport") : null;
+  if (!viewport) {
+    alert("Canvas viewport not found for PDF export.");
+    return;
+  }
+
+  const safeTitle = (cData.title || `Canvas_${idx + 1}`).replace(/[^a-zA-Z0-9_-]/g, '_');
+
+  try {
+    const { jsPDF } = window.jspdf;
+    const sampleCanvas = await captureSpreadForPdf(viewport);
+    const targetHalfW = Math.floor(sampleCanvas.width / 2);
+    const targetFullH = sampleCanvas.height;
+    const orientation = targetHalfW > targetFullH ? 'landscape' : 'portrait';
+
+    const pdf = new jsPDF({
+      orientation: orientation,
+      unit: 'px',
+      format: [targetHalfW, targetFullH]
+    });
+
+    // Draw Page 1 and Page 2 directly from the sampleCanvas
+    const leftCanvas = document.createElement("canvas");
+    leftCanvas.width = targetHalfW;
+    leftCanvas.height = targetFullH;
+    leftCanvas.getContext("2d").drawImage(sampleCanvas, 0, 0, targetHalfW, targetFullH, 0, 0, targetHalfW, targetFullH);
+    pdf.addImage(leftCanvas.toDataURL("image/jpeg", 0.96), 'JPEG', 0, 0, targetHalfW, targetFullH);
+
+    const rightCanvas = document.createElement("canvas");
+    rightCanvas.width = targetHalfW;
+    rightCanvas.height = targetFullH;
+    rightCanvas.getContext("2d").drawImage(sampleCanvas, targetHalfW, 0, targetHalfW, targetFullH, 0, 0, targetHalfW, targetFullH);
+    pdf.addPage([targetHalfW, targetFullH], orientation);
+    pdf.addImage(rightCanvas.toDataURL("image/jpeg", 0.96), 'JPEG', 0, 0, targetHalfW, targetFullH);
+
+    pdf.save(`${safeTitle}_2Page_Booklet.pdf`);
   } catch (err) {
-    console.error("Single canvas PDF error:", err);
+    console.error("PDF generation error:", err);
     alert("PDF generation failed: " + err);
   }
 }
@@ -636,20 +744,54 @@ async function exportBookletPdf() {
     alert("No saved canvases to export to PDF.");
     return;
   }
+
   try {
-    const res = await fetch("/api/export_canvases_pdf", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ canvases: savedCanvases, title: "Exhibition_Curated_Booklet" })
-    });
-    const data = await res.json();
-    if (data.status === "ok" && data.pdf_url) {
-      const a = document.createElement("a");
-      a.href = data.pdf_url;
-      a.download = "Exhibition_Curated_Booklet.pdf";
-      a.click();
-    } else {
-      throw new Error(data.error || "PDF generation failed");
+    const { jsPDF } = window.jspdf;
+    let pdf = null;
+    let isFirst = true;
+
+    for (let idx = 0; idx < savedCanvases.length; idx++) {
+      const card = document.getElementById(`saved_canvas_card_${idx}`);
+      const viewport = card ? card.querySelector(".spread-viewport") : null;
+      if (viewport) {
+        const cCanvas = await captureSpreadForPdf(viewport);
+        const targetHalfW = Math.floor(cCanvas.width / 2);
+        const targetFullH = cCanvas.height;
+        const orientation = targetHalfW > targetFullH ? 'landscape' : 'portrait';
+
+        if (!pdf) {
+          pdf = new jsPDF({
+            orientation: orientation,
+            unit: 'px',
+            format: [targetHalfW, targetFullH]
+          });
+        }
+
+        // Left Page
+        const leftCanvas = document.createElement("canvas");
+        leftCanvas.width = targetHalfW;
+        leftCanvas.height = targetFullH;
+        leftCanvas.getContext("2d").drawImage(cCanvas, 0, 0, targetHalfW, targetFullH, 0, 0, targetHalfW, targetFullH);
+
+        if (!isFirst) {
+          pdf.addPage([targetHalfW, targetFullH], orientation);
+        }
+        pdf.addImage(leftCanvas.toDataURL("image/jpeg", 0.96), 'JPEG', 0, 0, targetHalfW, targetFullH);
+
+        // Right Page
+        const rightCanvas = document.createElement("canvas");
+        rightCanvas.width = targetHalfW;
+        rightCanvas.height = targetFullH;
+        rightCanvas.getContext("2d").drawImage(cCanvas, targetHalfW, 0, targetHalfW, targetFullH, 0, 0, targetHalfW, targetFullH);
+        pdf.addPage([targetHalfW, targetFullH], orientation);
+        pdf.addImage(rightCanvas.toDataURL("image/jpeg", 0.96), 'JPEG', 0, 0, targetHalfW, targetFullH);
+
+        isFirst = false;
+      }
+    }
+
+    if (pdf) {
+      pdf.save("Exhibition_Curated_Booklet_2Page.pdf");
     }
   } catch (err) {
     console.error("Booklet PDF error:", err);

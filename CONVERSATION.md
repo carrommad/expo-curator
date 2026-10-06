@@ -1,7 +1,9 @@
 # Project Start
 > **Target:** c:/Users/cromero/Desktop/expo (branch: simplified-booklet)
 
-- 2026-10-06T20:16:00+02:00: Fixed NameError in /api/export_canvases_pdf and folder export endpoints by switching to dynamic find_image_path_on_disk helper. Status: Done.
+- 2026-10-06T21:04:00+02:00: Fixed vertical image distortion during PDF generation by converting img tags to true aspect-ratio background-image cover layers inside html2canvas onclone callback; bumped cache buster to v=20261006bk. Status: Done.
+
+- 2026-10-06T20:52:00+02:00: Removed min-height override on .spread-viewport and made layout slot heights proportional to preserve strict aspect-ratio geometry without vertical distortion; bumped cache buster to v=20261006bj. Status: Done.
 
 - 2026-10-06T20:00:00+02:00: Configured "👁️ View" button to display strictly in List mode and remain hidden in Large mode across all sections; bumped cache buster to v=20261006ba. Status: Done.
 

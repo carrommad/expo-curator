@@ -498,7 +498,7 @@ function renderCanvasesUI() {
           ${metaTagHtml}
           ${idTagHtml}
           <div class="bleed-single-container">
-            ${renderMaskedImg(imgs[0], 0, "bleed-img", "540px")}
+            ${renderMaskedImg(imgs[0], 0, "bleed-img", "100%")}
           </div>
         </div>
       `;

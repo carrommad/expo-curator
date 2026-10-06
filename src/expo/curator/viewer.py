@@ -587,10 +587,10 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                 target_str = str(target_dir.resolve())
                 
                 try:
-                    os.startfile(target_str)
-                except Exception:
+                    subprocess.run(f'explorer "{target_str}"', shell=True)
+                except Exception as ex:
                     try:
-                        subprocess.Popen(["explorer.exe", target_str])
+                        os.startfile(target_str)
                     except Exception:
                         pass
 

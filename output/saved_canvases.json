@@ -1,60 +1,5 @@
 [
   {
-    "id": "canvas_3_1791298411023",
-    "sourceSetId": 1791236990183,
-    "sourceSetName": "Triptych_RANDOM_red-monochrome-yellow_#6",
-    "title": "Triptych_RANDOM_red-monochrome-yellow_#6",
-    "layoutMode": "triptych-classic",
-    "shapeMask": "rectangle",
-    "bgColor": "#FFFFFF",
-    "images": [
-      "DSC00562.JPG",
-      "DSC03175.JPG",
-      "DSC03243.JPG"
-    ],
-    "framing": {
-      "img_0": {
-        "x": 0,
-        "y": 0,
-        "objPosX": 26,
-        "objPosY": 49,
-        "scale": 1,
-        "rotation": 0,
-        "colorConfig": null
-      },
-      "img_1": {
-        "x": 0,
-        "y": 0,
-        "objPosX": 57,
-        "objPosY": 50,
-        "scale": 2.35,
-        "rotation": 0,
-        "colorConfig": null
-      },
-      "img_2": {
-        "x": 0,
-        "y": 0,
-        "objPosX": 52,
-        "objPosY": 50,
-        "scale": 1,
-        "rotation": 0,
-        "colorConfig": null
-      }
-    },
-    "permutationIndex": 0,
-    "originalImages": [
-      "DSC00562.JPG",
-      "DSC03175.JPG",
-      "DSC03243.JPG"
-    ],
-    "originalColorConfigs": [
-      null,
-      null,
-      null
-    ],
-    "saved_at": "2026-10-06T14:58:14.098Z"
-  },
-  {
     "id": "canvas_1791298811072",
     "sourceSetId": 1791242727391,
     "sourceSetName": "Triptych_CHROMATIC_red_#1",
@@ -157,5 +102,66 @@
       null
     ],
     "saved_at": "2026-10-06T15:01:22.426Z"
+  },
+  {
+    "id": "canvas_1791312778330",
+    "sourceSetId": 1791236990183,
+    "sourceSetName": "Triptych_RANDOM_red-monochrome-yellow_#6",
+    "title": "Triptych_RANDOM_red-monochrome-yellow_#6",
+    "layoutMode": "triptych-classic",
+    "shapeMask": "rectangle",
+    "bgColor": "#FFFFFF",
+    "images": [
+      "DSC00562.JPG",
+      "DSC03175.JPG",
+      "DSC03243.JPG"
+    ],
+    "framing": {
+      "img_0": {
+        "x": 0,
+        "y": 0,
+        "cropCenterX": 50.7,
+        "cropCenterY": 49.2,
+        "objPosX": 51,
+        "objPosY": 15,
+        "scale": 0.9,
+        "rotation": 0,
+        "colorConfig": null
+      },
+      "img_1": {
+        "x": 0,
+        "y": 0,
+        "cropCenterX": 49.6,
+        "cropCenterY": 50,
+        "objPosX": 49,
+        "objPosY": 0,
+        "scale": 0.85,
+        "rotation": 0,
+        "colorConfig": null
+      },
+      "img_2": {
+        "x": 0,
+        "y": 0,
+        "cropCenterX": 50.7,
+        "cropCenterY": 50,
+        "objPosX": 52,
+        "objPosY": 0,
+        "scale": 0.75,
+        "rotation": 0,
+        "colorConfig": null
+      }
+    },
+    "permutationIndex": 0,
+    "originalImages": [
+      "DSC00562.JPG",
+      "DSC03175.JPG",
+      "DSC03243.JPG"
+    ],
+    "originalColorConfigs": [
+      null,
+      null,
+      null
+    ],
+    "saved_at": "2026-10-06T18:53:10.496Z"
   }
 ]
