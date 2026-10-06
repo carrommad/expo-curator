@@ -138,7 +138,7 @@ function loadSavedPanelDisplayModes() {
 function populateDynamicTagDropdowns() {
   // Known sub-labels to exclude from the primary Tag Filter (they belong in Label / Sub-label filter)
   const excludedSubLabels = new Set([
-    "vertical", "portrait", "square", "landscape", "panoramic",
+    "vertical", "horizontal", "panoramic", "square", "portrait", "landscape",
     "red", "orange", "yellow", "green", "blue", "purple", "monochrome",
     "abstract", "architecture", "lowlight", "nature", "urban", "high_detail", "minimalist"
   ]);
@@ -184,6 +184,22 @@ function populateDynamicTagDropdowns() {
     galleryTagFilter.innerHTML = html;
     if (sortedTags.includes(currentVal)) {
       galleryTagFilter.value = currentVal;
+    }
+  }
+
+  // Populate Analytics dropdown
+  const analyticsTagFilter = document.getElementById("analyticsTagFilter");
+  if (analyticsTagFilter) {
+    const currentVal = analyticsTagFilter.value || "all";
+    let html = `<option value="all">All Tags (${catalogData.length})</option>`;
+    sortedTags.forEach(tag => {
+      const label = tag.replace(/_/g, " ");
+      const count = tagFrequency[tag];
+      html += `<option value="${tag}">${label.charAt(0).toUpperCase() + label.slice(1)} (${count})</option>`;
+    });
+    analyticsTagFilter.innerHTML = html;
+    if (sortedTags.includes(currentVal)) {
+      analyticsTagFilter.value = currentVal;
     }
   }
 }

@@ -52,15 +52,13 @@ def condensate_folder_name(name: str) -> str:
 
 
 def classify_shape_sublabel(aspect_ratio: float) -> str:
-    """Classify shape into: vertical, portrait, square, landscape, panoramic."""
-    if aspect_ratio < 0.65:
+    """Classify shape into: vertical, square, horizontal, panoramic."""
+    if aspect_ratio < 0.88:
         return "vertical"
-    elif aspect_ratio < 0.88:
-        return "portrait"
     elif aspect_ratio <= 1.15:
         return "square"
     elif aspect_ratio < 1.85:
-        return "landscape"
+        return "horizontal"
     else:
         return "panoramic"
 

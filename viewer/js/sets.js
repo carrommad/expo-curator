@@ -180,11 +180,10 @@ function renderSetsUI() {
               onchange="updateSlotFilter(${setIndex}, ${imgIdx}, 'subLabel', this.value)">
               <option value="all" ${slotFilter.subLabel === 'all' ? 'selected' : ''}>All Labels</option>
               <optgroup label="Shape">
+                <option value="horizontal" ${slotFilter.subLabel === 'horizontal' ? 'selected' : ''}>Horizontal</option>
                 <option value="vertical" ${slotFilter.subLabel === 'vertical' ? 'selected' : ''}>Vertical</option>
-                <option value="portrait" ${slotFilter.subLabel === 'portrait' ? 'selected' : ''}>Portrait</option>
-                <option value="square" ${slotFilter.subLabel === 'square' ? 'selected' : ''}>Square</option>
-                <option value="landscape" ${slotFilter.subLabel === 'landscape' ? 'selected' : ''}>Landscape</option>
                 <option value="panoramic" ${slotFilter.subLabel === 'panoramic' ? 'selected' : ''}>Panoramic</option>
+                <option value="square" ${slotFilter.subLabel === 'square' ? 'selected' : ''}>Square</option>
               </optgroup>
               <optgroup label="Color / Palette">
                 <option value="monochrome" ${slotFilter.subLabel === 'monochrome' ? 'selected' : ''}>Monochrome</option>

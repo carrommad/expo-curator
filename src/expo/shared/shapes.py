@@ -9,11 +9,13 @@ def extract_shape_features(img_bgr: np.ndarray) -> dict[str, float | str | int]:
     h, w = img_bgr.shape[:2]
     aspect_ratio = float(w) / float(h)
     
-    # Orientation category
-    if aspect_ratio > 1.15:
-        orientation = "landscape"
-    elif aspect_ratio < 0.85:
-        orientation = "portrait"
+    # Orientation category: horizontal, vertical, panoramic, square
+    if aspect_ratio >= 1.85:
+        orientation = "panoramic"
+    elif aspect_ratio > 1.15:
+        orientation = "horizontal"
+    elif aspect_ratio < 0.88:
+        orientation = "vertical"
     else:
         orientation = "square"
 

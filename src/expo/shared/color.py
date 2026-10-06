@@ -43,8 +43,12 @@ def extract_color_features(img_bgr: np.ndarray, n_clusters: int = 5) -> dict[str
     dom_sat = float(dom_hsv[1] / 255.0)  # 0 to 1
     dom_val = float(dom_hsv[2] / 255.0)  # 0 to 1
 
-    # Check if monochrome / grayscale
-    is_monochrome = (dom_sat < 0.12) or (mean_s < 0.10)
+    # Check if true monochrome / grayscale (calibrated to clean 30 photos)
+    v_max = max(dominant_rgb)
+    v_min = min(dominant_rgb)
+    rel_spread = (v_max - v_min) / max(v_max, 10.0)
+    mono_score = (dom_sat * 0.5) + (rel_spread * 0.5)
+    is_monochrome = mono_score <= 0.029
 
     if is_monochrome:
         color_bucket = "monochrome"

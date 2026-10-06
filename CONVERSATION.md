@@ -1,6 +1,34 @@
 # Project Start
 > **Target:** c:/Users/cromero/Desktop/expo (branch: main)
 
+- 2026-10-07T01:11:00+02:00: Replaced Harmonic Sequence Flow chart with Color Saturation & Vibrancy Profile bar chart categorizing images across Monochrome, Muted, Balanced, Deep Rich, and High Vibrancy; bumped cache buster to v=20261007o. Status: Done.
+
+- 2026-10-07T01:07:00+02:00: Sorted Book Harmonic Sequence Flow strictly by chromatic rainbow spectrum (0° Red -> 60° Yellow -> 120° Green -> 180° Cyan -> 240° Blue -> 300° Magenta -> 360° Red) with dynamic gradient area fills; bumped cache buster to v=20261007n. Status: Done.
+
+- 2026-10-07T01:05:00+02:00: Upgraded Book Harmonic Sequence Flow chart into a continuous line graph with a dynamic multi-stop linear gradient shaded area fill reflecting the actual color flow across the booklet sequence; bumped cache buster to v=20261007m. Status: Done.
+
+- 2026-10-07T01:04:00+02:00: Upgraded Book Harmonic Sequence Flow chart into a continuous chromatic color ribbon rendering actual HSL palette tones and overlaying the brightness trajectory; bumped cache buster to v=20261007L. Status: Done.
+
+- 2026-10-07T01:03:00+02:00: Added Tag Filter (album selector) to Image Analytics tab header toolbar, dynamically recalculating and rendering all 8 analytics charts for the selected tag; bumped cache buster to v=20261007k. Status: Done.
+
+- 2026-10-07T01:00:00+02:00: Added 4 new analytics plots to Image Analytics (Scene & Subject Breakdown, Exposure & Tonal Key Distribution, Book Harmonic Sequence Flow, Curatorial Strategy Composition); bumped cache buster to v=20261007j. Status: Done.
+
+- 2026-10-07T00:58:00+02:00: Formatted Tag Overlap Breakdown bar chart labels in clean Title Case (Exhibition Guru, Fidel, Selection, Mini); bumped cache buster to v=20261007i. Status: Done.
+
+- 2026-10-07T00:57:00+02:00: Standardized shape classification across pipeline, catalogs, filters, and analytics into 4 intuitive categories (Horizontal, Vertical, Panoramic, Square); 0-count Square automatically hidden until present; bumped cache buster to v=20261007h. Status: Done.
+
+- 2026-10-07T00:54:00+02:00: Cleaned up 7 legacy test screenshot thumbnails from images/thumbnails/. Status: Done.
+
+- 2026-10-07T00:53:00+02:00: Calibrated monochrome detection score to precisely categorize the 30 clean grayscale/B&W photos; re-indexed catalog; bumped cache buster to v=20261007g. Status: Done.
+
+- 2026-10-07T00:48:00+02:00: Calibrated balanced monochrome detection (dominant saturation <= 5% and relative RGB spread <= 5%), classifying genuine 65 black-and-white / neutral grayscale photos into Monochrome; bumped cache buster to v=20261007f. Status: Done.
+
+- 2026-10-07T00:47:00+02:00: Calibrated monochrome classification threshold in src/expo/shared/color.py to strict grayscale (<4% saturation); re-indexed catalog into true chromatic hue buckets (Blue, Orange, Red, Green, Purple, Yellow); bumped cache buster to v=20261007e. Status: Done.
+
+- 2026-10-07T00:44:00+02:00: Dynamically excluded all 0-photo categories across Color, Shape, Orientation, and Tag charts in Image Analytics; bumped cache buster to v=20261007d. Status: Done.
+
+- 2026-10-07T00:42:00+02:00: Upgraded Geometric Shape Complexity bar chart to cross-tabulate the 5 geometric shapes (Landscape, Portrait, Square, Vertical, Panoramic) with stacked complexity tiers; bumped cache buster to v=20261007c. Status: Done.
+
 - 2026-10-07T00:41:00+02:00: Deleted temporary backup branches locally and on origin; main is the sole clean branch. Status: Done.
 
 - 2026-10-07T00:39:00+02:00: Backed up old branches to backup-simplified-booklet-20261007 and backup-old-main-20261007 (local & origin); unified and promoted working tree to main; removed obsolete simplified-booklet remote. Status: Done.

@@ -162,11 +162,10 @@
               <select id="setFilterSubLabel" onchange="generateSets()">
                 <option value="all">All Labels</option>
                 <optgroup label="Shape">
+                  <option value="horizontal">Horizontal</option>
                   <option value="vertical">Vertical</option>
-                  <option value="portrait">Portrait</option>
-                  <option value="square">Square</option>
-                  <option value="landscape">Landscape</option>
                   <option value="panoramic">Panoramic</option>
+                  <option value="square">Square</option>
                 </optgroup>
                 <optgroup label="Color / Palette">
                   <option value="monochrome">Monochrome</option>
@@ -220,6 +219,21 @@
 
       <!-- SECTION 5: ANALYTICS & CHARTS -->
       <section id="viewAnalytics" class="view-panel">
+        <div class="panel-toolbar" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+          <div class="controls-left">
+            <h3 style="font-size:1.05rem;">Visual Corpus Analytics</h3>
+            <span style="font-size:0.85rem;color:var(--text-muted);" id="analyticsSubtext">Dynamic multi-dimensional collection telemetry</span>
+          </div>
+          <div class="controls-right" style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+            <div class="filter-dropdown">
+              <label for="analyticsTagFilter">Tag Filter:</label>
+              <select id="analyticsTagFilter" onchange="initCharts()">
+                <option value="all">All Tags (476)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
         <div class="analytics-grid">
           <div class="chart-card">
             <div class="chart-header">
@@ -233,8 +247,8 @@
 
           <div class="chart-card">
             <div class="chart-header">
-              <h3>Geometric Shape Complexity</h3>
-              <p>Contour density vs. Edge structure classifications</p>
+              <h3>Geometric Shapes & Complexity</h3>
+              <p>Aspect ratios stacked with contour complexity tiers</p>
             </div>
             <div class="chart-wrapper">
               <canvas id="shapeComplexityChart"></canvas>
@@ -244,7 +258,7 @@
           <div class="chart-card">
             <div class="chart-header">
               <h3>Orientation & Aspect Ratios</h3>
-              <p>Landscape, Portrait, and Square framing distribution</p>
+              <p>Horizontal, Vertical, Panoramic, and Square distribution</p>
             </div>
             <div class="chart-wrapper">
               <canvas id="orientationChart"></canvas>
@@ -258,6 +272,46 @@
             </div>
             <div class="chart-wrapper">
               <canvas id="tagsChart"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3>Scene & Subject Breakdown</h3>
+              <p>Thematic composition: Urban, Architecture, Nature, Lowlight, Abstract</p>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="sceneSubjectChart"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3>Exposure & Tonal Key Distribution</h3>
+              <p>Low-Key shadows to High-Key highlights brightness spectrum</p>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="tonalExposureChart"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3>Color Saturation & Vibrancy Profile</h3>
+              <p>Muted, Pastel, Balanced, Deep Rich, and Ultra Vibrant color dynamics</p>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="saturationVibrancyChart"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3>Curatorial Strategy Composition</h3>
+              <p>Saved exhibition compositions categorized by curatorial harmony</p>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="curatorialStrategyChart"></canvas>
             </div>
           </div>
         </div>
@@ -294,11 +348,10 @@
           <div class="filter-dropdown">
             <select id="galleryShapeFilter" onchange="filterGallery()">
               <option value="all">All Shapes / Classes</option>
+              <option value="horizontal">Horizontal</option>
               <option value="vertical">Vertical</option>
-              <option value="portrait">Portrait</option>
-              <option value="square">Square</option>
-              <option value="landscape">Landscape</option>
               <option value="panoramic">Panoramic</option>
+              <option value="square">Square</option>
               <option value="minimal / smooth">Minimal / Smooth</option>
               <option value="moderate / structured">Moderate / Structured</option>
               <option value="dense / intricate">Dense / Intricate</option>
@@ -699,17 +752,17 @@
   <!-- Hidden SVG for real-time hardware feComponentTransfer curve filters -->
   <svg id="wallFiltersSvg" style="display:none;" width="0" height="0"></svg>
 
-  <link rel="stylesheet" href="css/booklet.css?v=20261007b">
+  <link rel="stylesheet" href="css/booklet.css?v=20261007o">
   <!-- Modular Studio Logic -->
-  <script src="js/state.js?v=20261007b"></script>
-  <script src="js/booklet.js?v=20261007b"></script>
-  <script src="js/saved-canvases.js?v=20261007b"></script>
-  <script src="js/sets.js?v=20261007b"></script>
-  <script src="js/analytics.js?v=20261007b"></script>
-  <script src="js/gallery.js?v=20261007b"></script>
-  <script src="js/wall-studio.js?v=20261007b"></script>
-  <script src="js/color-curves.js?v=20261007b"></script>
-  <script src="app.js?v=20261007b"></script>
+  <script src="js/state.js?v=20261007o"></script>
+  <script src="js/booklet.js?v=20261007o"></script>
+  <script src="js/saved-canvases.js?v=20261007o"></script>
+  <script src="js/sets.js?v=20261007o"></script>
+  <script src="js/analytics.js?v=20261007o"></script>
+  <script src="js/gallery.js?v=20261007o"></script>
+  <script src="js/wall-studio.js?v=20261007o"></script>
+  <script src="js/color-curves.js?v=20261007o"></script>
+  <script src="app.js?v=20261007o"></script>
 </body>
 
 </html>
