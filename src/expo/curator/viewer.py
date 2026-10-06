@@ -509,8 +509,8 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                         json.dump(c, mf, indent=2)
 
                     for p_idx, p_name in enumerate(c.get("images", [])):
-                        src = IMAGES_DIR / p_name
-                        if src.exists():
+                        src = find_image_path_on_disk(p_name)
+                        if src and src.exists():
                             dst = c_dir / f"{(p_idx+1):02d}_{p_name}"
                             shutil.copy2(src, dst)
 
@@ -546,9 +546,9 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                     set_dir = export_root / folder_name
                     set_dir.mkdir(parents=True, exist_ok=True)
                     for idx, img in enumerate(item.get("images", [])):
-                        fname = img.get("file_name")
-                        src = IMAGES_DIR / fname
-                        if src.exists():
+                        fname = img.get("file_name") if isinstance(img, dict) else img
+                        src = find_image_path_on_disk(fname)
+                        if src and src.exists():
                             dst = set_dir / f"{(idx+1):02d}_{fname}"
                             shutil.copy2(src, dst)
 
@@ -640,10 +640,10 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
 
                     # Helper to composite a photo into a box
                     def place_photo(fname, box_x, box_y, box_w, box_h, f_data=None):
-                        src = IMAGES_DIR / fname
-                        if not src.exists():
+                        src = find_image_path_on_disk(fname)
+                        if not src or not src.exists():
                             src = BASE_DIR / "images" / "thumbnails" / fname
-                        if not src.exists():
+                        if not src or not src.exists():
                             return
 
                         try:

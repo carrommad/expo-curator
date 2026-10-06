@@ -1,7 +1,7 @@
 # Project Start
 > **Target:** c:/Users/cromero/Desktop/expo (branch: simplified-booklet)
 
-- 2026-10-06T20:15:00+02:00: Whitelisted images/presets/*.json in .gitignore; moved images/exhibition_guru to Desktop/exhibition_guru; updated viewer.py to resolve images directly from Desktop and read/write color_presets.json from images/presets/; bumped cache buster to v=20261006bd. Status: Done.
+- 2026-10-06T20:16:00+02:00: Fixed NameError in /api/export_canvases_pdf and folder export endpoints by switching to dynamic find_image_path_on_disk helper. Status: Done.
 
 - 2026-10-06T20:00:00+02:00: Configured "👁️ View" button to display strictly in List mode and remain hidden in Large mode across all sections; bumped cache buster to v=20261006ba. Status: Done.
 
