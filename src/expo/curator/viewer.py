@@ -521,11 +521,10 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                 target_str = str(target_dir.resolve())
                 
                 try:
-                    # Windows cmd start is the most reliable way to invoke default file explorer in desktop session
-                    subprocess.Popen(f'explorer.exe "{target_str}"', shell=True)
+                    os.startfile(target_str)
                 except Exception:
                     try:
-                        os.startfile(target_str)
+                        subprocess.Popen(["explorer.exe", target_str])
                     except Exception:
                         pass
 

@@ -1,107 +1,67 @@
 // ==========================================================
-// 2-PAGE CANVAS STUDIO LOGIC
+// 2-PAGE CANVAS STUDIO LOGIC (SIMPLIFIED & ROBUST)
 // ==========================================================
-let canvasInteractionMode = 'crop'; // 'crop' or 'move'
 
-function setCanvasInteractionMode(mode) {
-  canvasInteractionMode = mode;
-  renderCanvasesUI();
+// Helper: check if a background hex is perceptually dark
+function isColorDark(hexColor) {
+  if (!hexColor || !hexColor.startsWith("#")) return false;
+  const hex = hexColor.replace("#", "");
+  const r = parseInt(hex.substr(0, 2), 16) || 0;
+  const g = parseInt(hex.substr(2, 2), 16) || 0;
+  const b = parseInt(hex.substr(4, 2), 16) || 0;
+  const lum = (0.299 * r + 0.587 * g + 0.114 * b);
+  return lum < 128;
 }
 
-function updateShapeType(canvasIdx, sIdx, val) {
-  const canvas = activeCanvases[canvasIdx];
-  if (canvas && canvas.shapes && canvas.shapes[sIdx]) {
-    canvas.shapes[sIdx].type = val;
-    renderCanvasesUI();
+// Generous Layout Options (20 diverse layouts for 1, 2, 3, 4, and 5 photos)
+const CANVAS_LAYOUT_OPTIONS = [
+  // 1-Photo Options
+  { id: "bleed-single", label: "1 Photo • Full-Bleed Double Page", minPhotos: 1 },
+  { id: "center-single", label: "1 Photo • Centered Architectural Hero", minPhotos: 1 },
+  { id: "single-horizon", label: "1 Photo • Wide Horizon Negative Space", minPhotos: 1 },
+
+  // 2-Photo Options
+  { id: "diptych-equal", label: "2 Photos • Vertical Diptych Columns", minPhotos: 2 },
+  { id: "diptych-asym", label: "2 Photos • Feature Hero + Offset Portrait", minPhotos: 2 },
+  { id: "diptych-split-pages", label: "2 Photos • Solitary Page Duo (1 Left, 1 Right)", minPhotos: 2 },
+  { id: "diptych-stepped", label: "2 Photos • Stepped Curatorial Hierarchy", minPhotos: 2 },
+
+  // 3-Photo Options
+  { id: "triptych-classic", label: "3 Photos • Classic 3-Column Spread", minPhotos: 3 },
+  { id: "triptych-overlap", label: "3 Photos • Overlapping Tri-Fold Spread", minPhotos: 3 },
+  { id: "triptych-hero-left", label: "3 Photos • Hero Left + 2-Stack Right", minPhotos: 3 },
+  { id: "triptych-hero-right", label: "3 Photos • 2-Stack Left + Hero Right", minPhotos: 3 },
+  { id: "triptych-flanked", label: "3 Photos • Center Hero with Flanking Duo", minPhotos: 3 },
+
+  // 4-Photo Options
+  { id: "quad-grid", label: "4 Photos • Balanced 2×2 Matrix", minPhotos: 4 },
+  { id: "quad-duo-stacks", label: "4 Photos • Dual Column Stacks", minPhotos: 4 },
+  { id: "quad-staggered", label: "4 Photos • Alternating Editorial Rhythm", minPhotos: 4 },
+
+  // 5-Photo Options
+  { id: "penta-magazine", label: "5 Photos • Magazine Lead + 4-Grid", minPhotos: 5 },
+  { id: "penta-mosaic", label: "5 Photos • 3-Column Balanced Mosaic", minPhotos: 5 },
+  { id: "penta-salon", label: "5 Photos • Salon Feature + 4 Satellite Corners", minPhotos: 5 },
+  { id: "penta-cinematic", label: "5 Photos • Cinematic Lead + Panorama Strip", minPhotos: 5 },
+  { id: "penta-strip", label: "5 Photos • 5 Vertical Rhythm Columns", minPhotos: 5 }
+];
+
+// Normalize legacy layout identifiers
+function normalizeLayoutMode(mode, photoCount) {
+  if (!mode) {
+    return photoCount >= 5 ? "penta-magazine" : (photoCount === 4 ? "quad-grid" : (photoCount === 3 ? "triptych-classic" : (photoCount === 2 ? "diptych-equal" : "bleed-single")));
   }
+  if (mode === "hero-duo" || mode === "triptych-story") return "triptych-hero-left";
+  if (mode === "bleed-double") return "bleed-single";
+  if (mode === "grid-four") return "quad-grid";
+  if (mode === "diptych-vertical") return "diptych-equal";
+  if (mode === "panoramic-quad") return "penta-magazine";
+  if (mode === "mosaic-six") return "penta-mosaic";
+  if (mode === "hero-arch") return "triptych-hero-left";
+  return mode;
 }
 
-function initInitialCanvases() {
-  activeCanvases = [];
-  // If we already have saved canvases on disk, load them into active studio first!
-  if (savedCanvases && savedCanvases.length > 0) {
-    activeCanvases = JSON.parse(JSON.stringify(savedCanvases));
-  }
-
-  const templates = ["hero-duo", "bleed-double", "grid-four", "hero-arch", "panoramic-quad"];
-  const needed = Math.max(0, 5 - activeCanvases.length);
-
-  for (let i = 0; i < needed; i++) {
-    const chunk = catalogData.slice(i * 4, i * 4 + 5);
-    if (!chunk.length) break;
-
-    const pageIdx = activeCanvases.length;
-    activeCanvases.push({
-      id: "canvas_" + (pageIdx + 1) + "_" + Date.now(),
-      title: `OPEN SPREAD ${(pageIdx * 2 + 1).toString().padStart(2, "0")}-${(pageIdx * 2 + 2).toString().padStart(2, "0")}`,
-      pageNumberLeft: pageIdx * 2 + 1,
-      pageNumberRight: pageIdx * 2 + 2,
-      layoutMode: templates[pageIdx % templates.length],
-      shapeMask: pageIdx === 3 ? "arch" : (pageIdx === 2 ? "soft" : "rectangle"),
-      bgColor: pageIdx % 2 === 0 ? "#F4F1EA" : "#FFFFFF",
-      titleText: `COMPOSITION ${(pageIdx + 1).toString().padStart(2, "0")}`,
-      descText: "Studies in chromatic tonal progression, exploring shape geometry, framing rhythm, and negative space across the double-page spread.",
-      images: chunk.map(c => c.file_name),
-      framing: {}
-    });
-  }
-}
-
-function addNewBlankCanvas() {
-  const nextLeft = (activeCanvases.length * 2) + 1;
-  const sampleImgs = catalogData.slice(0, 5).map(c => c.file_name);
-
-  const newCanvas = {
-    id: "canvas_" + Date.now(),
-    title: `OPEN SPREAD ${nextLeft.toString().padStart(2, "0")}-${(nextLeft + 1).toString().padStart(2, "0")}`,
-    pageNumberLeft: nextLeft,
-    pageNumberRight: nextLeft + 1,
-    layoutMode: "hero-duo",
-    shapeMask: "rectangle",
-    bgColor: "#F4F1EA",
-    titleText: `EDITORIAL SPREAD ${(activeCanvases.length + 1).toString().padStart(2, "0")}`,
-    descText: "New curated 2-page canvas layout. Customize photos, layout mode, shape cut, and background tone.",
-    images: sampleImgs
-  };
-
-  activeCanvases.unshift(newCanvas);
-  renderCanvasesUI();
-}
-
-function generateCanvasesFromHue(hueFilter) {
-  let pool = catalogData;
-  if (hueFilter !== "all") {
-    pool = catalogData.filter(d => d.color_bucket === hueFilter);
-  }
-  if (!pool.length) pool = catalogData;
-
-  activeCanvases = [];
-  const templates = ["hero-duo", "grid-four", "hero-arch", "bleed-double", "panoramic-quad"];
-
-  for (let i = 0; i < Math.min(6, Math.floor(pool.length / 3)); i++) {
-    const chunk = pool.slice(i * 4, i * 4 + 5);
-    activeCanvases.push({
-      id: "canvas_" + (i + 1) + "_" + Date.now(),
-      title: `${hueFilter.toUpperCase()} SPREAD ${(i * 2 + 1).toString().padStart(2, "0")}-${(i * 2 + 2).toString().padStart(2, "0")}`,
-      pageNumberLeft: i * 2 + 1,
-      pageNumberRight: i * 2 + 2,
-      layoutMode: templates[i % templates.length],
-      shapeMask: "rectangle",
-      bgColor: "#F4F1EA",
-      titleText: `${hueFilter.toUpperCase()} SERIES ${(i + 1).toString().padStart(2, "0")}`,
-      descText: `Curated ${hueFilter} harmony featuring complementary geometry and balanced layout weights.`,
-      images: chunk.map(c => c.file_name)
-    });
-  }
-  renderCanvasesUI();
-}
-
-function generateNewFullBookletSet() {
-  const hueSelector = document.getElementById("filterColorTones");
-  const hueVal = hueSelector ? hueSelector.value : "all";
-  generateCanvasesFromHue(hueVal);
-}
-
+// Global booklet configuration
 let globalBookletFormat = "editorial_16_7";
 
 function applyGlobalBookletFormat(formatKey) {
@@ -116,414 +76,212 @@ function applyGlobalBookletShape(shape) {
   renderCanvasesUI();
 }
 
-function updateGlobalBookletFont() {
-  const select = document.getElementById("bookletFontTitle");
-  if (select) {
-    globalTypography.fontFamilyTitle = select.value;
-    renderCanvasesUI();
-  }
-}
+// Initialize activeCanvases from savedCanvases or from savedSets
+function initInitialCanvases() {
+  activeCanvases = [];
 
-function renderCanvasesUI() {
-  const container = document.getElementById("canvasesContainer");
-  container.innerHTML = "";
-
-  const titleFont = globalTypography.fontFamilyTitle || "'Space Grotesk', sans-serif";
-
-  activeCanvases.forEach((canvas, idx) => {
-    const card = document.createElement("div");
-    card.className = `canvas-card format-${globalBookletFormat}`;
-
-    // A canvas is ONLY considered saved if an entry in savedCanvases has matching id and matching content
-    const isSaved = savedCanvases.some(sc => {
-      if (sc.id !== canvas.id) return false;
-      if (!sc.images || !canvas.images || sc.images.length !== canvas.images.length) return false;
-      const sameImgs = sc.images.every((img, i) => img === canvas.images[i]);
-      const sameShapes = JSON.stringify(sc.shapes || []) === JSON.stringify(canvas.shapes || []);
-      const sameBg = (sc.bgColor || '#F4F1EA') === (canvas.bgColor || '#F4F1EA');
-      const sameLayout = sc.layoutMode === canvas.layoutMode;
-      return sameImgs && sameShapes && sameBg && sameLayout;
+  if (savedCanvases && savedCanvases.length > 0) {
+    activeCanvases = JSON.parse(JSON.stringify(savedCanvases));
+    activeCanvases.forEach(c => {
+      c.bgColor = c.bgColor || "#FFFFFF";
+      c.shapeMask = c.shapeMask || "rectangle";
+      c.layoutMode = normalizeLayoutMode(c.layoutMode, (c.images || []).length);
     });
+    return;
+  }
 
-    // Toolbar Header for Canvas (2-Line Editorial Studio Toolbar)
-    const ctrlBarHtml = `
-      <div class="canvas-ctrl-bar" style="flex-direction:column;align-items:stretch;gap:0.65rem;padding:0.75rem 1rem;">
-        <!-- LINE 1: Title, Pages, Layout, Frame Shape, and Save Canvas -->
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
-          <div style="display:flex;align-items:center;gap:0.75rem;">
-            <input type="text" class="canvas-title-edit" value="${canvas.title}" onchange="updateCanvasField(${idx}, 'title', this.value)" />
-            <span style="font-size:0.75rem;color:var(--text-muted);">Pages ${canvas.pageNumberLeft}-${canvas.pageNumberRight}</span>
-          </div>
+  generateNewFullBookletSet();
+}
 
-          <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
-            <!-- Layout Selector -->
-            <select onchange="updateCanvasField(${idx}, 'layoutMode', this.value)">
-              <option value="hero-duo" ${canvas.layoutMode === 'hero-duo' ? 'selected' : ''}>Layout: 3-Photo Hero & Duo</option>
-              <option value="bleed-double" ${canvas.layoutMode === 'bleed-double' ? 'selected' : ''}>Layout: 1 Full-Bleed 2-Page Image</option>
-              <option value="grid-four" ${canvas.layoutMode === 'grid-four' ? 'selected' : ''}>Layout: 4-Photo Balanced Grid</option>
-              <option value="triptych-story" ${canvas.layoutMode === 'triptych-story' ? 'selected' : ''}>Layout: Triptych Story (1 Full + 2 Stack)</option>
-              <option value="diptych-vertical" ${canvas.layoutMode === 'diptych-vertical' ? 'selected' : ''}>Layout: Vertical Diptych Columns</option>
-              <option value="mosaic-six" ${canvas.layoutMode === 'mosaic-six' ? 'selected' : ''}>Layout: 6-Photo Gallery Mosaic</option>
-              <option value="hero-arch" ${canvas.layoutMode === 'hero-arch' ? 'selected' : ''}>Layout: Hero Feature + Story Panel</option>
-              <option value="panoramic-quad" ${canvas.layoutMode === 'panoramic-quad' ? 'selected' : ''}>Layout: 5-Photo Magazine Showcase</option>
-            </select>
+// Generate canvases from existing savedSets
+function generateNewFullBookletSet() {
+  activeCanvases = [];
 
-            <!-- Frame Shape Cut -->
-            <select onchange="updateCanvasField(${idx}, 'shapeMask', this.value)">
-              <option value="rectangle" ${canvas.shapeMask === 'rectangle' ? 'selected' : ''}>Shape: Clean Rectangle</option>
-              <option value="arch" ${canvas.shapeMask === 'arch' ? 'selected' : ''}>Shape: Editorial Arch / Vault</option>
-              <option value="circle" ${canvas.shapeMask === 'circle' ? 'selected' : ''}>Shape: Circle / Medallion</option>
-              <option value="oval" ${canvas.shapeMask === 'oval' ? 'selected' : ''}>Shape: Oval Vignette</option>
-              <option value="pill" ${canvas.shapeMask === 'pill' ? 'selected' : ''}>Shape: Stadium / Pill</option>
-              <option value="hexagon" ${canvas.shapeMask === 'hexagon' ? 'selected' : ''}>Shape: Hexagon Cut</option>
-              <option value="diagonal" ${canvas.shapeMask === 'diagonal' ? 'selected' : ''}>Shape: Angled Polygon Cut</option>
-              <option value="soft" ${canvas.shapeMask === 'soft' ? 'selected' : ''}>Shape: Soft Rounded (24px)</option>
-            </select>
+  if (savedSets && savedSets.length > 0) {
+    savedSets.forEach((set, sIdx) => {
+      const pCount = (set.images || []).length;
+      const defaultLayout = pCount === 5 ? "penta-magazine" : "triptych-classic";
+      const canvasId = "canvas_" + (sIdx + 1) + "_" + Date.now();
 
-            <!-- SAVE THIS CANVAS BUTTON -->
-            <button class="btn-save ${isSaved ? 'saved' : ''}" onclick="toggleSaveIndividualCanvas(${idx})">
-              ${isSaved ? '✓ Canvas Saved' : '⭐ Save Canvas'}
-            </button>
-          </div>
-        </div>
+      const newCanvas = {
+        id: canvasId,
+        sourceSetId: set.id,
+        sourceSetName: set.name || `Saved Set #${sIdx + 1}`,
+        title: set.name || `Canvas ${(sIdx + 1).toString().padStart(2, "0")}`,
+        layoutMode: defaultLayout,
+        shapeMask: "rectangle",
+        bgColor: "#FFFFFF",
+        images: (set.images || []).map(img => (typeof img === 'string' ? img : img.file_name)),
+        framing: {},
+        permutationIndex: 0,
+        originalImages: (set.images || []).map(img => (typeof img === 'string' ? img : img.file_name)),
+        originalColorConfigs: (set.images || []).map(img => ((typeof img === 'object' && img.colorConfig) ? JSON.parse(JSON.stringify(img.colorConfig)) : null))
+      };
 
-        <!-- LINE 2: All Editing Tools -->
-        <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;padding-top:0.4rem;border-top:1px solid rgba(255,255,255,0.06);">
-          <!-- Move vs Crop Mode Toggle -->
-          <div class="wall-mode-toggle">
-            <button class="btn-mode-toggle ${canvasInteractionMode === 'move' ? 'active' : ''}" 
-              title="Move frame boxes across the canvas" 
-              onclick="setCanvasInteractionMode('move')">
-              <span class="mode-icon">✋</span> Move
-            </button>
-            <button class="btn-mode-toggle ${canvasInteractionMode === 'crop' ? 'active' : ''}" 
-              title="Crop and pan photo inside frame" 
-              onclick="setCanvasInteractionMode('crop')">
-              <span class="mode-icon">✂️</span> Crop
-            </button>
-          </div>
+      (set.images || []).forEach((img, iIdx) => {
+        const fKey = `img_${iIdx}`;
+        newCanvas.framing[fKey] = {
+          x: 0,
+          y: 0,
+          scale: 1.0,
+          rotation: (typeof img === 'object' && img.rotation) ? img.rotation : 0,
+          colorConfig: (typeof img === 'object' && img.colorConfig) ? JSON.parse(JSON.stringify(img.colorConfig)) : null
+        };
+      });
 
-          <!-- Add / Toggle Text Block -->
-          <button class="btn btn-ghost" style="padding:0.35rem 0.65rem;font-size:0.75rem;" onclick="toggleCanvasText(${idx})">
-            📝 Text: ${canvas.showText !== false ? 'On' : 'Off'}
-          </button>
+      activeCanvases.push(newCanvas);
+    });
+  } else {
+    addNewBlankCanvas();
+  }
 
-          <!-- Editorial Font Selector -->
-          <select style="font-size:0.75rem;padding:0.3rem 0.5rem;" onchange="updateCanvasField(${idx}, 'titleFont', this.value)">
-            <option value="var(--font-serif)" ${canvas.titleFont === 'var(--font-serif)' ? 'selected' : ''}>Font: Playfair Display</option>
-            <option value="var(--font-display)" ${canvas.titleFont === 'var(--font-display)' ? 'selected' : ''}>Font: Space Grotesk</option>
-            <option value="var(--font-sans)" ${canvas.titleFont === 'var(--font-sans)' ? 'selected' : ''}>Font: Inter Neutral</option>
-          </select>
+  renderCanvasesUI();
+}
 
-          <!-- Background Color Badge -->
-          <div class="color-input-badge" title="Canvas Page Background Color" style="display:flex;align-items:center;gap:5px;background:rgba(255,255,255,0.08);padding:3px 8px;border-radius:4px;border:1px solid rgba(255,255,255,0.18);cursor:pointer;">
-            <input type="color" value="${canvas.bgColor || '#F4F1EA'}" onchange="updateCanvasField(${idx}, 'bgColor', this.value)" style="width:18px;height:18px;border:none;border-radius:50%;cursor:pointer;padding:0;background:none;" />
-            <span style="font-size:0.75rem;font-weight:600;">Background</span>
-          </div>
+function addNewBlankCanvas() {
+  const nextIdx = activeCanvases.length + 1;
+  let chosenSet = null;
 
-          <!-- Add New Frame Button -->
-          <button class="btn btn-secondary" style="padding:0.35rem 0.65rem;font-size:0.75rem;background:var(--accent-primary);color:#fff;" onclick="addFrameToCanvas(${idx})">
-            ＋ Add Frame
-          </button>
+  if (savedSets && savedSets.length > 0) {
+    chosenSet = savedSets[(nextIdx - 1) % savedSets.length];
+  }
 
-          <!-- Add Decorative Solid Accent -->
-          <button class="btn btn-secondary" style="padding:0.35rem 0.65rem;font-size:0.75rem;background:rgba(255,255,255,0.12);color:#fff;" onclick="addShapeToCanvas(${idx})">
-            🔶 Add Solid
-          </button>
+  const imgs = chosenSet
+    ? chosenSet.images.map(img => (typeof img === 'string' ? img : img.file_name))
+    : catalogData.slice(0, 3).map(c => c.file_name);
 
-          <!-- Solid Shape Preset Type Selector -->
-          <select id="solidDefaultType_${idx}" title="Choose geometry for newly added solids" style="font-size:0.75rem;padding:0.3rem 0.5rem;" onchange="updateCanvasField(${idx}, 'defaultSolidShape', this.value)">
-            <option value="arch" ${canvas.defaultSolidShape === 'arch' ? 'selected' : ''}>Solid: Arch</option>
-            <option value="circle" ${canvas.defaultSolidShape === 'circle' ? 'selected' : ''}>Solid: Circle</option>
-            <option value="pill" ${canvas.defaultSolidShape === 'pill' ? 'selected' : ''}>Solid: Pill</option>
-            <option value="rectangle" ${canvas.defaultSolidShape === 'rectangle' ? 'selected' : ''}>Solid: Rectangle</option>
-            <option value="soft" ${canvas.defaultSolidShape === 'soft' ? 'selected' : ''}>Solid: Soft Rounded</option>
-            <option value="hexagon" ${canvas.defaultSolidShape === 'hexagon' ? 'selected' : ''}>Solid: Hexagon</option>
-            <option value="diagonal" ${canvas.defaultSolidShape === 'diagonal' ? 'selected' : ''}>Solid: Diagonal</option>
-          </select>
+  const pCount = imgs.length;
+  const defaultLayout = pCount >= 5 ? "penta-magazine" : "triptych-classic";
 
-          <!-- Reset Moved / Resized Frames to Grid -->
-          <button class="btn btn-ghost" style="padding:0.35rem 0.65rem;font-size:0.75rem;" title="Reset all custom moved frames back to grid alignment" onclick="resetCanvasFrames(${idx})">
-            🔄 Reset Frames
-          </button>
+  const newCanvas = {
+    id: "canvas_" + Date.now(),
+    sourceSetId: chosenSet ? chosenSet.id : null,
+    sourceSetName: chosenSet ? (chosenSet.name || `Set #${chosenSet.id}`) : "Catalog Set",
+    title: chosenSet ? (chosenSet.name || `Canvas ${nextIdx.toString().padStart(2, "0")}`) : `Canvas ${nextIdx.toString().padStart(2, "0")}`,
+    layoutMode: defaultLayout,
+    shapeMask: "rectangle",
+    bgColor: "#FFFFFF",
+    images: imgs,
+    framing: {},
+    permutationIndex: 0,
+    originalImages: [...imgs],
+    originalColorConfigs: chosenSet && chosenSet.images
+      ? chosenSet.images.map(img => ((typeof img === 'object' && img.colorConfig) ? JSON.parse(JSON.stringify(img.colorConfig)) : null))
+      : []
+  };
 
-          <!-- Swap Photos in this canvas -->
-          <button class="btn btn-ghost" style="padding:0.35rem 0.65rem;font-size:0.75rem;" onclick="shuffleCanvasPhotos(${idx})">
-            ⇄ Swap Photos
-          </button>
-        </div>
-      </div>
-    `;
+  if (chosenSet && chosenSet.images) {
+    chosenSet.images.forEach((img, iIdx) => {
+      const fKey = `img_${iIdx}`;
+      newCanvas.framing[fKey] = {
+        x: 0,
+        y: 0,
+        scale: 1.0,
+        rotation: (typeof img === 'object' && img.rotation) ? img.rotation : 0,
+        colorConfig: (typeof img === 'object' && img.colorConfig) ? JSON.parse(JSON.stringify(img.colorConfig)) : null
+      };
+    });
+  }
 
-    // Viewport Content based on layoutMode
-    let viewportHtml = "";
-    const maskClass = `mask-${canvas.shapeMask || 'rectangle'}`;
-    const imgs = canvas.images || [];
-    const isDarkBg = isColorDark(canvas.bgColor);
+  activeCanvases.unshift(newCanvas);
+  renderCanvasesUI();
+}
 
-    // Helper to render interactive masked image with drag framing, rotation & delete
-    function renderMaskedImg(imgFileName, imgPosIdx, customHeight = "100%", isBleed = false) {
-      if (!imgFileName) {
-        return `<div class="masked-img-box ${maskClass}" style="height:${customHeight};background:rgba(0,0,0,0.06);display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:0.8rem;">[Empty Frame]</div>`;
-      }
+// Associate canvas with a different saved set and inherit photos + RGB configs
+function selectSavedSetForCanvas(canvasIdx, setId) {
+  const canvas = activeCanvases[canvasIdx];
+  if (!canvas) return;
 
-      if (!canvas.framing) canvas.framing = {};
-      const fKey = `img_${imgPosIdx}`;
-      const fData = canvas.framing[fKey] || { x: 0, y: 0, scale: 1.0, rotation: 0 };
-      const rot = fData.rotation || 0;
-      const safeScale = Math.max(1.0, fData.scale || 1.0);
+  const targetSet = savedSets.find(s => String(s.id) === String(setId));
+  if (!targetSet) return;
 
-      // Color filter & curves
-      if (fData.colorConfig && typeof updateSvgCurveFilterById === 'function') {
-        const filterId = `canvas_curve_filter_${idx}_${imgPosIdx}`;
-        updateSvgCurveFilterById(filterId, fData.colorConfig);
-      }
-      const filterCss = (typeof getColorFilterCss === 'function' && fData.colorConfig) ? getColorFilterCss(fData.colorConfig) : 'none';
+  canvas.sourceSetId = targetSet.id;
+  canvas.sourceSetName = targetSet.name || `Set #${targetSet.id}`;
+  canvas.title = targetSet.name || `Spread ${(canvasIdx + 1).toString().padStart(2, "0")}`;
+  canvas.images = (targetSet.images || []).map(img => (typeof img === 'string' ? img : img.file_name));
+  canvas.originalImages = [...canvas.images];
+  canvas.originalColorConfigs = (targetSet.images || []).map(img => ((typeof img === 'object' && img.colorConfig) ? JSON.parse(JSON.stringify(img.colorConfig)) : null));
+  canvas.permutationIndex = 0;
 
-      const transformStyle = `transform: translate(${fData.x}px, ${fData.y}px) rotate(${rot}deg) scale(${safeScale}); filter: ${filterCss};`;
-
-      const boxTransform = (fData.boxX || fData.boxY) ? `transform: translate(${fData.boxX || 0}px, ${fData.boxY || 0}px);` : '';
-
-      return `
-        <div class="masked-img-box ${maskClass}" style="height:${fData.customH || customHeight};position:relative;${boxTransform}" data-canvas-idx="${idx}" data-img-pos="${imgPosIdx}">
-          <img 
-            src="/image/${encodeURIComponent(imgFileName)}" 
-            alt="${imgFileName}" 
-            class="draggable-frame"
-            style="${transformStyle}" 
-            onmousedown="startDragFraming(event, ${idx}, ${imgPosIdx})"
-            onwheel="handleWheelZoom(event, ${idx}, ${imgPosIdx})"
-            ondblclick="openColorCurvesModalForCanvasPhoto(${idx}, ${imgPosIdx}, false)"
-            title="Drag with mouse to frame • Scroll wheel to zoom • Click ↻ to rotate • Double click for RGB Curves & Color Panel"
-          />
-          <div class="canvas-resize-handle handle-se" title="Drag to reshape frame" onmousedown="initResizeCanvasBox(event, ${idx}, ${imgPosIdx})"></div>
-          <div class="canvas-img-overlay-controls">
-            ${imgPosIdx > 0 ? `<button class="canvas-ctrl-btn" title="Move image backward" onclick="reorderPhotoInCanvas(event, ${idx}, ${imgPosIdx}, -1)">◀</button>` : ''}
-            ${imgPosIdx < (canvas.images.length - 1) ? `<button class="canvas-ctrl-btn" title="Move image forward" onclick="reorderPhotoInCanvas(event, ${idx}, ${imgPosIdx}, 1)">▶</button>` : ''}
-            <button class="canvas-ctrl-btn" title="Rotate 90 degrees" onclick="rotatePhotoInCanvas(event, ${idx}, ${imgPosIdx})">↻</button>
-            <button class="canvas-ctrl-btn" title="Replace randomly (harmonious photo)" onclick="swapRandomPhotoInCanvas(event, ${idx}, ${imgPosIdx})">⇄</button>
-            <button class="canvas-ctrl-btn" title="Replace with specific photo from gallery" onclick="openPickerForCanvasPhoto(event, ${idx}, ${imgPosIdx})">⊞</button>
-            <button class="canvas-ctrl-btn btn-del" title="Delete this photo" onclick="removePhotoFromCanvas(event, ${idx}, ${imgPosIdx})">✕</button>
-          </div>
-        </div>
-      `;
-    }
-
-    // Helper to render decorative shape layers
-    function renderCanvasShapes() {
-      if (!canvas.shapes || !canvas.shapes.length) return "";
-      return canvas.shapes.map((sh, sIdx) => {
-        const z = sh.layer === "front" ? 15 : 2;
-        const mask = `mask-${sh.type || 'arch'}`;
-        return `
-          <div class="canvas-decorative-shape ${mask}" 
-            style="position:absolute;left:${sh.x}px;top:${sh.y}px;width:${sh.w}px;height:${sh.h}px;background:${sh.color};z-index:${z};opacity:${sh.opacity || 0.85};box-shadow:0 8px 24px rgba(0,0,0,0.12);"
-            onmousedown="startDragShape(event, ${idx}, ${sIdx})">
-            <div class="shape-controls-bar">
-              <select onchange="updateShapeType(${idx}, ${sIdx}, this.value)" title="Choose Shape Cut" style="background:rgba(0,0,0,0.6);color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:4px;font-size:0.7rem;padding:2px 4px;outline:none;">
-                <option value="arch" ${sh.type === 'arch' ? 'selected' : ''}>Arch</option>
-                <option value="circle" ${sh.type === 'circle' ? 'selected' : ''}>Circle</option>
-                <option value="oval" ${sh.type === 'oval' ? 'selected' : ''}>Oval</option>
-                <option value="pill" ${sh.type === 'pill' ? 'selected' : ''}>Pill</option>
-                <option value="rectangle" ${sh.type === 'rectangle' ? 'selected' : ''}>Rectangle</option>
-                <option value="soft" ${sh.type === 'soft' ? 'selected' : ''}>Soft (24px)</option>
-                <option value="hexagon" ${sh.type === 'hexagon' ? 'selected' : ''}>Hexagon</option>
-                <option value="diagonal" ${sh.type === 'diagonal' ? 'selected' : ''}>Diagonal</option>
-              </select>
-              <input type="color" value="${sh.color}" onchange="updateShapeColor(${idx}, ${sIdx}, this.value)" title="Shape Fill Color" />
-              <button title="Bring to Foreground" onclick="toggleShapeLayer(${idx}, ${sIdx}, 'front')">⏫</button>
-              <button title="Send to Background" onclick="toggleShapeLayer(${idx}, ${sIdx}, 'back')">⏬</button>
-              <button title="Remove Shape" class="btn-del" onclick="removeShapeFromCanvas(${idx}, ${sIdx})">✕</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    if (canvas.layoutMode === "bleed-double") {
-      const hero = imgs[0] || "";
-      viewportHtml = `
-        <div class="spread-viewport mode-bleed-double" style="background-color: ${canvas.bgColor};">
-          <div class="bleed-double-container">
-            ${renderMaskedImg(hero, 0, "540px", true)}
-            <div class="bleed-overlay-title">
-              <input type="text" style="font-family: ${titleFont};" value="${canvas.titleText}" onchange="updateCanvasField(${idx}, 'titleText', this.value)" />
-            </div>
-            <div class="page-folio" style="left:3.5rem;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.8);">${canvas.pageNumberLeft} — COVER SPREAD</div>
-            <div class="page-folio" style="right:3.5rem;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.8);">${canvas.pageNumberRight}</div>
-          </div>
-        </div>
-      `;
-    } 
-    else if (canvas.layoutMode === "grid-four") {
-      viewportHtml = `
-        <div class="spread-viewport ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${canvas.bgColor};">
-          <div class="page-half left">
-            <div class="layout-stack-2">
-              ${renderMaskedImg(imgs[0], 0, "185px")}
-              ${renderMaskedImg(imgs[1], 1, "185px")}
-            </div>
-            <div class="page-folio">${canvas.pageNumberLeft} — EXPO COLLECTION</div>
-          </div>
-          <div class="page-half right">
-            <div class="layout-stack-2">
-              ${renderMaskedImg(imgs[2], 2, "185px")}
-              ${renderMaskedImg(imgs[3], 3, "185px")}
-            </div>
-            <div class="page-folio">${canvas.pageNumberRight}</div>
-          </div>
-        </div>
-      `;
-    }
-    else if (canvas.layoutMode === "triptych-story") {
-      viewportHtml = `
-        <div class="spread-viewport ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${canvas.bgColor};">
-          <div class="page-half left">
-            ${renderMaskedImg(imgs[0], 0, "430px")}
-            <div class="page-folio">${canvas.pageNumberLeft} — TRIPTYCH LEAD</div>
-          </div>
-          <div class="page-half right">
-            <div class="layout-stack-2">
-              ${renderMaskedImg(imgs[1], 1, "205px")}
-              ${renderMaskedImg(imgs[2], 2, "205px")}
-            </div>
-            <div class="page-folio">${canvas.pageNumberRight}</div>
-          </div>
-        </div>
-      `;
-    }
-    else if (canvas.layoutMode === "diptych-vertical") {
-      viewportHtml = `
-        <div class="spread-viewport ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${canvas.bgColor};">
-          <div class="page-half left">
-            ${renderMaskedImg(imgs[0], 0, "440px")}
-            <div class="page-folio">${canvas.pageNumberLeft} — DIPTYCH 1</div>
-          </div>
-          <div class="page-half right">
-            ${renderMaskedImg(imgs[1], 1, "440px")}
-            <div class="page-folio">${canvas.pageNumberRight} — DIPTYCH 2</div>
-          </div>
-        </div>
-      `;
-    }
-    else if (canvas.layoutMode === "mosaic-six") {
-      viewportHtml = `
-        <div class="spread-viewport ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${canvas.bgColor};">
-          <div class="page-half left">
-            <div class="layout-grid-mosaic">
-              ${renderMaskedImg(imgs[0], 0, "135px")}
-              ${renderMaskedImg(imgs[1], 1, "135px")}
-              ${renderMaskedImg(imgs[2], 2, "135px")}
-            </div>
-            <div class="page-folio">${canvas.pageNumberLeft} — MOSAIC</div>
-          </div>
-          <div class="page-half right">
-            <div class="layout-grid-mosaic">
-              ${renderMaskedImg(imgs[3], 3, "135px")}
-              ${renderMaskedImg(imgs[4], 4, "135px")}
-              ${renderMaskedImg(imgs[5], 5, "135px")}
-            </div>
-            <div class="page-folio">${canvas.pageNumberRight}</div>
-          </div>
-        </div>
-      `;
-    }
-    else if (canvas.layoutMode === "hero-arch") {
-      viewportHtml = `
-        <div class="spread-viewport ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${canvas.bgColor};">
-          <div class="page-half left">
-            <div class="editorial-text-block">
-              <input type="text" class="editorial-title-input" style="font-family:${titleFont};" value="${canvas.titleText}" onchange="updateCanvasField(${idx}, 'titleText', this.value)" />
-              <textarea class="editorial-desc-input" onchange="updateCanvasField(${idx}, 'descText', this.value)">${canvas.descText}</textarea>
-            </div>
-            ${renderMaskedImg(imgs[1], 1, "230px")}
-            <div class="page-folio">${canvas.pageNumberLeft}</div>
-          </div>
-          <div class="page-half right">
-            ${renderMaskedImg(imgs[0], 0, "410px")}
-            <div class="page-folio">${canvas.pageNumberRight}</div>
-          </div>
-        </div>
-      `;
-    }
-    else if (canvas.layoutMode === "panoramic-quad") {
-      viewportHtml = `
-        <div class="spread-viewport ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${canvas.bgColor};">
-          <div class="page-half left">
-            <div class="editorial-text-block">
-              <input type="text" class="editorial-title-input" style="font-family:${titleFont};" value="${canvas.titleText}" onchange="updateCanvasField(${idx}, 'titleText', this.value)" />
-              <textarea class="editorial-desc-input" onchange="updateCanvasField(${idx}, 'descText', this.value)">${canvas.descText}</textarea>
-            </div>
-            ${renderMaskedImg(imgs[0], 0, "220px")}
-            <div class="page-folio">${canvas.pageNumberLeft}</div>
-          </div>
-          <div class="page-half right">
-            <div class="layout-grid-5">
-              <div class="layout-grid-5-sub">
-                ${renderMaskedImg(imgs[1], 1, "130px")}
-                ${renderMaskedImg(imgs[2], 2, "130px")}
-              </div>
-              <div class="layout-grid-5-sub">
-                ${renderMaskedImg(imgs[3], 3, "130px")}
-                ${renderMaskedImg(imgs[4], 4, "130px")}
-              </div>
-            </div>
-            <div class="page-folio">${canvas.pageNumberRight}</div>
-          </div>
-        </div>
-      `;
-    }
-    else {
-      // Default: hero-duo
-      viewportHtml = `
-        <div class="spread-viewport ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${canvas.bgColor};">
-          <div class="page-half left">
-            ${canvas.showText !== false ? `
-              <div class="editorial-text-block">
-                <input type="text" class="editorial-title-input" style="font-family:${titleFont};" value="${canvas.titleText}" onchange="updateCanvasField(${idx}, 'titleText', this.value)" />
-                <textarea class="editorial-desc-input" onchange="updateCanvasField(${idx}, 'descText', this.value)">${canvas.descText}</textarea>
-              </div>
-            ` : ''}
-            ${renderMaskedImg(imgs[0], 0, canvas.showText !== false ? "230px" : "420px")}
-            <div class="page-folio">${canvas.pageNumberLeft} — EXPO COLLECTION</div>
-          </div>
-          <div class="page-half right">
-            <div class="layout-stack-2">
-              ${imgs.slice(1).map((imgName, pIdx) => renderMaskedImg(imgName, pIdx + 1, imgs.length > 3 ? "140px" : "185px")).join("")}
-            </div>
-            <div class="page-folio">${canvas.pageNumberRight}</div>
-          </div>
-        </div>
-      `;
-    }
-
-    card.innerHTML = ctrlBarHtml + viewportHtml;
-    // Inject shapes into spread-viewport so they overlay correctly
-    const vpEl = card.querySelector('.spread-viewport');
-    if (vpEl && canvas.shapes && canvas.shapes.length) {
-      vpEl.insertAdjacentHTML('beforeend', renderCanvasShapes());
-    }
-    container.appendChild(card);
+  canvas.framing = {};
+  (targetSet.images || []).forEach((img, iIdx) => {
+    const fKey = `img_${iIdx}`;
+    canvas.framing[fKey] = {
+      x: 0,
+      y: 0,
+      scale: 1.0,
+      rotation: (typeof img === 'object' && img.rotation) ? img.rotation : 0,
+      colorConfig: (typeof img === 'object' && img.colorConfig) ? JSON.parse(JSON.stringify(img.colorConfig)) : null
+    };
   });
+
+  const pCount = canvas.images.length;
+  const currentOption = CANVAS_LAYOUT_OPTIONS.find(o => o.id === canvas.layoutMode);
+  if (!currentOption || currentOption.minPhotos > pCount) {
+    canvas.layoutMode = pCount >= 5 ? "penta-magazine" : "triptych-classic";
+  }
+
+  canvas.id = "canvas_" + Date.now();
+  renderCanvasesUI();
 }
 
-function toggleCanvasText(idx) {
-  const canvas = activeCanvases[idx];
-  if (canvas) {
-    canvas.showText = canvas.showText === false ? true : false;
-    canvas.id = "canvas_" + Date.now();
-    renderCanvasesUI();
+// Helper: Generate all unique permutations of an array
+function getPermutations(arr) {
+  if (arr.length <= 1) return [arr];
+  const perms = [];
+  for (let i = 0; i < arr.length; i++) {
+    const rest = [...arr.slice(0, i), ...arr.slice(i + 1)];
+    const subPerms = getPermutations(rest);
+    for (const p of subPerms) {
+      perms.push([arr[i], ...p]);
+    }
   }
+  return perms;
 }
 
-function resetCanvasFrames(idx) {
-  const canvas = activeCanvases[idx];
-  if (canvas) {
-    canvas.framing = {};
-    canvas.shapes = [];
-    canvas.id = "canvas_" + Date.now();
-    renderCanvasesUI();
+// Cycle permutations of photos in the canvas (Complete Combinations)
+function cycleSwapCanvasPhotos(canvasIdx) {
+  const canvas = activeCanvases[canvasIdx];
+  if (!canvas || !canvas.images || canvas.images.length <= 1) return;
+
+  if (!canvas.originalImages || canvas.originalImages.length !== canvas.images.length) {
+    canvas.originalImages = [...canvas.images];
+    canvas.originalColorConfigs = canvas.images.map((img, i) => {
+      const fKey = `img_${i}`;
+      return (canvas.framing && canvas.framing[fKey] && canvas.framing[fKey].colorConfig)
+        ? JSON.parse(JSON.stringify(canvas.framing[fKey].colorConfig))
+        : null;
+    });
   }
+
+  const n = canvas.originalImages.length;
+  // Generate all permutations of indices 0..(n-1)
+  const indices = Array.from({ length: n }, (_, i) => i);
+  const allPerms = getPermutations(indices);
+
+  canvas.permutationIndex = ((canvas.permutationIndex || 0) + 1) % allPerms.length;
+  const chosenPerm = allPerms[canvas.permutationIndex];
+
+  // Reorder photos and attach original corresponding color configurations
+  const newImages = [];
+  const newFraming = {};
+
+  chosenPerm.forEach((origIdx, slotIdx) => {
+    newImages.push(canvas.originalImages[origIdx]);
+    const oldConfig = canvas.originalColorConfigs ? canvas.originalColorConfigs[origIdx] : null;
+    newFraming[`img_${slotIdx}`] = {
+      x: 0,
+      y: 0,
+      scale: 1.0,
+      rotation: 0,
+      colorConfig: oldConfig ? JSON.parse(JSON.stringify(oldConfig)) : null
+    };
+  });
+
+  canvas.images = newImages;
+  canvas.framing = newFraming;
+  canvas.id = "canvas_" + Date.now();
+  renderCanvasesUI();
 }
 
 function updateCanvasField(idx, field, val) {
@@ -534,187 +292,443 @@ function updateCanvasField(idx, field, val) {
   }
 }
 
-function shuffleCanvasPhotos(idx) {
-  if (activeCanvases[idx]) {
-    const shuffled = [...catalogData].sort(() => 0.5 - Math.random());
-    activeCanvases[idx].images = shuffled.slice(0, 5).map(c => c.file_name);
-    activeCanvases[idx].id = "canvas_" + Date.now();
-    renderCanvasesUI();
-  }
-}
+// ==========================================================
+// RENDER CANVASES UI
+// ==========================================================
+function renderCanvasesUI() {
+  const container = document.getElementById("canvasesContainer");
+  if (!container) return;
+  container.innerHTML = "";
 
-function addShapeToCanvas(canvasIdx) {
-  const canvas = activeCanvases[canvasIdx];
-  if (!canvas) return;
-  if (!canvas.shapes) canvas.shapes = [];
+  activeCanvases.forEach((canvas, idx) => {
+    const card = document.createElement("div");
+    card.className = `canvas-card format-${globalBookletFormat}`;
 
-  const types = ["arch", "circle", "pill", "rectangle", "soft"];
-  const colors = ["#D97706", "#2563EB", "#059669", "#DC2626", "#7C3AED", "#1E293B"];
-  const pickType = canvas.defaultSolidShape || types[canvas.shapes.length % types.length];
-  const pickColor = colors[canvas.shapes.length % colors.length];
+    const isSaved = savedCanvases.some(sc => {
+      if (sc.id !== canvas.id && sc.title !== canvas.title) return false;
+      if (!sc.images || !canvas.images || sc.images.length !== canvas.images.length) return false;
+      const sameImgs = sc.images.every((img, i) => img === canvas.images[i]);
+      const sameBg = (sc.bgColor || '#FFFFFF') === (canvas.bgColor || '#FFFFFF');
+      const sameLayout = sc.layoutMode === canvas.layoutMode;
+      return sameImgs && sameBg && sameLayout;
+    });
 
-  canvas.shapes.push({
-    type: pickType,
-    color: pickColor,
-    x: 80 + (canvas.shapes.length * 40),
-    y: 60 + (canvas.shapes.length * 30),
-    w: 220,
-    h: 300,
-    layer: "back" // "back" (z-index 2) or "front" (z-index 15)
+    const photoCount = (canvas.images || []).length;
+    const currentMode = normalizeLayoutMode(canvas.layoutMode, photoCount);
+    canvas.layoutMode = currentMode;
+
+    const availableLayouts = CANVAS_LAYOUT_OPTIONS.filter(opt => opt.minPhotos <= Math.max(photoCount, 1));
+
+    // Build Saved Sets Dropdown options
+    let setOptionsHtml = `<option value="">-- Choose Saved Set --</option>`;
+    if (savedSets && savedSets.length > 0) {
+      savedSets.forEach(s => {
+        const isSelected = String(s.id) === String(canvas.sourceSetId);
+        const sSize = (s.images || []).length;
+        setOptionsHtml += `<option value="${s.id}" ${isSelected ? 'selected' : ''}>${s.name || `Set #${s.id}`} (${sSize} photos)</option>`;
+      });
+    }
+
+    // Build Layout Options Dropdown
+    let layoutOptionsHtml = "";
+    availableLayouts.forEach(opt => {
+      const isSelected = opt.id === currentMode;
+      layoutOptionsHtml += `<option value="${opt.id}" ${isSelected ? 'selected' : ''}>${opt.label}</option>`;
+    });
+
+    // Flexible, Non-Truncated Editorial Toolbar
+    const permText = (canvas.permutationIndex !== undefined && canvas.images && canvas.images.length > 1)
+      ? ` • #${(canvas.permutationIndex + 1)}`
+      : "";
+
+    const ctrlBarHtml = `
+      <div class="canvas-ctrl-bar">
+        <!-- ROW 1: Spread Title (Full Width) & Save Button -->
+        <div class="canvas-ctrl-row-1">
+          <input type="text" class="canvas-title-edit" value="${canvas.title}" onchange="updateCanvasField(${idx}, 'title', this.value)" title="Spread Title (editable)" placeholder="Enter Canvas Name..." />
+          <button class="btn-save ${isSaved ? 'saved' : ''}" onclick="toggleSaveIndividualCanvas(${idx})">
+            ${isSaved ? '✓ Canvas Saved' : '⭐ Save Canvas'}
+          </button>
+        </div>
+
+        <!-- ROW 2: Set Selector (Left) + Layout + Shape + Background + Swap (Right) -->
+        <div class="canvas-ctrl-row-2">
+          <!-- Left: Set Selector with full name visibility -->
+          <div style="display:flex;align-items:center;gap:0.5rem;flex:1;min-width:280px;">
+            <span style="font-size:0.75rem;color:var(--text-muted);font-weight:600;white-space:nowrap;">Set:</span>
+            <select style="font-weight:600;width:100%;max-width:480px;" onchange="selectSavedSetForCanvas(${idx}, this.value)" title="Select saved 3 or 5 photo set for this canvas">
+              ${setOptionsHtml}
+            </select>
+          </div>
+
+          <!-- Right: Spread Controls -->
+          <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+            <!-- Layout Menu -->
+            <select onchange="updateCanvasField(${idx}, 'layoutMode', this.value)" title="Choose spread layout">
+              ${layoutOptionsHtml}
+            </select>
+
+            <!-- Shape Cut -->
+            <select onchange="updateCanvasField(${idx}, 'shapeMask', this.value)" title="Frame geometric shape">
+              <option value="rectangle" ${canvas.shapeMask === 'rectangle' ? 'selected' : ''}>Shape: Rectangle</option>
+              <option value="arch" ${canvas.shapeMask === 'arch' ? 'selected' : ''}>Shape: Arch</option>
+              <option value="circle" ${canvas.shapeMask === 'circle' ? 'selected' : ''}>Shape: Circle</option>
+              <option value="oval" ${canvas.shapeMask === 'oval' ? 'selected' : ''}>Shape: Oval</option>
+              <option value="pill" ${canvas.shapeMask === 'pill' ? 'selected' : ''}>Shape: Pill</option>
+              <option value="hexagon" ${canvas.shapeMask === 'hexagon' ? 'selected' : ''}>Shape: Hexagon</option>
+              <option value="diagonal" ${canvas.shapeMask === 'diagonal' ? 'selected' : ''}>Shape: Diagonal</option>
+              <option value="soft" ${canvas.shapeMask === 'soft' ? 'selected' : ''}>Shape: Soft Rounded</option>
+            </select>
+
+            <!-- Background Color Button -->
+            <label class="canvas-bg-picker-badge" title="Spread Background Color">
+              <input type="color" value="${canvas.bgColor || '#FFFFFF'}" oninput="updateCanvasField(${idx}, 'bgColor', this.value)" onchange="updateCanvasField(${idx}, 'bgColor', this.value)" />
+              <span>Background</span>
+            </label>
+
+            <!-- Swap Photos Button (Complete Permutations) -->
+            <button class="btn btn-ghost" style="padding:0.35rem 0.65rem;font-size:0.78rem;" title="Cycle through all possible position permutations" onclick="cycleSwapCanvasPhotos(${idx})">
+              ⇄ Swap Photos${permText}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Viewport Content
+    const isCircle = canvas.shapeMask === 'circle';
+    const maskClass = `mask-${canvas.shapeMask || 'rectangle'}`;
+    const shapeClass = `shape-${canvas.shapeMask || 'rectangle'}`;
+    const imgs = canvas.images || [];
+    const isDarkBg = isColorDark(canvas.bgColor || '#FFFFFF');
+    const spreadBg = canvas.bgColor || '#FFFFFF';
+
+    // Top-Right Metadata Tag
+    const metaTagText = canvas.sourceSetName || canvas.title || `Set #${idx + 1}`;
+    const metaTagHtml = `<div class="canvas-spread-meta-tag" title="${metaTagText}">${metaTagText}</div>`;
+
+    // Helper: Render interactive photo with generous crop/pan freedom
+    function renderMaskedImg(imgFileName, imgPosIdx, customClass = "", customHeight = "100%") {
+      const heightStyle = isCircle ? "" : `height:${customHeight};`;
+      if (!imgFileName) {
+        return `<div class="masked-img-box ${maskClass} ${customClass}" style="${heightStyle}background:rgba(0,0,0,0.04);display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:0.8rem;">[Empty Frame]</div>`;
+      }
+
+      if (!canvas.framing) canvas.framing = {};
+      const fKey = `img_${imgPosIdx}`;
+      const fData = canvas.framing[fKey] || { x: 0, y: 0, scale: 1.0, rotation: 0 };
+      const rot = fData.rotation || 0;
+      const zoom = Math.max(1.0, fData.scale || 1.0);
+
+      // Color filter & curves
+      if (fData.colorConfig && typeof updateSvgCurveFilterById === 'function') {
+        const filterId = `canvas_curve_filter_${idx}_${imgPosIdx}`;
+        updateSvgCurveFilterById(filterId, fData.colorConfig);
+      }
+      const filterCss = (typeof getColorFilterCss === 'function' && fData.colorConfig) ? getColorFilterCss(fData.colorConfig) : 'none';
+
+      // Compute object-position percentage (default 50% 50%)
+      const objPosX = fData.objPosX !== undefined ? fData.objPosX : 50;
+      const objPosY = fData.objPosY !== undefined ? fData.objPosY : 50;
+      const transformStyle = `transform: rotate(${rot}deg) scale(${zoom}); filter: ${filterCss}; object-position: ${objPosX}% ${objPosY}%; pointer-events: none;`;
+
+      return `
+        <div class="masked-img-box ${maskClass} ${customClass}" 
+             style="${heightStyle}position:relative;cursor:pointer;" 
+             data-canvas-idx="${idx}" 
+             data-img-pos="${imgPosIdx}"
+             ondblclick="openCropModalForCanvasPhoto(${idx}, ${imgPosIdx})"
+             title="Double-click to open Crop & Framing Viewer">
+          <img 
+            src="/image/${encodeURIComponent(imgFileName)}" 
+            alt="${imgFileName}" 
+            class="draggable-frame"
+            style="${transformStyle}" 
+          />
+          <div class="canvas-img-overlay-controls">
+            <button class="canvas-ctrl-btn" title="Crop & Framing Viewer" onclick="event.stopPropagation(); openCropModalForCanvasPhoto(${idx}, ${imgPosIdx})">✂</button>
+            <button class="canvas-ctrl-btn" title="Rotate 90°" onclick="rotatePhotoInCanvas(event, ${idx}, ${imgPosIdx})">↻</button>
+          </div>
+        </div>
+      `;
+    }
+
+    let viewportHtml = "";
+
+    // 1-Photo Layouts
+    if (currentMode === "bleed-single") {
+      viewportHtml = `
+        <div class="spread-viewport layout-bleed-single ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          <div class="bleed-single-container">
+            ${renderMaskedImg(imgs[0], 0, "bleed-img", "540px")}
+          </div>
+        </div>
+      `;
+    }
+    else if (currentMode === "center-single") {
+      viewportHtml = `
+        <div class="spread-viewport layout-center-single ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderMaskedImg(imgs[0], 0, "center-single-frame", "440px")}
+        </div>
+      `;
+    }
+    else if (currentMode === "single-horizon") {
+      viewportHtml = `
+        <div class="spread-viewport layout-single-horizon ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderMaskedImg(imgs[0], 0, "", "420px")}
+        </div>
+      `;
+    }
+    // 2-Photo Layouts
+    else if (currentMode === "diptych-equal") {
+      viewportHtml = `
+        <div class="spread-viewport layout-diptych-equal ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderMaskedImg(imgs[0], 0, "", "440px")}
+          ${renderMaskedImg(imgs[1], 1, "", "440px")}
+        </div>
+      `;
+    }
+    else if (currentMode === "diptych-asym") {
+      viewportHtml = `
+        <div class="spread-viewport layout-diptych-asym ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderMaskedImg(imgs[0], 0, "", "440px")}
+          ${renderMaskedImg(imgs[1], 1, "", "360px")}
+        </div>
+      `;
+    }
+    else if (currentMode === "diptych-split-pages") {
+      viewportHtml = `
+        <div class="spread-viewport layout-diptych-split-pages ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderMaskedImg(imgs[0], 0, "", "420px")}
+          ${renderMaskedImg(imgs[1], 1, "", "420px")}
+        </div>
+      `;
+    }
+    else if (currentMode === "diptych-stepped") {
+      viewportHtml = `
+        <div class="spread-viewport layout-diptych-stepped ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderMaskedImg(imgs[0], 0, "", "450px")}
+          ${renderMaskedImg(imgs[1], 1, "", "290px")}
+        </div>
+      `;
+    }
+    // 3-Photo Layouts
+    else if (currentMode === "triptych-overlap") {
+      viewportHtml = `
+        <div class="spread-viewport layout-triptych-overlap ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderMaskedImg(imgs[0], 0, "", "360px")}
+          ${renderMaskedImg(imgs[1], 1, "", "360px")}
+          ${renderMaskedImg(imgs[2], 2, "", "360px")}
+        </div>
+      `;
+    }
+    else if (currentMode === "triptych-classic") {
+      viewportHtml = `
+        <div class="spread-viewport layout-triptych-classic ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderMaskedImg(imgs[0], 0, "", "430px")}
+          ${renderMaskedImg(imgs[1], 1, "", "430px")}
+          ${renderMaskedImg(imgs[2], 2, "", "430px")}
+        </div>
+      `;
+    }
+    else if (currentMode === "triptych-flanked") {
+      viewportHtml = `
+        <div class="spread-viewport layout-triptych-flanked ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderMaskedImg(imgs[0], 0, "", "340px")}
+          ${renderMaskedImg(imgs[1], 1, "hero", "460px")}
+          ${renderMaskedImg(imgs[2], 2, "", "340px")}
+        </div>
+      `;
+    }
+    else if (currentMode === "triptych-hero-left") {
+      viewportHtml = `
+        <div class="spread-viewport layout-triptych-hero-left ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderMaskedImg(imgs[0], 0, "hero", "440px")}
+          <div class="stack-col">
+            ${renderMaskedImg(imgs[1], 1, "", "210px")}
+            ${renderMaskedImg(imgs[2], 2, "", "210px")}
+          </div>
+        </div>
+      `;
+    }
+    else if (currentMode === "triptych-hero-right") {
+      viewportHtml = `
+        <div class="spread-viewport layout-triptych-hero-right ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          <div class="stack-col">
+            ${renderMaskedImg(imgs[0], 0, "", "210px")}
+            ${renderMaskedImg(imgs[1], 1, "", "210px")}
+          </div>
+          ${renderMaskedImg(imgs[2], 2, "hero", "440px")}
+        </div>
+      `;
+    }
+    // 4-Photo Layouts
+    else if (currentMode === "quad-grid") {
+      viewportHtml = `
+        <div class="spread-viewport layout-quad-grid ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderMaskedImg(imgs[0], 0, "", "215px")}
+          ${renderMaskedImg(imgs[1], 1, "", "215px")}
+          ${renderMaskedImg(imgs[2], 2, "", "215px")}
+          ${renderMaskedImg(imgs[3], 3, "", "215px")}
+        </div>
+      `;
+    }
+    else if (currentMode === "quad-duo-stacks") {
+      viewportHtml = `
+        <div class="spread-viewport layout-quad-duo-stacks ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          <div class="col-pair">
+            ${renderMaskedImg(imgs[0], 0, "", "215px")}
+            ${renderMaskedImg(imgs[1], 1, "", "215px")}
+          </div>
+          <div class="col-pair">
+            ${renderMaskedImg(imgs[2], 2, "", "215px")}
+            ${renderMaskedImg(imgs[3], 3, "", "215px")}
+          </div>
+        </div>
+      `;
+    }
+    else if (currentMode === "quad-staggered") {
+      viewportHtml = `
+        <div class="spread-viewport layout-quad-staggered ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderMaskedImg(imgs[0], 0, "", "420px")}
+          ${renderMaskedImg(imgs[1], 1, "", "420px")}
+          ${renderMaskedImg(imgs[2], 2, "", "420px")}
+          ${renderMaskedImg(imgs[3], 3, "", "420px")}
+        </div>
+      `;
+    }
+    // 5-Photo Layouts
+    else if (currentMode === "penta-mosaic") {
+      viewportHtml = `
+        <div class="spread-viewport layout-penta-mosaic ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          <div class="penta-stack">
+            ${renderMaskedImg(imgs[0], 0, "", "215px")}
+            ${renderMaskedImg(imgs[1], 1, "", "215px")}
+          </div>
+          ${renderMaskedImg(imgs[2], 2, "penta-center-hero", "450px")}
+          <div class="penta-stack">
+            ${renderMaskedImg(imgs[3], 3, "", "215px")}
+            ${renderMaskedImg(imgs[4], 4, "", "215px")}
+          </div>
+        </div>
+      `;
+    }
+    else if (currentMode === "penta-salon") {
+      viewportHtml = `
+        <div class="spread-viewport layout-penta-salon ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          <div class="penta-side-col">
+            ${renderMaskedImg(imgs[0], 0, "", "205px")}
+            ${renderMaskedImg(imgs[1], 1, "", "205px")}
+          </div>
+          ${renderMaskedImg(imgs[2], 2, "penta-main-feature", "450px")}
+          <div class="penta-side-col">
+            ${renderMaskedImg(imgs[3], 3, "", "205px")}
+            ${renderMaskedImg(imgs[4], 4, "", "205px")}
+          </div>
+        </div>
+      `;
+    }
+    else if (currentMode === "penta-cinematic") {
+      viewportHtml = `
+        <div class="spread-viewport layout-penta-cinematic ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderMaskedImg(imgs[0], 0, "", "450px")}
+          ${renderMaskedImg(imgs[1], 1, "", "410px")}
+          ${renderMaskedImg(imgs[2], 2, "", "410px")}
+          ${renderMaskedImg(imgs[3], 3, "", "410px")}
+          ${renderMaskedImg(imgs[4], 4, "", "410px")}
+        </div>
+      `;
+    }
+    else if (currentMode === "penta-strip") {
+      viewportHtml = `
+        <div class="spread-viewport layout-penta-strip ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderMaskedImg(imgs[0], 0, "", "430px")}
+          ${renderMaskedImg(imgs[1], 1, "", "430px")}
+          ${renderMaskedImg(imgs[2], 2, "", "430px")}
+          ${renderMaskedImg(imgs[3], 3, "", "430px")}
+          ${renderMaskedImg(imgs[4], 4, "", "430px")}
+        </div>
+      `;
+    }
+    else {
+      // Default: penta-magazine
+      viewportHtml = `
+        <div class="spread-viewport layout-penta-magazine ${shapeClass} ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderMaskedImg(imgs[0], 0, "penta-hero", "450px")}
+          <div class="penta-subgrid">
+            ${renderMaskedImg(imgs[1], 1, "", "215px")}
+            ${renderMaskedImg(imgs[2], 2, "", "215px")}
+            ${renderMaskedImg(imgs[3], 3, "", "215px")}
+            ${renderMaskedImg(imgs[4], 4, "", "215px")}
+          </div>
+        </div>
+      `;
+    }
+
+    card.innerHTML = ctrlBarHtml + viewportHtml;
+    container.appendChild(card);
   });
-  canvas.id = "canvas_" + Date.now();
-  renderCanvasesUI();
-}
-
-function updateShapeColor(canvasIdx, sIdx, val) {
-  const canvas = activeCanvases[canvasIdx];
-  if (canvas && canvas.shapes && canvas.shapes[sIdx]) {
-    canvas.shapes[sIdx].color = val;
-    canvas.id = "canvas_" + Date.now();
-    renderCanvasesUI();
-  }
-}
-
-function toggleShapeLayer(canvasIdx, sIdx, layer) {
-  const canvas = activeCanvases[canvasIdx];
-  if (canvas && canvas.shapes && canvas.shapes[sIdx]) {
-    canvas.shapes[sIdx].layer = layer;
-    canvas.id = "canvas_" + Date.now();
-    renderCanvasesUI();
-  }
-}
-
-function removeShapeFromCanvas(canvasIdx, sIdx) {
-  const canvas = activeCanvases[canvasIdx];
-  if (canvas && canvas.shapes) {
-    canvas.shapes.splice(sIdx, 1);
-    canvas.id = "canvas_" + Date.now();
-    renderCanvasesUI();
-  }
-}
-
-function startDragShape(e, canvasIdx, sIdx) {
-  if (e.button !== 0 || e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || e.target.tagName === 'SELECT') return;
-  e.preventDefault();
-
-  const canvas = activeCanvases[canvasIdx];
-  if (!canvas || !canvas.shapes || !canvas.shapes[sIdx]) return;
-  const sh = canvas.shapes[sIdx];
-
-  const startMouseX = e.clientX;
-  const startMouseY = e.clientY;
-  const initialX = sh.x;
-  const initialY = sh.y;
-  const node = e.currentTarget;
-
-  function onMouseMove(moveEvent) {
-    const dx = moveEvent.clientX - startMouseX;
-    const dy = moveEvent.clientY - startMouseY;
-    sh.x = Math.round(initialX + dx);
-    sh.y = Math.round(initialY + dy);
-    node.style.left = `${sh.x}px`;
-    node.style.top = `${sh.y}px`;
-    canvas.id = "canvas_" + Date.now();
-  }
-
-  function onMouseUp() {
-    window.removeEventListener("mousemove", onMouseMove);
-    window.removeEventListener("mouseup", onMouseUp);
-    renderCanvasesUI();
-  }
-
-  window.addEventListener("mousemove", onMouseMove);
-  window.addEventListener("mouseup", onMouseUp);
-}
-
-function addFrameToCanvas(canvasIdx) {
-  const canvas = activeCanvases[canvasIdx];
-  if (!canvas) return;
-  if (!canvas.images) canvas.images = [];
-  
-  // Pick an unused photo from catalog or random
-  const currentSet = new Set(canvas.images);
-  const candidate = catalogData.find(c => !currentSet.has(c.file_name)) || catalogData[0];
-  const nextPos = canvas.images.length;
-  canvas.images.push(candidate ? candidate.file_name : "");
-  canvas.id = "canvas_" + Date.now();
-  if (!canvas.framing) canvas.framing = {};
-  canvas.framing[`img_${nextPos}`] = { x: 0, y: 0, scale: 1.0, rotation: 0 };
-  
-  renderCanvasesUI();
-}
-
-function initResizeCanvasBox(e, canvasIdx, imgPosIdx) {
-  if (e.button !== 0) return;
-  e.preventDefault();
-  e.stopPropagation();
-
-  const canvas = activeCanvases[canvasIdx];
-  if (!canvas) return;
-  if (!canvas.framing) canvas.framing = {};
-  const fKey = `img_${imgPosIdx}`;
-  if (!canvas.framing[fKey]) canvas.framing[fKey] = { x: 0, y: 0, scale: 1.0, rotation: 0 };
-  const fData = canvas.framing[fKey];
-
-  const box = e.currentTarget.parentElement;
-  const startMouseY = e.clientY;
-  const initialH = box.clientHeight || 180;
-
-  function onMouseMove(moveEvent) {
-    const dy = moveEvent.clientY - startMouseY;
-    const newH = Math.max(100, Math.min(520, initialH + dy));
-    box.style.height = `${newH}px`;
-    fData.customH = `${newH}px`;
-    const imgEl = box.querySelector('img.draggable-frame');
-    if (imgEl) clampCanvasFraming(imgEl, fData);
-  }
-
-  function onMouseUp() {
-    window.removeEventListener("mousemove", onMouseMove);
-    window.removeEventListener("mouseup", onMouseUp);
-    syncCanvasFraming(canvasIdx);
-  }
-
-  window.addEventListener("mousemove", onMouseMove);
-  window.addEventListener("mouseup", onMouseUp);
 }
 
 // ==========================================================
-// Helper to constrain canvas photo pan so it never leaves the box boundary
+// DRAG FRAMING PANNING & BOUNDARY CLAMPING ONLY (FIXED FRAMES)
+// ==========================================================
 function clampCanvasFraming(imgEl, fData) {
   if (!imgEl || !imgEl.parentElement) return;
   const box = imgEl.parentElement;
   const boxW = box.clientWidth || 300;
   const boxH = box.clientHeight || 200;
-  const scale = Math.max(1.0, fData.scale || 1.0);
+  const zoom = Math.max(1.0, fData.scale || 1.0);
 
-  // If natural dimensions are known, calculate the actual covered dimensions
-  let renderedW = boxW;
-  let renderedH = boxH;
-  if (imgEl.naturalWidth && imgEl.naturalHeight) {
-    const imgAspect = imgEl.naturalWidth / imgEl.naturalHeight;
-    const boxAspect = boxW / Math.max(1, boxH);
-    if (imgAspect > boxAspect) {
-      renderedW = boxH * imgAspect;
-      renderedH = boxH;
-    } else {
-      renderedW = boxW;
-      renderedH = boxW / Math.max(0.01, imgAspect);
-    }
+  // When min-width: 100% and min-height: 100% are applied, the rendered size covers the box
+  let renderedW = boxW * zoom;
+  let renderedH = boxH * zoom;
+
+  const natW = imgEl.naturalWidth || 1;
+  const natH = imgEl.naturalHeight || 1;
+  const imgAspect = natW / natH;
+  const boxAspect = boxW / Math.max(1, boxH);
+
+  if (imgAspect > boxAspect) {
+    // Image is wider than frame: height is 100% (boxH), width exceeds frame (boxH * imgAspect)
+    renderedH = boxH * zoom;
+    renderedW = boxH * imgAspect * zoom;
+  } else {
+    // Image is taller than frame: width is 100% (boxW), height exceeds frame (boxW / imgAspect)
+    renderedW = boxW * zoom;
+    renderedH = (boxW / imgAspect) * zoom;
   }
 
-  // Maximum allowed pan offset from center while keeping box completely covered
-  const maxPanX = Math.max(0, Math.floor((renderedW * scale - boxW) / 2));
-  const maxPanY = Math.max(0, Math.floor((renderedH * scale - boxH) / 2));
+  // Maximum pan allowed while keeping the image strictly covering the box edges (zero white space)
+  const maxPanX = Math.max(0, Math.floor((renderedW - boxW) / 2));
+  const maxPanY = Math.max(0, Math.floor((renderedH - boxH) / 2));
 
   fData.x = Math.max(-maxPanX, Math.min(maxPanX, fData.x || 0));
   fData.y = Math.max(-maxPanY, Math.min(maxPanY, fData.y || 0));
 }
 
-// INTERACTIVE DRAG FRAMING & MOUSE WHEEL ZOOM
-// ==========================================================
 function startDragFraming(e, canvasIdx, imgPosIdx) {
-  if (e.button !== 0) return; // Only left click
+  if (e.button !== 0) return;
   e.preventDefault();
 
   const canvas = activeCanvases[canvasIdx];
@@ -722,45 +736,15 @@ function startDragFraming(e, canvasIdx, imgPosIdx) {
   if (!canvas.framing) canvas.framing = {};
   const fKey = `img_${imgPosIdx}`;
   if (!canvas.framing[fKey]) {
-    canvas.framing[fKey] = { x: 0, y: 0, scale: 1.0, boxX: 0, boxY: 0 };
+    canvas.framing[fKey] = { x: 0, y: 0, scale: 1.0, rotation: 0 };
   }
   const fData = canvas.framing[fKey];
 
   const imgEl = e.currentTarget;
-  const box = imgEl.parentElement;
   const startMouseX = e.clientX;
   const startMouseY = e.clientY;
-
-  // Check if we are in 'move' mode or user holds Ctrl key
-  const shouldMoveFrame = (canvasInteractionMode === 'move') || e.ctrlKey || e.metaKey || e.altKey;
-
-  if (shouldMoveFrame) {
-    const initialBoxX = fData.boxX || 0;
-    const initialBoxY = fData.boxY || 0;
-
-    function onBoxMouseMove(moveEvent) {
-      const dx = moveEvent.clientX - startMouseX;
-      const dy = moveEvent.clientY - startMouseY;
-      fData.boxX = Math.round(initialBoxX + dx);
-      fData.boxY = Math.round(initialBoxY + dy);
-      box.style.transform = `translate(${fData.boxX}px, ${fData.boxY}px)`;
-      canvas.id = "canvas_" + Date.now();
-    }
-
-    function onBoxMouseUp() {
-      window.removeEventListener("mousemove", onBoxMouseMove);
-      window.removeEventListener("mouseup", onBoxMouseUp);
-      renderCanvasesUI();
-    }
-
-    window.addEventListener("mousemove", onBoxMouseMove);
-    window.addEventListener("mouseup", onBoxMouseUp);
-    return;
-  }
-
-  // Otherwise, default to Crop / Pan photo inside frame
-  const initialX = fData.x;
-  const initialY = fData.y;
+  const initialX = fData.x || 0;
+  const initialY = fData.y || 0;
 
   function onMouseMove(moveEvent) {
     const dx = moveEvent.clientX - startMouseX;
@@ -769,7 +753,8 @@ function startDragFraming(e, canvasIdx, imgPosIdx) {
     fData.y = Math.round(initialY + dy);
     clampCanvasFraming(imgEl, fData);
     const rot = fData.rotation || 0;
-    imgEl.style.transform = `translate(${fData.x}px, ${fData.y}px) rotate(${rot}deg) scale(${fData.scale})`;
+    const zoom = Math.max(1.0, fData.scale || 1.0);
+    imgEl.style.transform = `translate(${fData.x}px, ${fData.y}px) rotate(${rot}deg) scale(${zoom})`;
   }
 
   function onMouseUp() {
@@ -782,9 +767,7 @@ function startDragFraming(e, canvasIdx, imgPosIdx) {
   window.addEventListener("mouseup", onMouseUp);
 }
 
-// Debounce helper for wheel zoom sync
 let zoomSyncTimer = null;
-
 function handleWheelZoom(e, canvasIdx, imgPosIdx) {
   e.preventDefault();
   e.stopPropagation();
@@ -794,48 +777,23 @@ function handleWheelZoom(e, canvasIdx, imgPosIdx) {
   if (!canvas.framing) canvas.framing = {};
   const fKey = `img_${imgPosIdx}`;
   if (!canvas.framing[fKey]) {
-    canvas.framing[fKey] = { x: 0, y: 0, scale: 1.0 };
+    canvas.framing[fKey] = { x: 0, y: 0, scale: 1.0, rotation: 0 };
   }
   const fData = canvas.framing[fKey];
 
-  // Responsive zoom steps - clamped strictly to 1.0 minimum (cannot zoom out beyond original size)
   const delta = e.deltaY < 0 ? 0.12 : -0.12;
-  fData.scale = Math.max(1.0, Math.min(5.0, Math.round((fData.scale + delta) * 100) / 100));
+  fData.scale = Math.max(1.0, Math.min(5.0, Math.round(((fData.scale || 1.0) + delta) * 100) / 100));
 
   const imgEl = e.currentTarget;
   clampCanvasFraming(imgEl, fData);
   const rot = fData.rotation || 0;
-  imgEl.style.transform = `translate(${fData.x}px, ${fData.y}px) rotate(${rot}deg) scale(${fData.scale})`;
+  const zoom = Math.max(1.0, fData.scale || 1.0);
+  imgEl.style.transform = `translate(${fData.x}px, ${fData.y}px) rotate(${rot}deg) scale(${zoom})`;
 
   clearTimeout(zoomSyncTimer);
   zoomSyncTimer = setTimeout(() => {
     syncCanvasFraming(canvasIdx);
   }, 300);
-}
-
-async function syncCanvasFraming(canvasIdx) {
-  const canvas = activeCanvases[canvasIdx];
-  if (!canvas) return;
-
-  // If this canvas is in savedCanvases, update it
-  const sIdx = savedCanvases.findIndex(sc => sc.id === canvas.id || sc.title === canvas.title);
-  if (sIdx >= 0) {
-    savedCanvases[sIdx].framing = JSON.parse(JSON.stringify(canvas.framing || {}));
-    savedCanvases[sIdx].images = [...canvas.images];
-    savedCanvases[sIdx].layoutMode = canvas.layoutMode;
-    savedCanvases[sIdx].shapeMask = canvas.shapeMask;
-    savedCanvases[sIdx].bgColor = canvas.bgColor;
-    try {
-      await fetch("/api/saved_canvases", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(savedCanvases, null, 2)
-      });
-      renderSavedCanvasesUI();
-    } catch (err) {
-      console.error("Failed auto-syncing saved canvas:", err);
-    }
-  }
 }
 
 function rotatePhotoInCanvas(e, canvasIdx, imgPosIdx) {
@@ -853,239 +811,328 @@ function rotatePhotoInCanvas(e, canvasIdx, imgPosIdx) {
   renderCanvasesUI();
 }
 
-function swapRandomPhotoInCanvas(e, canvasIdx, imgPosIdx) {
-  e.stopPropagation();
+async function syncCanvasFraming(canvasIdx) {
   const canvas = activeCanvases[canvasIdx];
-  if (!canvas || !canvas.images) return;
+  if (!canvas) return;
 
-  const current = canvas.images[imgPosIdx];
-  const pool = catalogData.filter(d => d.file_name !== current);
-  if (!pool.length) return;
-
-  const picked = pool[Math.floor(Math.random() * pool.length)];
-  canvas.images[imgPosIdx] = picked.file_name;
-  if (canvas.framing && canvas.framing[`img_${imgPosIdx}`]) {
-    canvas.framing[`img_${imgPosIdx}`] = { x: 0, y: 0, scale: 1.0, rotation: 0 };
+  const sIdx = savedCanvases.findIndex(sc => sc.id === canvas.id || sc.title === canvas.title);
+  if (sIdx >= 0) {
+    savedCanvases[sIdx].framing = JSON.parse(JSON.stringify(canvas.framing || {}));
+    savedCanvases[sIdx].images = [...canvas.images];
+    savedCanvases[sIdx].layoutMode = canvas.layoutMode;
+    savedCanvases[sIdx].shapeMask = canvas.shapeMask;
+    savedCanvases[sIdx].bgColor = canvas.bgColor;
+    try {
+      await fetch("/api/saved_canvases", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(savedCanvases, null, 2)
+      });
+      if (typeof renderSavedCanvasesUI === "function") renderSavedCanvasesUI();
+    } catch (err) {
+      console.error("Failed auto-syncing saved canvas:", err);
+    }
   }
-  renderCanvasesUI();
 }
 
-function openPickerForCanvasPhoto(e, canvasIdx, imgPosIdx) {
-  e.stopPropagation();
-  const modal = document.getElementById("detailModal");
-  const body = document.getElementById("modalBody");
+// ==========================================================
+// DEDICATED CROP & FRAMING VIEWER MODAL CONTROLLER (FULL IMAGE OVERLAY)
+// ==========================================================
+let activeCropTarget = null; // { canvasIdx, imgPosIdx, fileName, shapeMask, boxW, boxH, cropRect: { x, y, w, h }, imgW, imgH }
 
-  let pickerHtml = `
-    <div style="display:flex;flex-direction:column;gap:1rem;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3>Select Photo for Canvas Position ${imgPosIdx + 1}</h3>
-        <input type="text" id="modalCanvasPickerSearch" placeholder="Search filenames or colors..." style="background:rgba(0,0,0,0.4);border:1px solid var(--border-subtle);color:#fff;padding:0.4rem 0.8rem;border-radius:4px;" oninput="filterModalCanvasPicker(${canvasIdx}, ${imgPosIdx})" />
-      </div>
-      <div id="modalCanvasPickerGrid" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(130px, 1fr));gap:0.75rem;max-height:60vh;overflow-y:auto;padding:0.5rem 0;">
-  `;
+function openCropModalForCanvasPhoto(canvasIdx, imgPosIdx) {
+  const canvas = activeCanvases[canvasIdx];
+  if (!canvas || !canvas.images || !canvas.images[imgPosIdx]) return;
 
-  catalogData.slice(0, 150).forEach(d => {
-    pickerHtml += `
-      <div class="gallery-item" style="cursor:pointer;" onclick="selectPhotoForCanvas(${canvasIdx}, ${imgPosIdx}, '${d.file_name}')">
-        <img src="/image/${encodeURIComponent(d.file_name)}" loading="lazy" style="aspect-ratio:4/3;object-fit:cover;width:100%;" />
-        <div style="font-size:0.7rem;padding:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${d.file_name}</div>
-      </div>
-    `;
+  const fileName = canvas.images[imgPosIdx];
+  if (!canvas.framing) canvas.framing = {};
+  const fKey = `img_${imgPosIdx}`;
+  if (!canvas.framing[fKey]) {
+    canvas.framing[fKey] = { x: 0, y: 0, scale: 1.0, rotation: 0 };
+  }
+  const fData = canvas.framing[fKey];
+
+  // Retrieve rendered slot dimensions from the canvas DOM element
+  const slotEl = document.querySelector(`.masked-img-box[data-canvas-idx="${canvasIdx}"][data-img-pos="${imgPosIdx}"]`);
+  const slotW = (slotEl && slotEl.clientWidth) || 360;
+  const slotH = (slotEl && slotEl.clientHeight) || 400;
+
+  activeCropTarget = {
+    canvasIdx,
+    imgPosIdx,
+    fileName,
+    shapeMask: canvas.shapeMask || 'rectangle',
+    slotW,
+    slotH,
+    fData: JSON.parse(JSON.stringify(fData)),
+    scale: Math.max(1.0, fData.scale || 1.0),
+    rotation: fData.rotation || 0,
+    cropPos: { x: 0, y: 0, w: 0, h: 0 }
+  };
+
+  const modal = document.getElementById("cropModal");
+  const modalTitle = document.getElementById("cropModalTitle");
+  const fullImg = document.getElementById("cropFullImg");
+  const cropWin = document.getElementById("cropWindow");
+  const zoomSlider = document.getElementById("cropZoomSlider");
+  const zoomVal = document.getElementById("cropZoomVal");
+
+  if (!modal || !fullImg || !cropWin) return;
+
+  modalTitle.textContent = `Crop & Framing • Slot #${imgPosIdx + 1} (${fileName})`;
+  fullImg.src = `/image/${encodeURIComponent(fileName)}`;
+
+  // Set crop window shape
+  if (activeCropTarget.shapeMask === 'circle') {
+    cropWin.style.borderRadius = "50%";
+  } else if (activeCropTarget.shapeMask === 'arch') {
+    cropWin.style.borderRadius = "140px 140px 4px 4px";
+  } else if (activeCropTarget.shapeMask === 'oval') {
+    cropWin.style.borderRadius = "50%";
+  } else {
+    cropWin.style.borderRadius = "4px";
+  }
+
+  zoomSlider.value = activeCropTarget.scale;
+  zoomVal.textContent = `${activeCropTarget.scale.toFixed(2)}×`;
+
+  fullImg.onload = () => {
+    initCropWindowPlacement();
+  };
+  if (fullImg.complete && fullImg.naturalWidth) {
+    initCropWindowPlacement();
+  }
+
+  modal.style.display = "flex";
+  modal.classList.add("active");
+  setupCropWindowDrag();
+}
+
+function initCropWindowPlacement() {
+  if (!activeCropTarget) return;
+  const fullImg = document.getElementById("cropFullImg");
+  const cropWin = document.getElementById("cropWindow");
+  if (!fullImg || !cropWin) return;
+
+  const dispW = fullImg.clientWidth || 600;
+  const dispH = fullImg.clientHeight || 450;
+  const slotAspect = activeCropTarget.slotW / Math.max(1, activeCropTarget.slotH);
+
+  // Maximum crop window dimension that fits within the displayed photo
+  let winW, winH;
+  if (dispW / dispH > slotAspect) {
+    winH = Math.floor(dispH * 0.88);
+    winW = Math.floor(winH * slotAspect);
+  } else {
+    winW = Math.floor(dispW * 0.88);
+    winH = Math.floor(winW / slotAspect);
+  }
+
+  // Adjust crop window size by the inverse zoom factor (zoom in = smaller crop window)
+  const zoom = Math.max(1.0, activeCropTarget.scale);
+  winW = Math.max(60, Math.floor(winW / zoom));
+  winH = Math.max(60, Math.floor(winH / zoom));
+
+  // Center the crop window
+  const posX = Math.max(0, Math.min(dispW - winW, Math.floor((dispW - winW) / 2)));
+  const posY = Math.max(0, Math.min(dispH - winH, Math.floor((dispH - winH) / 2)));
+
+  activeCropTarget.cropPos = { x: posX, y: posY, w: winW, h: winH };
+  renderCropWindow();
+}
+
+function renderCropWindow() {
+  if (!activeCropTarget) return;
+  const cropWin = document.getElementById("cropWindow");
+  if (!cropWin) return;
+  const { x, y, w, h } = activeCropTarget.cropPos;
+  cropWin.style.left = `${x}px`;
+  cropWin.style.top = `${y}px`;
+  cropWin.style.width = `${w}px`;
+  cropWin.style.height = `${h}px`;
+}
+
+function onCropZoomSliderChange(val) {
+  if (!activeCropTarget) return;
+  const num = parseFloat(val);
+  activeCropTarget.scale = num;
+  document.getElementById("cropZoomVal").textContent = `${num.toFixed(2)}×`;
+  
+  // Re-scale crop window maintaining its center position
+  const fullImg = document.getElementById("cropFullImg");
+  if (!fullImg) return;
+  const dispW = fullImg.clientWidth;
+  const dispH = fullImg.clientHeight;
+  const slotAspect = activeCropTarget.slotW / Math.max(1, activeCropTarget.slotH);
+
+  let baseW, baseH;
+  if (dispW / dispH > slotAspect) {
+    baseH = Math.floor(dispH * 0.88);
+    baseW = Math.floor(baseH * slotAspect);
+  } else {
+    baseW = Math.floor(dispW * 0.88);
+    baseH = Math.floor(baseW / slotAspect);
+  }
+
+  // Inverse zoom scaling: at 1.0x it occupies full base proportion; < 1.0x expands wider up to full image
+  let newW = Math.max(60, Math.min(dispW, Math.floor(baseW / Math.max(0.5, num))));
+  let newH = Math.max(60, Math.min(dispH, Math.floor(baseH / Math.max(0.5, num))));
+
+  const curCenter = {
+    x: activeCropTarget.cropPos.x + activeCropTarget.cropPos.w / 2,
+    y: activeCropTarget.cropPos.y + activeCropTarget.cropPos.h / 2
+  };
+
+  let newX = Math.round(curCenter.x - newW / 2);
+  let newY = Math.round(curCenter.y - newH / 2);
+
+  newX = Math.max(0, Math.min(dispW - newW, newX));
+  newY = Math.max(0, Math.min(dispH - newH, newY));
+
+  activeCropTarget.cropPos = { x: newX, y: newY, w: newW, h: newH };
+  renderCropWindow();
+}
+
+function rotateCropModalPhoto() {
+  if (!activeCropTarget) return;
+  activeCropTarget.rotation = ((activeCropTarget.rotation || 0) + 90) % 360;
+  const fullImg = document.getElementById("cropFullImg");
+  if (fullImg) {
+    fullImg.style.transform = `rotate(${activeCropTarget.rotation}deg)`;
+  }
+}
+
+function resetCropModalFraming() {
+  if (!activeCropTarget) return;
+  activeCropTarget.scale = 1.0;
+  activeCropTarget.rotation = 0;
+  document.getElementById("cropZoomSlider").value = 1.0;
+  document.getElementById("cropZoomVal").textContent = "1.00×";
+  const fullImg = document.getElementById("cropFullImg");
+  if (fullImg) fullImg.style.transform = "none";
+  initCropWindowPlacement();
+}
+
+function setupCropWindowDrag() {
+  const cropWin = document.getElementById("cropWindow");
+  const fullImg = document.getElementById("cropFullImg");
+  if (!cropWin || !fullImg || cropWin._dragInit) return;
+  cropWin._dragInit = true;
+
+  let isDragging = false;
+  let startMouseX = 0, startMouseY = 0;
+  let startX = 0, startY = 0;
+
+  cropWin.addEventListener("mousedown", (e) => {
+    if (e.button !== 0 || !activeCropTarget) return;
+    e.preventDefault();
+    isDragging = true;
+    startMouseX = e.clientX;
+    startMouseY = e.clientY;
+    startX = activeCropTarget.cropPos.x;
+    startY = activeCropTarget.cropPos.y;
   });
 
-  pickerHtml += `</div></div>`;
-  body.innerHTML = pickerHtml;
-  modal.classList.add("active");
+  window.addEventListener("mousemove", (e) => {
+    if (!isDragging || !activeCropTarget) return;
+    const dx = e.clientX - startMouseX;
+    const dy = e.clientY - startMouseY;
+    const dispW = fullImg.clientWidth;
+    const dispH = fullImg.clientHeight;
+    const winW = activeCropTarget.cropPos.w;
+    const winH = activeCropTarget.cropPos.h;
+
+    let targetX = startX + dx;
+    let targetY = startY + dy;
+
+    // Keep crop window strictly inside the full photo boundaries
+    targetX = Math.max(0, Math.min(dispW - winW, targetX));
+    targetY = Math.max(0, Math.min(dispH - winH, targetY));
+
+    activeCropTarget.cropPos.x = targetX;
+    activeCropTarget.cropPos.y = targetY;
+    renderCropWindow();
+  });
+
+  window.addEventListener("mouseup", () => {
+    isDragging = false;
+  });
+
+  // Wheel zoom adjusts crop size smoothly
+  cropWin.addEventListener("wheel", (e) => {
+    if (!activeCropTarget) return;
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 0.08 : -0.08;
+    const nextScale = Math.max(0.5, Math.min(4.0, Math.round((activeCropTarget.scale + delta) * 100) / 100));
+    document.getElementById("cropZoomSlider").value = nextScale;
+    onCropZoomSliderChange(nextScale);
+  });
 }
 
-function filterModalCanvasPicker(canvasIdx, imgPosIdx) {
-  const q = document.getElementById("modalCanvasPickerSearch").value.toLowerCase();
-  const grid = document.getElementById("modalCanvasPickerGrid");
-  const filtered = catalogData.filter(d => d.file_name.toLowerCase().includes(q) || d.color_bucket.toLowerCase().includes(q));
+function applyCropModal() {
+  if (!activeCropTarget) return;
+  const { canvasIdx, imgPosIdx, cropPos, scale, rotation } = activeCropTarget;
+  const fullImg = document.getElementById("cropFullImg");
+  const canvas = activeCanvases[canvasIdx];
 
-  grid.innerHTML = filtered.slice(0, 150).map(d => `
-    <div class="gallery-item" style="cursor:pointer;" onclick="selectPhotoForCanvas(${canvasIdx}, ${imgPosIdx}, '${d.file_name}')">
-      <img src="/image/${encodeURIComponent(d.file_name)}" loading="lazy" style="aspect-ratio:4/3;object-fit:cover;width:100%;" />
-      <div style="font-size:0.7rem;padding:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${d.file_name}</div>
-    </div>
-  `).join("");
-}
+  if (canvas && fullImg && fullImg.clientWidth && fullImg.clientHeight) {
+    const dispW = fullImg.clientWidth;
+    const dispH = fullImg.clientHeight;
 
-function selectPhotoForCanvas(canvasIdx, imgPosIdx, fileName) {
-  if (activeCanvases[canvasIdx]) {
-    activeCanvases[canvasIdx].images[imgPosIdx] = fileName;
-    if (activeCanvases[canvasIdx].framing && activeCanvases[canvasIdx].framing[`img_${imgPosIdx}`]) {
-      activeCanvases[canvasIdx].framing[`img_${imgPosIdx}`] = { x: 0, y: 0, scale: 1.0, rotation: 0 };
+    const slotW = activeCropTarget.slotW;
+    const slotH = activeCropTarget.slotH;
+
+    // Actual aspect ratio of the photo
+    const natW = fullImg.naturalWidth || dispW;
+    const natH = fullImg.naturalHeight || dispH;
+    const imgAspect = natW / Math.max(1, natH);
+    const slotAspect = slotW / Math.max(1, slotH);
+
+    // Rendered image size inside the slot when zoomed and cover-fitted
+    let renderedW, renderedH;
+    if (imgAspect > slotAspect) {
+      // Photo is wider than slot: height matches slotH, width overflows
+      renderedH = slotH * scale;
+      renderedW = slotH * imgAspect * scale;
+    } else {
+      // Photo is taller than slot: width matches slotW, height overflows
+      renderedW = slotW * scale;
+      renderedH = (slotW / imgAspect) * scale;
     }
-    closeModal();
+
+    // Compute exact percentage of crop window center relative to the entire uncropped image
+    const cropCenterX = cropPos.x + cropPos.w / 2;
+    const cropCenterY = cropPos.y + cropPos.h / 2;
+
+    // Percent across the photo (0% = leftmost, 50% = centered, 100% = rightmost)
+    const objPosX = Math.max(0, Math.min(100, Math.round((cropCenterX / dispW) * 100)));
+    const objPosY = Math.max(0, Math.min(100, Math.round((cropCenterY / dispH) * 100)));
+
+    if (!canvas.framing) canvas.framing = {};
+    const fKey = `img_${imgPosIdx}`;
+    canvas.framing[fKey] = {
+      x: 0,
+      y: 0,
+      objPosX,
+      objPosY,
+      scale: Math.max(1.0, scale),
+      rotation: rotation,
+      colorConfig: canvas.framing[fKey] ? canvas.framing[fKey].colorConfig : null
+    };
+
+    syncCanvasFraming(canvasIdx);
     renderCanvasesUI();
   }
+
+  closeCropModal();
 }
 
-function removePhotoFromCanvas(e, canvasIdx, imgPosIdx) {
-  e.stopPropagation();
-  const canvas = activeCanvases[canvasIdx];
-  if (!canvas || !canvas.images) return;
-
-  canvas.images[imgPosIdx] = "";
-  if (canvas.framing && canvas.framing[`img_${imgPosIdx}`]) {
-    delete canvas.framing[`img_${imgPosIdx}`];
+function closeCropModal() {
+  const modal = document.getElementById("cropModal");
+  if (modal) {
+    modal.style.display = "none";
+    modal.classList.remove("active");
   }
-  renderCanvasesUI();
-}
-
-function reorderPhotoInCanvas(e, canvasIdx, imgPosIdx, direction) {
-  e.stopPropagation();
-  const canvas = activeCanvases[canvasIdx];
-  if (!canvas || !canvas.images) return;
-  const targetIdx = imgPosIdx + direction;
-  if (targetIdx < 0 || targetIdx >= canvas.images.length) return;
-
-  // Swap images
-  const tempImg = canvas.images[imgPosIdx];
-  canvas.images[imgPosIdx] = canvas.images[targetIdx];
-  canvas.images[targetIdx] = tempImg;
-
-  // Swap framing if exists
-  if (canvas.framing) {
-    const f1 = canvas.framing[`img_${imgPosIdx}`];
-    const f2 = canvas.framing[`img_${targetIdx}`];
-    if (f1) canvas.framing[`img_${targetIdx}`] = f1; else delete canvas.framing[`img_${targetIdx}`];
-    if (f2) canvas.framing[`img_${imgPosIdx}`] = f2; else delete canvas.framing[`img_${imgPosIdx}`];
-  }
-
-  renderCanvasesUI();
-}
-
-function reorderPhotoInSet(setIdx, imgIdx, direction) {
-  const set = currentSets[setIdx];
-  if (!set || !set.images) return;
-  const targetIdx = imgIdx + direction;
-  if (targetIdx < 0 || targetIdx >= set.images.length) return;
-
-  const temp = set.images[imgIdx];
-  set.images[imgIdx] = set.images[targetIdx];
-  set.images[targetIdx] = temp;
-  renderSetsUI();
-}
-
-async function reorderPhotoInSavedSet(setIdx, imgIdx, direction) {
-  const set = savedSets[setIdx];
-  if (!set || !set.images) return;
-  const targetIdx = imgIdx + direction;
-  if (targetIdx < 0 || targetIdx >= set.images.length) return;
-
-  const temp = set.images[imgIdx];
-  set.images[imgIdx] = set.images[targetIdx];
-  set.images[targetIdx] = temp;
-
-  await fetch("/api/saved_sets", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(savedSets, null, 2)
-  });
-
-  renderSavedSetsUI();
-}
-
-function rotatePhotoInSet(setIdx, imgIdx) {
-  const set = currentSets[setIdx];
-  if (!set || !set.images || !set.images[imgIdx]) return;
-  const img = set.images[imgIdx];
-  img.rotation = ((img.rotation || 0) + 90) % 360;
-  renderSetsUI();
-}
-
-async function rotatePhotoInSavedSet(setIdx, imgIdx) {
-  const set = savedSets[setIdx];
-  if (!set || !set.images || !set.images[imgIdx]) return;
-  const img = set.images[imgIdx];
-  img.rotation = ((img.rotation || 0) + 90) % 360;
-
-  await fetch("/api/saved_sets", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(savedSets, null, 2)
-  });
-
-  renderSavedSetsUI();
-}
-
-async function removePhotoFromSavedSet(setIdx, imgIdx) {
-  const set = savedSets[setIdx];
-  if (!set || !set.images) return;
-  const imgName = set.images[imgIdx]?.file_name || "this photo";
-  if (!confirm(`Are you sure you want to remove "${imgName}" from this set?`)) {
-    return;
-  }
-  set.images.splice(imgIdx, 1);
-
-  await fetch("/api/saved_sets", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(savedSets, null, 2)
-  });
-
-  renderSavedSetsUI();
-}
-
-function openPickerForSetPhoto(setIdx, imgIdx) {
-  const modal = document.getElementById("detailModal");
-  const body = document.getElementById("modalBody");
-
-  let pickerHtml = `
-    <div style="display:flex;flex-direction:column;gap:1rem;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3>Select Photo for Position ${imgIdx + 1}</h3>
-        <input type="text" id="modalSetPickerSearch" placeholder="Search filenames or colors..." style="background:rgba(0,0,0,0.4);border:1px solid var(--border-subtle);color:#fff;padding:0.4rem 0.8rem;border-radius:4px;" oninput="filterModalSetPicker(${setIdx}, ${imgIdx})" />
-      </div>
-      <div id="modalSetPickerGrid" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(130px, 1fr));gap:0.75rem;max-height:60vh;overflow-y:auto;padding:0.5rem 0;">
-  `;
-
-  catalogData.slice(0, 150).forEach(d => {
-    pickerHtml += `
-      <div class="gallery-item" style="cursor:pointer;" onclick="selectPhotoForSet(${setIdx}, ${imgIdx}, '${d.file_name}')">
-        <img src="/image/${encodeURIComponent(d.file_name)}" loading="lazy" style="aspect-ratio:4/3;object-fit:cover;width:100%;" />
-        <div style="font-size:0.7rem;padding:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${d.file_name}</div>
-      </div>
-    `;
-  });
-
-  pickerHtml += `</div></div>`;
-  body.innerHTML = pickerHtml;
-  modal.classList.add("active");
-}
-
-function filterModalSetPicker(setIdx, imgIdx) {
-  const q = document.getElementById("modalSetPickerSearch").value.toLowerCase();
-  const grid = document.getElementById("modalSetPickerGrid");
-  const filtered = catalogData.filter(d => d.file_name.toLowerCase().includes(q) || d.color_bucket.toLowerCase().includes(q));
-
-  grid.innerHTML = filtered.slice(0, 150).map(d => `
-    <div class="gallery-item" style="cursor:pointer;" onclick="selectPhotoForSet(${setIdx}, ${imgIdx}, '${d.file_name}')">
-      <img src="/image/${encodeURIComponent(d.file_name)}" loading="lazy" style="aspect-ratio:4/3;object-fit:cover;width:100%;" />
-      <div style="font-size:0.7rem;padding:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${d.file_name}</div>
-    </div>
-  `).join("");
-}
-
-function selectPhotoForSet(setIdx, imgIdx, fileName) {
-  const targetImg = catalogData.find(d => d.file_name === fileName);
-  if (targetImg && currentSets[setIdx]) {
-    currentSets[setIdx].images[imgIdx] = targetImg;
-    closeModal();
-    renderSetsUI();
-  }
-}
-
-
-function isColorDark(hexColor) {
-  if (!hexColor || !hexColor.startsWith("#")) return false;
-  const hex = hexColor.replace("#", "");
-  const r = parseInt(hex.substr(0, 2), 16) || 0;
-  const g = parseInt(hex.substr(2, 2), 16) || 0;
-  const b = parseInt(hex.substr(4, 2), 16) || 0;
-  const lum = (0.299 * r + 0.587 * g + 0.114 * b);
-  return lum < 128;
+  activeCropTarget = null;
 }
 

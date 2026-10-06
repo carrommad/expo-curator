@@ -18,6 +18,7 @@ images/catalogs/*
 images_backup/
 output/book_sequence/
 output/saved_booklet_canvases/
+output/history/
 *.JPG
 *.jpg
 *.jpeg

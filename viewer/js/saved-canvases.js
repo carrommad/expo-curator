@@ -73,13 +73,20 @@ function renderSavedCanvasesUI() {
     `;
 
     // Render exact layout mode & framing
+    const photoCount = (canvas.images || []).length;
+    const currentMode = typeof normalizeLayoutMode === 'function' ? normalizeLayoutMode(canvas.layoutMode, photoCount) : (canvas.layoutMode || 'triptych-classic');
     const maskClass = `mask-${canvas.shapeMask || 'rectangle'}`;
     const imgs = canvas.images || [];
-    const isDarkBg = isColorDark(canvas.bgColor);
+    const isDarkBg = isColorDark(canvas.bgColor || '#FFFFFF');
+    const spreadBg = canvas.bgColor || '#FFFFFF';
 
-    function renderSavedMaskedImg(imgFileName, imgPosIdx, customHeight = "100%", isBleed = false) {
+    // Top-Right Metadata Tag
+    const metaTagText = canvas.sourceSetName || canvas.title || `Canvas #${idx + 1}`;
+    const metaTagHtml = `<div class="canvas-spread-meta-tag" title="${metaTagText}">${metaTagText}</div>`;
+
+    function renderSavedMaskedImg(imgFileName, imgPosIdx, customClass = "", customHeight = "100%") {
       if (!imgFileName) {
-        return `<div class="masked-img-box ${maskClass}" style="height:${customHeight};background:rgba(0,0,0,0.06);display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:0.8rem;">[Empty Frame]</div>`;
+        return `<div class="masked-img-box ${maskClass} ${customClass}" style="height:${customHeight};background:rgba(0,0,0,0.04);display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:0.8rem;">[Empty Frame]</div>`;
       }
       const fKey = `img_${imgPosIdx}`;
       const fData = (canvas.framing && canvas.framing[fKey]) || { x: 0, y: 0, scale: 1.0, rotation: 0 };
@@ -93,175 +100,250 @@ function renderSavedCanvasesUI() {
       }
       const filterCss = (typeof getColorFilterCss === 'function' && fData.colorConfig) ? getColorFilterCss(fData.colorConfig) : 'none';
 
-      const transformStyle = `transform: translate(${fData.x}px, ${fData.y}px) rotate(${rot}deg) scale(${safeScale}); filter: ${filterCss};`;
+      const objPosX = fData.objPosX !== undefined ? fData.objPosX : 50;
+      const objPosY = fData.objPosY !== undefined ? fData.objPosY : 50;
+      const transformStyle = `transform: rotate(${rot}deg) scale(${safeScale}); filter: ${filterCss}; object-position: ${objPosX}% ${objPosY}%;`;
 
       return `
-        <div class="masked-img-box ${maskClass}" style="height:${customHeight};position:relative;">
+        <div class="masked-img-box ${maskClass} ${customClass}" style="height:${customHeight};position:relative;">
           <img 
             src="/image/${encodeURIComponent(imgFileName)}" 
             alt="${imgFileName}" 
             class="draggable-frame"
             style="${transformStyle}" 
-            onmousedown="startSavedDragFraming(event, ${idx}, ${imgPosIdx})"
-            onwheel="handleSavedWheelZoom(event, ${idx}, ${imgPosIdx})"
-            ondblclick="openColorCurvesModalForCanvasPhoto(${idx}, ${imgPosIdx}, true)"
-            title="Drag with mouse to frame • Scroll wheel to zoom • Double click for RGB Curves & Color Panel"
+            title="Framed Photo"
           />
         </div>
       `;
     }
 
     let viewportHtml = "";
-    if (canvas.layoutMode === "bleed-double") {
+
+    // 1-Photo
+    if (currentMode === "bleed-single" || currentMode === "bleed-double") {
       viewportHtml = `
-        <div class="spread-viewport mode-bleed-double" style="background-color: ${canvas.bgColor};">
-          <div class="bleed-double-container">
-            ${renderSavedMaskedImg(imgs[0] || "", 0, "540px", true)}
-            <div class="bleed-overlay-title">
-              <h2 style="font-family:${titleFont};color:#fff;text-shadow:0 2px 10px rgba(0,0,0,0.8);font-size:2.2rem;letter-spacing:0.15em;">${canvas.titleText}</h2>
-            </div>
-            <div class="page-folio" style="left:3.5rem;color:#fff;">${canvas.pageNumberLeft} — COVER SPREAD</div>
-            <div class="page-folio" style="right:3.5rem;color:#fff;">${canvas.pageNumberRight}</div>
-          </div>
-        </div>
-      `;
-    } 
-    else if (canvas.layoutMode === "grid-four") {
-      viewportHtml = `
-        <div class="spread-viewport ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${canvas.bgColor};">
-          <div class="page-half left">
-            <div class="layout-stack-2">
-              ${renderSavedMaskedImg(imgs[0], 0, "185px")}
-              ${renderSavedMaskedImg(imgs[1], 1, "185px")}
-            </div>
-            <div class="page-folio">${canvas.pageNumberLeft} — EXPO COLLECTION</div>
-          </div>
-          <div class="page-half right">
-            <div class="layout-stack-2">
-              ${renderSavedMaskedImg(imgs[2], 2, "185px")}
-              ${renderSavedMaskedImg(imgs[3], 3, "185px")}
-            </div>
-            <div class="page-folio">${canvas.pageNumberRight}</div>
+        <div class="spread-viewport layout-bleed-single ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          <div class="bleed-single-container">
+            ${renderSavedMaskedImg(imgs[0], 0, "bleed-img", "540px")}
           </div>
         </div>
       `;
     }
-    else if (canvas.layoutMode === "triptych-story") {
+    else if (currentMode === "center-single") {
       viewportHtml = `
-        <div class="spread-viewport ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${canvas.bgColor};">
-          <div class="page-half left">
-            ${renderSavedMaskedImg(imgs[0], 0, "430px")}
-            <div class="page-folio">${canvas.pageNumberLeft} — TRIPTYCH LEAD</div>
-          </div>
-          <div class="page-half right">
-            <div class="layout-stack-2">
-              ${renderSavedMaskedImg(imgs[1], 1, "205px")}
-              ${renderSavedMaskedImg(imgs[2], 2, "205px")}
-            </div>
-            <div class="page-folio">${canvas.pageNumberRight}</div>
+        <div class="spread-viewport layout-center-single ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderSavedMaskedImg(imgs[0], 0, "center-single-frame", "440px")}
+        </div>
+      `;
+    }
+    else if (currentMode === "single-horizon") {
+      viewportHtml = `
+        <div class="spread-viewport layout-single-horizon ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderSavedMaskedImg(imgs[0], 0, "", "420px")}
+        </div>
+      `;
+    }
+    // 2-Photos
+    else if (currentMode === "diptych-equal" || currentMode === "diptych-vertical") {
+      viewportHtml = `
+        <div class="spread-viewport layout-diptych-equal ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderSavedMaskedImg(imgs[0], 0, "", "440px")}
+          ${renderSavedMaskedImg(imgs[1], 1, "", "440px")}
+        </div>
+      `;
+    }
+    else if (currentMode === "diptych-asym") {
+      viewportHtml = `
+        <div class="spread-viewport layout-diptych-asym ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderSavedMaskedImg(imgs[0], 0, "", "440px")}
+          ${renderSavedMaskedImg(imgs[1], 1, "", "360px")}
+        </div>
+      `;
+    }
+    else if (currentMode === "diptych-split-pages") {
+      viewportHtml = `
+        <div class="spread-viewport layout-diptych-split-pages ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderSavedMaskedImg(imgs[0], 0, "", "420px")}
+          ${renderSavedMaskedImg(imgs[1], 1, "", "420px")}
+        </div>
+      `;
+    }
+    else if (currentMode === "diptych-stepped") {
+      viewportHtml = `
+        <div class="spread-viewport layout-diptych-stepped ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderSavedMaskedImg(imgs[0], 0, "", "450px")}
+          ${renderSavedMaskedImg(imgs[1], 1, "", "290px")}
+        </div>
+      `;
+    }
+    // 3-Photos
+    else if (currentMode === "triptych-overlap") {
+      viewportHtml = `
+        <div class="spread-viewport layout-triptych-overlap ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderSavedMaskedImg(imgs[0], 0, "", "360px")}
+          ${renderSavedMaskedImg(imgs[1], 1, "", "360px")}
+          ${renderSavedMaskedImg(imgs[2], 2, "", "360px")}
+        </div>
+      `;
+    }
+    else if (currentMode === "triptych-classic") {
+      viewportHtml = `
+        <div class="spread-viewport layout-triptych-classic ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderSavedMaskedImg(imgs[0], 0, "", "430px")}
+          ${renderSavedMaskedImg(imgs[1], 1, "", "430px")}
+          ${renderSavedMaskedImg(imgs[2], 2, "", "430px")}
+        </div>
+      `;
+    }
+    else if (currentMode === "triptych-flanked") {
+      viewportHtml = `
+        <div class="spread-viewport layout-triptych-flanked ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderSavedMaskedImg(imgs[0], 0, "", "340px")}
+          ${renderSavedMaskedImg(imgs[1], 1, "hero", "460px")}
+          ${renderSavedMaskedImg(imgs[2], 2, "", "340px")}
+        </div>
+      `;
+    }
+    else if (currentMode === "triptych-hero-left" || currentMode === "hero-duo" || currentMode === "triptych-story" || currentMode === "hero-arch") {
+      viewportHtml = `
+        <div class="spread-viewport layout-triptych-hero-left ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderSavedMaskedImg(imgs[0], 0, "hero", "440px")}
+          <div class="stack-col">
+            ${renderSavedMaskedImg(imgs[1], 1, "", "210px")}
+            ${renderSavedMaskedImg(imgs[2], 2, "", "210px")}
           </div>
         </div>
       `;
     }
-    else if (canvas.layoutMode === "diptych-vertical") {
+    else if (currentMode === "triptych-hero-right") {
       viewportHtml = `
-        <div class="spread-viewport ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${canvas.bgColor};">
-          <div class="page-half left">
-            ${renderSavedMaskedImg(imgs[0], 0, "440px")}
-            <div class="page-folio">${canvas.pageNumberLeft} — DIPTYCH 1</div>
+        <div class="spread-viewport layout-triptych-hero-right ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          <div class="stack-col">
+            ${renderSavedMaskedImg(imgs[0], 0, "", "210px")}
+            ${renderSavedMaskedImg(imgs[1], 1, "", "210px")}
           </div>
-          <div class="page-half right">
-            ${renderSavedMaskedImg(imgs[1], 1, "440px")}
-            <div class="page-folio">${canvas.pageNumberRight} — DIPTYCH 2</div>
+          ${renderSavedMaskedImg(imgs[2], 2, "hero", "440px")}
+        </div>
+      `;
+    }
+    // 4-Photos
+    else if (currentMode === "quad-grid" || currentMode === "grid-four") {
+      viewportHtml = `
+        <div class="spread-viewport layout-quad-grid ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderSavedMaskedImg(imgs[0], 0, "", "215px")}
+          ${renderSavedMaskedImg(imgs[1], 1, "", "215px")}
+          ${renderSavedMaskedImg(imgs[2], 2, "", "215px")}
+          ${renderSavedMaskedImg(imgs[3], 3, "", "215px")}
+        </div>
+      `;
+    }
+    else if (currentMode === "quad-duo-stacks") {
+      viewportHtml = `
+        <div class="spread-viewport layout-quad-duo-stacks ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          <div class="col-pair">
+            ${renderSavedMaskedImg(imgs[0], 0, "", "215px")}
+            ${renderSavedMaskedImg(imgs[1], 1, "", "215px")}
+          </div>
+          <div class="col-pair">
+            ${renderSavedMaskedImg(imgs[2], 2, "", "215px")}
+            ${renderSavedMaskedImg(imgs[3], 3, "", "215px")}
           </div>
         </div>
       `;
     }
-    else if (canvas.layoutMode === "mosaic-six") {
+    else if (currentMode === "quad-staggered") {
       viewportHtml = `
-        <div class="spread-viewport ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${canvas.bgColor};">
-          <div class="page-half left">
-            <div class="layout-grid-mosaic">
-              ${renderSavedMaskedImg(imgs[0], 0, "135px")}
-              ${renderSavedMaskedImg(imgs[1], 1, "135px")}
-              ${renderSavedMaskedImg(imgs[2], 2, "135px")}
-            </div>
-            <div class="page-folio">${canvas.pageNumberLeft} — MOSAIC</div>
+        <div class="spread-viewport layout-quad-staggered ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderSavedMaskedImg(imgs[0], 0, "", "420px")}
+          ${renderSavedMaskedImg(imgs[1], 1, "", "420px")}
+          ${renderSavedMaskedImg(imgs[2], 2, "", "420px")}
+          ${renderSavedMaskedImg(imgs[3], 3, "", "420px")}
+        </div>
+      `;
+    }
+    // 5-Photos
+    else if (currentMode === "penta-mosaic" || currentMode === "mosaic-six") {
+      viewportHtml = `
+        <div class="spread-viewport layout-penta-mosaic ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          <div class="penta-stack">
+            ${renderSavedMaskedImg(imgs[0], 0, "", "215px")}
+            ${renderSavedMaskedImg(imgs[1], 1, "", "215px")}
           </div>
-          <div class="page-half right">
-            <div class="layout-grid-mosaic">
-              ${renderSavedMaskedImg(imgs[3], 3, "135px")}
-              ${renderSavedMaskedImg(imgs[4], 4, "135px")}
-              ${renderSavedMaskedImg(imgs[5], 5, "135px")}
-            </div>
-            <div class="page-folio">${canvas.pageNumberRight}</div>
+          ${renderSavedMaskedImg(imgs[2], 2, "penta-center-hero", "450px")}
+          <div class="penta-stack">
+            ${renderSavedMaskedImg(imgs[3], 3, "", "215px")}
+            ${renderSavedMaskedImg(imgs[4], 4, "", "215px")}
           </div>
         </div>
       `;
     }
-    else if (canvas.layoutMode === "hero-arch") {
+    else if (currentMode === "penta-salon") {
       viewportHtml = `
-        <div class="spread-viewport ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${canvas.bgColor};">
-          <div class="page-half left">
-            <div class="editorial-text-block">
-              <h3 style="font-family:${titleFont};margin-bottom:0.75rem;">${canvas.titleText}</h3>
-              <p style="font-size:0.86rem;line-height:1.6;opacity:0.8;">${canvas.descText}</p>
-            </div>
-            ${renderSavedMaskedImg(imgs[1], 1, "230px")}
-            <div class="page-folio">${canvas.pageNumberLeft}</div>
+        <div class="spread-viewport layout-penta-salon ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          <div class="penta-side-col">
+            ${renderSavedMaskedImg(imgs[0], 0, "", "205px")}
+            ${renderSavedMaskedImg(imgs[1], 1, "", "205px")}
           </div>
-          <div class="page-half right">
-            ${renderSavedMaskedImg(imgs[0], 0, "410px")}
-            <div class="page-folio">${canvas.pageNumberRight}</div>
+          ${renderSavedMaskedImg(imgs[2], 2, "penta-main-feature", "450px")}
+          <div class="penta-side-col">
+            ${renderSavedMaskedImg(imgs[3], 3, "", "205px")}
+            ${renderSavedMaskedImg(imgs[4], 4, "", "205px")}
           </div>
         </div>
       `;
     }
-    else if (canvas.layoutMode === "panoramic-quad") {
+    else if (currentMode === "penta-cinematic") {
       viewportHtml = `
-        <div class="spread-viewport ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${canvas.bgColor};">
-          <div class="page-half left">
-            <div class="editorial-text-block">
-              <h3 style="font-family:${titleFont};margin-bottom:0.75rem;">${canvas.titleText}</h3>
-              <p style="font-size:0.86rem;line-height:1.6;opacity:0.8;">${canvas.descText}</p>
-            </div>
-            ${renderSavedMaskedImg(imgs[0], 0, "220px")}
-            <div class="page-folio">${canvas.pageNumberLeft}</div>
-          </div>
-          <div class="page-half right">
-            <div class="layout-grid-5">
-              <div class="layout-grid-5-sub">
-                ${renderSavedMaskedImg(imgs[1], 1, "130px")}
-                ${renderSavedMaskedImg(imgs[2], 2, "130px")}
-              </div>
-              <div class="layout-grid-5-sub">
-                ${renderSavedMaskedImg(imgs[3], 3, "130px")}
-                ${renderSavedMaskedImg(imgs[4], 4, "130px")}
-              </div>
-            </div>
-            <div class="page-folio">${canvas.pageNumberRight}</div>
-          </div>
+        <div class="spread-viewport layout-penta-cinematic ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderSavedMaskedImg(imgs[0], 0, "", "450px")}
+          ${renderSavedMaskedImg(imgs[1], 1, "", "410px")}
+          ${renderSavedMaskedImg(imgs[2], 2, "", "410px")}
+          ${renderSavedMaskedImg(imgs[3], 3, "", "410px")}
+          ${renderSavedMaskedImg(imgs[4], 4, "", "410px")}
+        </div>
+      `;
+    }
+    else if (currentMode === "penta-strip") {
+      viewportHtml = `
+        <div class="spread-viewport layout-penta-strip ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderSavedMaskedImg(imgs[0], 0, "", "430px")}
+          ${renderSavedMaskedImg(imgs[1], 1, "", "430px")}
+          ${renderSavedMaskedImg(imgs[2], 2, "", "430px")}
+          ${renderSavedMaskedImg(imgs[3], 3, "", "430px")}
+          ${renderSavedMaskedImg(imgs[4], 4, "", "430px")}
         </div>
       `;
     }
     else {
-      // Default: hero-duo
+      // Default: penta-magazine
       viewportHtml = `
-        <div class="spread-viewport ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${canvas.bgColor};">
-          <div class="page-half left">
-            <div class="editorial-text-block">
-              <h3 style="font-family:${titleFont};margin-bottom:0.75rem;">${canvas.titleText}</h3>
-              <p style="font-size:0.86rem;line-height:1.6;opacity:0.8;">${canvas.descText}</p>
-            </div>
-            ${renderSavedMaskedImg(imgs[0], 0, "230px")}
-            <div class="page-folio">${canvas.pageNumberLeft} — EXPO COLLECTION</div>
-          </div>
-          <div class="page-half right">
-            <div class="layout-stack-2">
-              ${renderSavedMaskedImg(imgs[1], 1, "185px")}
-              ${renderSavedMaskedImg(imgs[2], 2, "185px")}
-            </div>
-            <div class="page-folio">${canvas.pageNumberRight}</div>
+        <div class="spread-viewport layout-penta-magazine ${isDarkBg ? 'is-dark' : ''}" style="background-color: ${spreadBg};">
+          ${metaTagHtml}
+          ${renderSavedMaskedImg(imgs[0], 0, "penta-hero", "450px")}
+          <div class="penta-subgrid">
+            ${renderSavedMaskedImg(imgs[1], 1, "", "215px")}
+            ${renderSavedMaskedImg(imgs[2], 2, "", "215px")}
+            ${renderSavedMaskedImg(imgs[3], 3, "", "215px")}
+            ${renderSavedMaskedImg(imgs[4], 4, "", "215px")}
           </div>
         </div>
       `;
@@ -298,7 +380,8 @@ function startSavedDragFraming(e, savedIdx, imgPosIdx) {
     fData.y = Math.round(initialY + dy);
     clampCanvasFraming(imgEl, fData);
     const rot = fData.rotation || 0;
-    imgEl.style.transform = `translate(${fData.x}px, ${fData.y}px) rotate(${rot}deg) scale(${fData.scale})`;
+    const zoom = Math.max(1.0, fData.scale || 1.0);
+    imgEl.style.transform = `translate(${fData.x}px, ${fData.y}px) rotate(${rot}deg) scale(${zoom})`;
   }
 
   async function onMouseUp() {
@@ -344,7 +427,8 @@ function handleSavedWheelZoom(e, savedIdx, imgPosIdx) {
   const imgEl = e.currentTarget;
   clampCanvasFraming(imgEl, fData);
   const rot = fData.rotation || 0;
-  imgEl.style.transform = `translate(${fData.x}px, ${fData.y}px) rotate(${rot}deg) scale(${fData.scale})`;
+  const zoom = Math.max(1.0, fData.scale || 1.0);
+  imgEl.style.transform = `translate(${fData.x}px, ${fData.y}px) rotate(${rot}deg) scale(${zoom})`;
 
   clearTimeout(savedZoomSyncTimer);
   savedZoomSyncTimer = setTimeout(async () => {

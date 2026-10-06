@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com">
   <link
-    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Cinzel:wght@500;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Cinzel:wght@500;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261006m" />
+  <link rel="stylesheet" href="style.css?v=20261006o" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 
@@ -60,33 +60,18 @@
 
       <!-- SECTION 1: 2-PAGE CANVAS STUDIO -->
       <section id="viewBooklet" class="view-panel">
-        <!-- Canvas Studio Toolbar (2-Line Layout) -->
-        <div class="panel-toolbar" style="flex-direction:column;align-items:stretch;gap:0.75rem;">
-          <!-- Line 1: Generate Full Set (far left) + Add Canvas -->
-          <div style="display:flex;justify-content:flex-start;align-items:center;gap:0.75rem;">
+        <!-- Canvas Studio Toolbar -->
+        <div class="panel-toolbar" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+          <div style="display:flex;align-items:center;gap:0.75rem;">
             <button class="btn btn-primary" onclick="generateNewFullBookletSet()">
-              ✨ Generate New Full Set
+              ✨ Generate Canvases from Saved Sets
             </button>
             <button class="btn" style="background:linear-gradient(135deg, #10b981, #059669);color:#fff;box-shadow:0 2px 10px rgba(16,185,129,0.3);" onclick="addNewBlankCanvas()">
-              ➕ Add New 2-Page Canvas
+              ➕ Add New Canvas
             </button>
           </div>
 
-          <!-- Line 2: All formatting and curation dropdowns -->
-          <div style="display:flex;justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:0.75rem;">
-            <div class="filter-dropdown">
-              <label for="filterColorTones">Populate by Hue:</label>
-              <select id="filterColorTones" onchange="generateCanvasesFromHue(this.value)">
-                <option value="all">Color Flow (Full Spectrum)</option>
-                <option value="red">Red Harmony</option>
-                <option value="orange">Orange Harmony</option>
-                <option value="yellow">Yellow Harmony</option>
-                <option value="green">Green Harmony</option>
-                <option value="blue">Blue Harmony</option>
-                <option value="purple">Purple Harmony</option>
-                <option value="monochrome">Monochrome Tonal</option>
-              </select>
-            </div>
+          <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
             <div class="filter-dropdown">
               <label for="bookletSpreadSize">Booklet Format:</label>
               <select id="bookletSpreadSize" onchange="applyGlobalBookletFormat(this.value)">
@@ -96,27 +81,6 @@
                 <option value="square_20">Square 20 × 20 cm</option>
                 <option value="editorial_16_7" selected>Editorial Spread (16:7)</option>
                 <option value="us_letter">US Letter (11 × 8.5 in)</option>
-              </select>
-            </div>
-            <div class="filter-dropdown">
-              <label for="bookletFontTitle">Editorial Font:</label>
-              <select id="bookletFontTitle" onchange="updateGlobalBookletFont()">
-                <option value="'Space Grotesk', sans-serif">Space Grotesk (Modern Editorial)</option>
-                <option value="'Cinzel', serif">Cinzel (Museum Classical Serif)</option>
-                <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans (Clean Minimalist)</option>
-              </select>
-            </div>
-            <div class="filter-dropdown">
-              <label for="globalBookletShape">Photo Shapes:</label>
-              <select id="globalBookletShape" onchange="applyGlobalBookletShape(this.value)">
-                <option value="rectangle">Clean Rectangle</option>
-                <option value="arch">Editorial Arch / Vault</option>
-                <option value="circle">Circle / Medallion</option>
-                <option value="oval">Oval Vignette</option>
-                <option value="pill">Stadium / Pill</option>
-                <option value="hexagon">Hexagon Cut</option>
-                <option value="diagonal">Angled Polygon Cut</option>
-                <option value="soft">Soft Rounded (24px)</option>
               </select>
             </div>
           </div>
@@ -672,13 +636,64 @@
     </div>
   </div>
 
+  <!-- DEDICATED CROP & FRAMING VIEWER MODAL -->
+  <div id="cropModal" class="modal-backdrop" style="display:none; position:fixed; inset:0; z-index:3000; align-items:center; justify-content:center; background:rgba(0,0,0,0.85); backdrop-filter:blur(8px);">
+    <div class="modal-content" style="max-width: 960px; width: 95vw; max-height: 92vh; display: flex; flex-direction: column; padding: 1.5rem; background: #18191e; border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; box-shadow: 0 25px 70px rgba(0,0,0,0.85);">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.85rem; margin-bottom: 1rem;">
+        <div>
+          <h3 style="margin:0; font-size:1.15rem; color:#fff;" id="cropModalTitle">Crop & Composition Viewer</h3>
+          <p style="margin:4px 0 0; font-size:0.8rem; color:var(--text-muted);" id="cropModalSubtitle">Drag the photo to choose visible framing • Use zoom slider or scroll wheel</p>
+        </div>
+        <button class="btn btn-ghost" onclick="closeCropModal()" style="font-size:1.2rem; line-height:1; padding: 4px 10px;">✕</button>
+      </div>
+
+      <div style="flex:1; min-height: 480px; max-height: 640px; position: relative; background: #0c0d0f; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; user-select: none;" id="cropModalCanvasContainer">
+        <!-- Full Uncropped Image Stage -->
+        <div id="cropStage" style="position:relative; display:inline-block; max-width:100%; max-height:100%;">
+          <img id="cropFullImg" src="" alt="Full Photo" style="max-width:850px; max-height:540px; width:auto; height:auto; display:block; user-select:none; pointer-events:none;" />
+          
+          <!-- Draggable / Resizable Crop Window Overlay -->
+          <div id="cropWindow" style="position:absolute; box-sizing:border-box; border:2px solid #3b82f6; box-shadow:0 0 0 9999px rgba(0,0,0,0.65), 0 0 10px rgba(59,130,246,0.6); cursor:move;">
+            <!-- Grid 3x3 rule-of-thirds lines -->
+            <div style="width:100%; height:100%; position:relative; pointer-events:none; border-radius:inherit; overflow:hidden;">
+              <div style="position:absolute; top:33.3%; left:0; right:0; height:1px; background:rgba(255,255,255,0.35);"></div>
+              <div style="position:absolute; top:66.6%; left:0; right:0; height:1px; background:rgba(255,255,255,0.35);"></div>
+              <div style="position:absolute; left:33.3%; top:0; bottom:0; width:1px; background:rgba(255,255,255,0.35);"></div>
+              <div style="position:absolute; left:66.6%; top:0; bottom:0; width:1px; background:rgba(255,255,255,0.35);"></div>
+            </div>
+            <!-- Center Crosshair / Drag indicator -->
+            <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:12px; height:12px; border:2px solid #fff; border-radius:50%; background:rgba(59,130,246,0.5); pointer-events:none;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls Toolbar -->
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); margin-top: 1rem; flex-wrap: wrap; gap: 1rem;">
+        <div style="display:flex; align-items:center; gap: 1.25rem;">
+          <div style="display:flex; align-items:center; gap: 0.5rem;">
+            <span style="font-size:0.85rem; color:var(--text-muted);">Zoom:</span>
+            <input type="range" id="cropZoomSlider" min="0.5" max="4.0" step="0.05" value="1.0" style="width: 140px;" oninput="onCropZoomSliderChange(this.value)" />
+            <span id="cropZoomVal" style="font-size:0.85rem; color:#fff; min-width:35px;">1.00×</span>
+          </div>
+          <button class="btn btn-ghost" style="padding: 0.35rem 0.75rem; font-size:0.8rem;" onclick="rotateCropModalPhoto()">↻ Rotate 90°</button>
+          <button class="btn btn-ghost" style="padding: 0.35rem 0.75rem; font-size:0.8rem;" onclick="resetCropModalFraming()">Reset Position</button>
+        </div>
+
+        <div style="display:flex; gap: 0.75rem;">
+          <button class="btn btn-ghost" onclick="closeCropModal()">Cancel</button>
+          <button class="btn btn-primary" style="padding: 0.45rem 1.4rem; font-weight:700;" onclick="applyCropModal()">Apply Crop</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Hidden SVG for real-time hardware feComponentTransfer curve filters -->
   <svg id="wallFiltersSvg" style="display:none;" width="0" height="0"></svg>
 
   <!-- Modular Studio Logic -->
-  <script src="js/state.js?v=20261006ad"></script>
-  <script src="js/booklet.js?v=20261006ad"></script>
-  <script src="js/saved-canvases.js?v=20261006ad"></script>
+  <script src="js/state.js?v=20261006ak"></script>
+  <script src="js/booklet.js?v=20261006ak"></script>
+  <script src="js/saved-canvases.js?v=20261006ak"></script>
   <script src="js/sets.js?v=20261006ad"></script>
   <script src="js/analytics.js?v=20261006ad"></script>
   <script src="js/gallery.js?v=20261006ad"></script>

@@ -9,8 +9,8 @@ let activeCanvases = [];
 let chartsInitialized = false;
 
 let globalTypography = {
-  fontFamilyTitle: "'Space Grotesk', sans-serif",
-  fontFamilyBody: "'Plus Jakarta Sans', sans-serif",
+  fontFamilyTitle: "'Courier Prime', monospace",
+  fontFamilyBody: "'Courier Prime', monospace",
 };
 
 // 1. Initial Load

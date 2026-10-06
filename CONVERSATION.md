@@ -1,6 +1,9 @@
 # Project Start
-> **Target:** c:/Users/cromero/Desktop/expo
+> **Target:** c:/Users/cromero/Desktop/expo (branch: simplified-booklet)
 
+- 2026-10-06T16:52:00+02:00: Resolved white margin edge clipping by replacing translate offsets with CSS `object-position: {x}% {y}%` percentage mapping; photo cover fills the frame with 0 white gaps regardless of crop position; bumped index.html cache busters. Status: Done.
+- 2026-10-06T15:36:00+02:00: Resolved crop exploration freedom (1.35x cover buffer with full pan mobility without edge clipping/white gaps); upgraded 'Swap Photos' to cycle complete permutations (N! factorial combinations); expanded set/canvas title inputs to full width; implemented symmetrically centered circle overlap across double-page spreads; expanded layout library to 20 distinct presets across 1-5 photos. Status: Done.
+- 2026-10-06T15:24:00+02:00: Created branch `simplified-booklet` and implemented simplified Booklet & Canvases Studio: each spread selects saved 3/5 photo sets inheriting RGB curves; 12 generous layouts (1–5 photos) with geometric shape masks; fixed frames with pan/crop boundary clamping; background color picker (default #FFFFFF); Courier Prime typographer font; top-right set/photo description tag (removed bottom folios); swap permutation cycling; cleared saved canvases per user request (backed up to history). Status: Done.
 - 2026-10-06T15:00:00+02:00: Implemented double-click to open RGB Curves Studio on canvas photos in Booklet & Canvases and Saved Canvases; generalized color target handling and SVG filters. Status: Done.
 - 2026-10-06T14:44:45+02:00: Reorganized Canvas Studio toolbar into 2 clean lines: Line 1 (Title, Layout, Frame Shape, Save Canvas) and Line 2 (Move/Crop toggle, Add/Toggle Text, Editorial Font, Background Color, Add Frame, Add Solid, Solid Shape preset, Reset Frames, Swap Photos). Status: Done.
 - 2026-10-06T14:07:30+02:00: Created 3 comprehensive git commits (modular backend, modular viewer frontend, consolidated catalogs & saved collections) and pushed cleanly to origin/main. Status: Done.

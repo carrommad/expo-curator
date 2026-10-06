@@ -24,31 +24,61 @@
 /* Canvas Toolbar */
 .canvas-ctrl-bar {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.85rem 1.5rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.65rem;
+  padding: 0.85rem 1.25rem;
   background: #141518;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  flex-wrap: wrap;
+}
+
+.canvas-ctrl-row-1 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+}
+
+.canvas-ctrl-row-2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   gap: 0.75rem;
+  flex-wrap: wrap;
+  width: 100%;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .canvas-title-edit {
   background: transparent;
   border: none;
-  border-bottom: 1px dashed rgba(255, 255, 255, 0.3);
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.35);
   color: var(--text-main);
-  font-family: var(--font-display);
-  font-size: 1rem;
+  font-family: 'Courier Prime', var(--font-display), monospace;
+  font-size: 1.05rem;
   font-weight: 700;
   letter-spacing: 0.05em;
-  padding: 0.2rem 0;
+  padding: 0.25rem 0;
   outline: none;
-  min-width: 220px;
+  flex: 1;
+  width: 100%;
 }
 
 .canvas-title-edit:focus {
   border-bottom-color: var(--accent-primary);
+}
+
+.canvas-ctrl-bar select {
+  max-width: 420px;
+  font-size: 0.82rem;
+  background: #181a20;
+  border: 1px solid var(--border-subtle);
+  color: #f3f4f6;
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius-sm);
+  outline: none;
 }
 
 .canvas-options-group {
@@ -310,7 +340,36 @@
 .mask-circle {
   border-radius: 50% !important;
   aspect-ratio: 1 / 1 !important;
-  margin: 0 auto;
+  width: 100% !important;
+  max-width: 380px !important;
+  height: auto !important;
+  margin: auto !important;
+  justify-self: center !important;
+  align-self: center !important;
+}
+
+/* Overlapping Tri-Fold Spread (layout-triptych-overlap) */
+.spread-viewport.layout-triptych-overlap {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 0 !important;
+  padding: 3.5rem 2rem !important;
+}
+
+.spread-viewport.layout-triptych-overlap .masked-img-box {
+  width: 420px !important;
+  height: 420px !important;
+  max-height: 420px !important;
+  flex: 0 0 420px !important;
+  margin: 0 -30px !important;
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.35) !important;
+  z-index: 5;
+}
+
+.spread-viewport.layout-triptych-overlap .masked-img-box:nth-child(2) {
+  z-index: 12 !important;
+  transform: scale(1.05);
 }
 
 .mask-oval {
@@ -378,107 +437,391 @@
   height: 140px;
 }
 
-/* Canvas Box Resize Handles */
-.canvas-resize-handle {
+/* Canvas Header Metadata Tag (Top Right of Spread) */
+.canvas-spread-meta-tag {
   position: absolute;
-  width: 10px;
-  height: 10px;
-  background: var(--accent-primary);
-  border: 1.5px solid #fff;
-  border-radius: 50%;
-  z-index: 30;
-  opacity: 0;
-  transition: opacity 0.15s ease, transform 0.15s ease;
-  pointer-events: auto;
+  top: 1.5rem;
+  right: 2rem;
+  font-family: 'Courier Prime', 'Space Grotesk', monospace;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: inherit;
+  opacity: 0.65;
+  background: rgba(0, 0, 0, 0.04);
+  padding: 0.25rem 0.6rem;
+  border-radius: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+  z-index: 20;
+  max-width: 480px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.masked-img-box:hover .canvas-resize-handle {
-  opacity: 0.9;
+.spread-viewport.is-dark .canvas-spread-meta-tag {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #f3f4f6;
+  opacity: 0.75;
 }
 
-.canvas-resize-handle:hover {
-  opacity: 1;
-  transform: scale(1.3);
-}
-
-.canvas-resize-handle.handle-se {
-  right: 4px;
-  bottom: 4px;
-  cursor: se-resize;
-}
-
-/* Canvas Decorative Shape Accents */
-.canvas-decorative-shape {
-  cursor: move;
-  transition: box-shadow 0.2s ease;
-  user-select: none;
-}
-
-.canvas-decorative-shape:hover {
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25) !important;
-}
-
-.shape-controls-bar {
-  position: absolute;
-  top: 8px;
-  right: 8px;
+/* Background Color Control in Canvas Toolbar */
+.canvas-bg-picker-badge {
   display: flex;
-  gap: 4px;
   align-items: center;
-  background: rgba(15, 23, 42, 0.88);
-  backdrop-filter: blur(4px);
-  padding: 3px 6px;
-  border-radius: 20px;
-  opacity: 0;
-  transition: opacity 0.15s ease;
-  z-index: 25;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+  transition: background 0.15s ease;
 }
 
-.canvas-decorative-shape:hover .shape-controls-bar {
-  opacity: 1;
+.canvas-bg-picker-badge:hover {
+  background: rgba(255, 255, 255, 0.14);
 }
 
-.shape-controls-bar input[type="color"] {
+.canvas-bg-picker-badge input[type="color"] {
   width: 18px;
   height: 18px;
   border: none;
   border-radius: 50%;
   cursor: pointer;
+  padding: 0;
   background: none;
+}
+
+.canvas-bg-picker-badge span {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* -------------------------------------------------------------
+   SIMPLIFIED 1 TO 5 PHOTO SPREAD LAYOUTS
+   ------------------------------------------------------------- */
+
+/* 1 Photo: Full Bleed */
+.spread-viewport.layout-bleed-single {
+  display: block;
   padding: 0;
 }
 
-.shape-controls-bar button {
-  background: transparent;
-  border: none;
-  color: #fff;
-  cursor: pointer;
-  font-size: 0.75rem;
-  padding: 2px 4px;
-  border-radius: 4px;
-  transition: background 0.15s;
+.spread-viewport.layout-bleed-single .bleed-single-container {
+  width: 100%;
+  height: 540px;
+  position: relative;
 }
 
-.shape-controls-bar button:hover {
-  background: rgba(255, 255, 255, 0.2);
+/* 1 Photo: Centered Hero with Negative Space */
+.spread-viewport.layout-center-single {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3.5rem;
 }
 
-.shape-controls-bar button.btn-del:hover {
-  background: #ef4444;
+.spread-viewport.layout-center-single .center-single-frame {
+  width: 65%;
+  height: 440px;
 }
 
-.page-folio {
-  position: absolute;
-  bottom: 1.5rem;
-  font-size: 0.72rem;
-  font-family: var(--font-display);
-  letter-spacing: 0.15em;
-  opacity: 0.55;
-  text-transform: uppercase;
+/* 2 Photos: Diptych Columns */
+.spread-viewport.layout-diptych-equal {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5rem;
+  padding: 3.5rem 4rem;
 }
 
-.page-half.left .page-folio { left: 3.5rem; }
-.page-half.right .page-folio { right: 3.5rem; }
+.spread-viewport.layout-diptych-equal .masked-img-box {
+  height: 440px;
+}
+
+/* 2 Photos: Asymmetric (Hero Left + Offset Right) */
+.spread-viewport.layout-diptych-asym {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 3rem;
+  padding: 3.5rem 4rem;
+  align-items: center;
+}
+
+.spread-viewport.layout-diptych-asym .masked-img-box:first-child {
+  height: 440px;
+}
+
+.spread-viewport.layout-diptych-asym .masked-img-box:last-child {
+  height: 360px;
+}
+
+/* 3 Photos: Classic Triptych Spread (3 Columns) */
+.spread-viewport.layout-triptych-classic {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 2rem;
+  padding: 3.5rem 4rem;
+  align-items: center;
+}
+
+.spread-viewport.layout-triptych-classic .masked-img-box {
+  height: 430px;
+}
+
+/* 3 Photos: Hero Left + 2-Stack Right */
+.spread-viewport.layout-triptych-hero-left {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 2.5rem;
+  padding: 3.5rem 4rem;
+  align-items: center;
+}
+
+.spread-viewport.layout-triptych-hero-left .masked-img-box.hero {
+  height: 440px;
+}
+
+.spread-viewport.layout-triptych-hero-left .stack-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.spread-viewport.layout-triptych-hero-left .stack-col .masked-img-box {
+  height: 210px;
+}
+
+/* 3 Photos: 2-Stack Left + Hero Right */
+.spread-viewport.layout-triptych-hero-right {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 2.5rem;
+  padding: 3.5rem 4rem;
+  align-items: center;
+}
+
+.spread-viewport.layout-triptych-hero-right .stack-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.spread-viewport.layout-triptych-hero-right .stack-col .masked-img-box {
+  height: 210px;
+}
+
+.spread-viewport.layout-triptych-hero-right .masked-img-box.hero {
+  height: 440px;
+}
+
+/* 4 Photos: Balanced 2x2 Grid */
+.spread-viewport.layout-quad-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  padding: 3rem 4rem;
+  align-items: center;
+}
+
+.spread-viewport.layout-quad-grid .masked-img-box {
+  height: 215px;
+}
+
+/* 4 Photos: 2 Columns Side-by-Side */
+.spread-viewport.layout-quad-duo-stacks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5rem;
+  padding: 3rem 4rem;
+  align-items: center;
+}
+
+.spread-viewport.layout-quad-duo-stacks .col-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.spread-viewport.layout-quad-duo-stacks .col-pair .masked-img-box {
+  height: 215px;
+}
+
+/* 5 Photos: Magazine Feature (1 Large Hero Left + 4 Grid Right) */
+.spread-viewport.layout-penta-magazine {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 2rem;
+  padding: 3rem 4rem;
+  align-items: center;
+}
+
+.spread-viewport.layout-penta-magazine .penta-hero {
+  height: 450px;
+}
+
+.spread-viewport.layout-penta-magazine .penta-subgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.spread-viewport.layout-penta-magazine .penta-subgrid .masked-img-box {
+  height: 215px;
+}
+
+/* 5 Photos: Symmetric Mosaic (2 Left Stack + 1 Center Tall Hero + 2 Right Stack) */
+.spread-viewport.layout-penta-mosaic {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  gap: 1.5rem;
+  padding: 3rem 3.5rem;
+  align-items: center;
+}
+
+.spread-viewport.layout-penta-mosaic .penta-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.spread-viewport.layout-penta-mosaic .penta-stack .masked-img-box {
+  height: 215px;
+}
+
+.spread-viewport.layout-penta-mosaic .penta-center-hero {
+  height: 450px;
+}
+
+/* 5 Photos: Editorial 5 Columns Strip */
+.spread-viewport.layout-penta-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1rem;
+  padding: 3.5rem 3rem;
+  align-items: center;
+}
+
+/* NEW LAYOUT 1: 1 Photo • Offset Editorial Horizon */
+.spread-viewport.layout-single-horizon {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 3.5rem 5rem;
+}
+.spread-viewport.layout-single-horizon .masked-img-box {
+  width: 75%;
+  height: 420px;
+}
+
+/* NEW LAYOUT 2: 2 Photos • Split Spacing (1 Left Page, 1 Right Page) */
+.spread-viewport.layout-diptych-split-pages {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4rem 6rem;
+}
+.spread-viewport.layout-diptych-split-pages .masked-img-box {
+  width: 42%;
+  height: 420px;
+}
+
+/* NEW LAYOUT 3: 2 Photos • Stepped Hierarchy (Large Left + Small Offset Right) */
+.spread-viewport.layout-diptych-stepped {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 3.5rem;
+  padding: 3.5rem 4.5rem;
+  align-items: flex-end;
+}
+.spread-viewport.layout-diptych-stepped .masked-img-box:first-child {
+  height: 450px;
+}
+.spread-viewport.layout-diptych-stepped .masked-img-box:last-child {
+  height: 290px;
+  margin-bottom: 20px;
+}
+
+/* NEW LAYOUT 4: 3 Photos • Centered Hero with Flanking Duo */
+.spread-viewport.layout-triptych-flanked {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr 1fr;
+  gap: 1.75rem;
+  padding: 3rem 3.5rem;
+  align-items: center;
+}
+.spread-viewport.layout-triptych-flanked .masked-img-box {
+  height: 340px;
+}
+.spread-viewport.layout-triptych-flanked .masked-img-box.hero {
+  height: 460px;
+}
+
+/* NEW LAYOUT 5: 3 Photos • Overlapping Tri-Fold Spread */
+.spread-viewport.layout-triptych-overlap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 3.5rem 2rem;
+}
+
+/* NEW LAYOUT 6: 4 Photos • Alternating Editorial Diagonal Rhythm */
+.spread-viewport.layout-quad-staggered {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+  padding: 3.5rem 3.5rem;
+  align-items: center;
+}
+.spread-viewport.layout-quad-staggered .masked-img-box:nth-child(odd) {
+  height: 420px;
+  transform: translateY(-20px);
+}
+.spread-viewport.layout-quad-staggered .masked-img-box:nth-child(even) {
+  height: 420px;
+  transform: translateY(20px);
+}
+
+/* NEW LAYOUT 7: 5 Photos • Full Width Cinematic Strip */
+.spread-viewport.layout-penta-cinematic {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+  gap: 1rem;
+  padding: 3rem 3rem;
+  align-items: center;
+}
+.spread-viewport.layout-penta-cinematic .masked-img-box:first-child {
+  height: 450px;
+}
+.spread-viewport.layout-penta-cinematic .masked-img-box:not(:first-child) {
+  height: 410px;
+}
+
+/* NEW LAYOUT 8: 5 Photos • Gallery Salon (Center Feature + 4-Corner Satellite) */
+.spread-viewport.layout-penta-salon {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  gap: 1.5rem;
+  padding: 3rem 3rem;
+  align-items: center;
+}
+.spread-viewport.layout-penta-salon .penta-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.spread-viewport.layout-penta-salon .penta-side-col .masked-img-box {
+  height: 205px;
+}
+.spread-viewport.layout-penta-salon .penta-main-feature {
+  height: 450px;
+}
+
+.spread-viewport.layout-penta-strip .masked-img-box {
+  height: 430px;
+}
 
 /* Sets Grid (Museum) */
 .sets-grid {
