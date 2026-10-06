@@ -10,10 +10,12 @@ import urllib.parse
 from pathlib import Path
 
 PORT = 8080
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
+BASE_DIR = Path(__file__).resolve().parent.parent.parent.parent
 VIEWER_DIR = BASE_DIR / "viewer"
-IMAGES_DIR = BASE_DIR / "images" / "processed"
-CATALOG_PATH = BASE_DIR / "output" / "catalog.json"
+IMAGES_DIR = BASE_DIR / "images" / "exhibition_guru"
+if not IMAGES_DIR.exists():
+    IMAGES_DIR = BASE_DIR / "images" / "processed"
+CATALOG_PATH = BASE_DIR / "images" / "full_catalog.json"
 SAVED_SETS_JSON_PATH = BASE_DIR / "output" / "saved_sets.json"
 SAVED_SETS_CSV_PATH = BASE_DIR / "output" / "saved_sets.csv"
 SAVED_CANVASES_JSON_PATH = BASE_DIR / "output" / "saved_canvases.json"
@@ -21,6 +23,7 @@ SAVED_CANVASES_CSV_PATH = BASE_DIR / "output" / "saved_canvases.csv"
 SAVED_WALLS_JSON_PATH = BASE_DIR / "output" / "saved_exhibition_walls.json"
 SAVED_WALLS_CSV_PATH = BASE_DIR / "output" / "saved_exhibition_walls.csv"
 BOOKLET_METADATA_PATH = BASE_DIR / "output" / "booklet_content.json"
+COLOR_PRESETS_PATH = BASE_DIR / "presets" / "color_presets.json"
 
 
 def sync_saved_walls_to_csv(walls_list: list[dict]) -> None:
@@ -220,15 +223,47 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                 self.wfile.write(b"{}")
             return
 
+        if path == "/api/color_presets":
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            if COLOR_PRESETS_PATH.exists():
+                with open(COLOR_PRESETS_PATH, "rb") as f:
+                    self.wfile.write(f.read())
+            else:
+                self.wfile.write(b"{}")
+            return
+
         if path.startswith("/image/"):
             filename = urllib.parse.unquote(path[len("/image/"):])
-            file_path = IMAGES_DIR / filename
+            # Check thumbnails first, then processed
+            file_path = BASE_DIR / "images" / "thumbnails" / filename
+            if not (file_path.exists() and file_path.is_file()):
+                file_path = IMAGES_DIR / filename
+
             if file_path.exists() and file_path.is_file():
                 self.send_response(200)
                 self.send_header("Content-Type", "image/jpeg")
                 self.send_header("Cache-Control", "public, max-age=86400")
                 self.end_headers()
                 with open(file_path, "rb") as f:
+                    self.wfile.write(f.read())
+                return
+            else:
+                self.send_response(404)
+                self.end_headers()
+                return
+
+        if path.startswith("/download_pdf/"):
+            pdf_name = urllib.parse.unquote(path[len("/download_pdf/"):])
+            pdf_path = BASE_DIR / "output" / "pdf_booklets" / pdf_name
+            if pdf_path.exists() and pdf_path.is_file():
+                self.send_response(200)
+                self.send_header("Content-Type", "application/pdf")
+                self.send_header("Content-Disposition", f'attachment; filename="{pdf_name}"')
+                self.end_headers()
+                with open(pdf_path, "rb") as f:
                     self.wfile.write(f.read())
                 return
             else:
@@ -246,8 +281,47 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
 
         if path == "/api/saved_sets":
             SAVED_SETS_JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
+            import datetime
+            ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+            hist_dir = BASE_DIR / "output" / "history" / "saved_sets_history"
+            hist_dir.mkdir(parents=True, exist_ok=True)
+
+            # Audit removals against current on-disk state
+            try:
+                old_sets = []
+                if SAVED_SETS_JSON_PATH.exists():
+                    with open(SAVED_SETS_JSON_PATH, "r", encoding="utf-8") as f_old:
+                        old_sets = json.load(f_old)
+
+                new_sets = json.loads(body.decode("utf-8"))
+                new_ids = {s.get("id") for s in new_sets if isinstance(s, dict)}
+                
+                audit_file = BASE_DIR / "output" / "history" / "removals_audit.jsonl"
+                for old_s in old_sets:
+                    if isinstance(old_s, dict) and old_s.get("id") not in new_ids:
+                        audit_entry = {
+                            "timestamp": datetime.datetime.now().isoformat(),
+                            "type": "SET_REMOVED",
+                            "set_id": old_s.get("id"),
+                            "name": old_s.get("name"),
+                            "item": old_s
+                        }
+                        with open(audit_file, "a", encoding="utf-8") as af:
+                            af.write(json.dumps(audit_entry, ensure_ascii=False) + "\n")
+            except Exception as audit_err:
+                print("Error recording set removal audit:", audit_err)
+
+            # Write current state
             with open(SAVED_SETS_JSON_PATH, "wb") as f:
                 f.write(body)
+
+            # Auto-save timestamped historical backup snapshot
+            try:
+                with open(hist_dir / f"saved_sets_{ts}.json", "wb") as hf:
+                    hf.write(body)
+            except Exception as h_err:
+                print("Error saving historical snapshot:", h_err)
+
             # Sync to CSV
             try:
                 data = json.loads(body.decode("utf-8"))
@@ -265,8 +339,47 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
 
         if path == "/api/saved_canvases":
             SAVED_CANVASES_JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
+            import datetime
+            ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+            hist_dir = BASE_DIR / "output" / "history" / "saved_canvases_history"
+            hist_dir.mkdir(parents=True, exist_ok=True)
+
+            # Audit removals against current on-disk state
+            try:
+                old_canvases = []
+                if SAVED_CANVASES_JSON_PATH.exists():
+                    with open(SAVED_CANVASES_JSON_PATH, "r", encoding="utf-8") as f_old:
+                        old_canvases = json.load(f_old)
+
+                new_canvases = json.loads(body.decode("utf-8"))
+                new_ids = {c.get("id") for c in new_canvases if isinstance(c, dict)}
+
+                audit_file = BASE_DIR / "output" / "history" / "removals_audit.jsonl"
+                for old_c in old_canvases:
+                    if isinstance(old_c, dict) and old_c.get("id") not in new_ids:
+                        audit_entry = {
+                            "timestamp": datetime.datetime.now().isoformat(),
+                            "type": "CANVAS_REMOVED",
+                            "canvas_id": old_c.get("id"),
+                            "title": old_c.get("title"),
+                            "item": old_c
+                        }
+                        with open(audit_file, "a", encoding="utf-8") as af:
+                            af.write(json.dumps(audit_entry, ensure_ascii=False) + "\n")
+            except Exception as audit_err:
+                print("Error recording canvas removal audit:", audit_err)
+
+            # Write current state
             with open(SAVED_CANVASES_JSON_PATH, "wb") as f:
                 f.write(body)
+
+            # Auto-save timestamped historical backup snapshot
+            try:
+                with open(hist_dir / f"saved_canvases_{ts}.json", "wb") as hf:
+                    hf.write(body)
+            except Exception as h_err:
+                print("Error saving historical canvas snapshot:", h_err)
+
             # Sync to CSV
             try:
                 data = json.loads(body.decode("utf-8"))
@@ -301,6 +414,17 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
             self.wfile.write(b'{"status": "ok"}')
             return
 
+        if path == "/api/color_presets":
+            COLOR_PRESETS_PATH.parent.mkdir(parents=True, exist_ok=True)
+            with open(COLOR_PRESETS_PATH, "wb") as f:
+                f.write(body)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(b'{"status": "saved"}')
+            return
+
         if path == "/api/export_saved_canvases_folders":
             try:
                 data = json.loads(body.decode("utf-8"))
@@ -323,11 +447,20 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                             dst = c_dir / f"{(p_idx+1):02d}_{p_name}"
                             shutil.copy2(src, dst)
 
+                # Open folder in Windows File Explorer
+                try:
+                    subprocess.Popen(["explorer.exe", str(export_root.resolve())])
+                except Exception as ex:
+                    try:
+                        os.startfile(str(export_root))
+                    except Exception:
+                        pass
+
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Access-Control-Allow-Origin", "*")
                 self.end_headers()
-                self.wfile.write(b'{"status": "exported"}')
+                self.wfile.write(b'{"status": "exported", "path": "output/saved_booklet_canvases"}')
             except Exception as e:
                 self.send_response(500)
                 self.end_headers()
@@ -352,15 +485,180 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                             dst = set_dir / f"{(idx+1):02d}_{fname}"
                             shutil.copy2(src, dst)
 
+                # Open folder in Windows File Explorer
+                try:
+                    subprocess.Popen(["explorer.exe", str(export_root.resolve())])
+                except Exception as ex:
+                    try:
+                        os.startfile(str(export_root))
+                    except Exception:
+                        pass
+
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Access-Control-Allow-Origin", "*")
                 self.end_headers()
-                self.wfile.write(b'{"status": "exported"}')
+                self.wfile.write(b'{"status": "exported", "path": "output/saved_exhibition_sets"}')
             except Exception as e:
                 self.send_response(500)
                 self.end_headers()
                 self.wfile.write(str(e).encode("utf-8"))
+            return
+
+        if path == "/api/open_folder":
+            try:
+                data = json.loads(body.decode("utf-8"))
+                ftype = data.get("type", "saved_sets")
+                if ftype == "saved_canvases":
+                    target_dir = BASE_DIR / "output" / "saved_booklet_canvases"
+                elif ftype == "saved_sets":
+                    target_dir = BASE_DIR / "output" / "saved_exhibition_sets"
+                else:
+                    target_dir = BASE_DIR / "output"
+
+                target_dir.mkdir(parents=True, exist_ok=True)
+                target_str = str(target_dir.resolve())
+                
+                try:
+                    # Windows cmd start is the most reliable way to invoke default file explorer in desktop session
+                    subprocess.Popen(f'explorer.exe "{target_str}"', shell=True)
+                except Exception:
+                    try:
+                        os.startfile(target_str)
+                    except Exception:
+                        pass
+
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.end_headers()
+                self.wfile.write(json.dumps({"status": "opened", "path": target_str}).encode("utf-8"))
+            except Exception as e:
+                self.send_response(500)
+                self.end_headers()
+                self.wfile.write(str(e).encode("utf-8"))
+            return
+
+        if path == "/api/export_canvases_pdf":
+            try:
+                from PIL import Image, ImageDraw, ImageFont, ImageColor
+
+                data = json.loads(body.decode("utf-8"))
+                canvases = data.get("canvases", [])
+                pdf_title = data.get("title", "booklet")
+                safe_title = "".join(c for c in pdf_title if c.isalnum() or c in (" ", "_", "-")).strip() or "booklet"
+
+                pdf_dir = BASE_DIR / "output" / "pdf_booklets"
+                pdf_dir.mkdir(parents=True, exist_ok=True)
+                pdf_path = pdf_dir / f"{safe_title}.pdf"
+
+                # Tablet Landscape Canvas Dimensions: 2400 x 1500 (16:10 / 16:9 friendly spread)
+                CANVAS_W, CANVAS_H = 2400, 1500
+                pages = []
+
+                for c in canvases:
+                    bg_color_str = c.get("bgColor") or "#F4F1EA"
+                    try:
+                        bg_rgb = ImageColor.getrgb(bg_color_str)
+                    except Exception:
+                        bg_rgb = (244, 241, 234)
+
+                    page = Image.new("RGB", (CANVAS_W, CANVAS_H), bg_rgb)
+                    draw = ImageDraw.Draw(page)
+
+                    # Center fold seam
+                    draw.line([(CANVAS_W // 2, 0), (CANVAS_W // 2, CANVAS_H)], fill=(0, 0, 0, 30), width=2)
+
+                    imgs = c.get("images", [])
+                    layout = c.get("layoutMode", "hero-duo")
+
+                    # Helper to composite a photo into a box
+                    def place_photo(fname, box_x, box_y, box_w, box_h, f_data=None):
+                        src = IMAGES_DIR / fname
+                        if not src.exists():
+                            src = BASE_DIR / "images" / "thumbnails" / fname
+                        if not src.exists():
+                            return
+
+                        try:
+                            with Image.open(src) as im:
+                                im = im.convert("RGB")
+                                if f_data and f_data.get("rotation"):
+                                    # Counter-clockwise rotation in PIL
+                                    im = im.rotate(-f_data["rotation"], expand=True)
+
+                                # Calculate cover size
+                                im_w, im_h = im.size
+                                scale = max(box_w / im_w, box_h / im_h)
+                                if f_data and f_data.get("scale"):
+                                    scale *= max(1.0, float(f_data["scale"]))
+
+                                nw, nh = int(im_w * scale), int(im_h * scale)
+                                im_resized = im.resize((nw, nh), Image.Resampling.LANCZOS)
+
+                                # Center crop with f_data offset
+                                cx = (nw - box_w) // 2
+                                cy = (nh - box_h) // 2
+                                if f_data:
+                                    cx -= int(f_data.get("x", 0) * (box_w / 400.0))
+                                    cy -= int(f_data.get("y", 0) * (box_h / 250.0))
+                                cx = max(0, min(nw - box_w, cx))
+                                cy = max(0, min(nh - box_h, cy))
+
+                                crop_box = (cx, cy, cx + box_w, cy + box_h)
+                                cropped = im_resized.crop(crop_box)
+                                page.paste(cropped, (box_x, box_y))
+                        except Exception as p_err:
+                            print(f"Error placing photo {fname}: {p_err}")
+
+                    framing = c.get("framing", {})
+                    # Layout compositions
+                    if layout == "bleed-double" and len(imgs) > 0:
+                        place_photo(imgs[0], 0, 0, CANVAS_W, CANVAS_H, framing.get("img_0"))
+                    elif layout == "grid-four" and len(imgs) >= 4:
+                        # 2 on left, 2 on right
+                        lw, lh = 960, 560
+                        gap = 50
+                        # Left page
+                        place_photo(imgs[0], 120, 150, lw, lh, framing.get("img_0"))
+                        place_photo(imgs[1], 120, 150 + lh + gap, lw, lh, framing.get("img_1"))
+                        # Right page
+                        place_photo(imgs[2], CANVAS_W // 2 + 120, 150, lw, lh, framing.get("img_2"))
+                        place_photo(imgs[3], CANVAS_W // 2 + 120, 150 + lh + gap, lw, lh, framing.get("img_3"))
+                    else:
+                        # hero-duo / default: Hero on left, stack-2 on right
+                        if len(imgs) > 0:
+                            place_photo(imgs[0], 120, 350, 960, 900, framing.get("img_0"))
+                        if len(imgs) > 1:
+                            place_photo(imgs[1], CANVAS_W // 2 + 120, 150, 960, 560, framing.get("img_1"))
+                        if len(imgs) > 2:
+                            place_photo(imgs[2], CANVAS_W // 2 + 120, 150 + 560 + 50, 960, 560, framing.get("img_2"))
+
+                    pages.append(page)
+
+                if pages:
+                    # Save multi-page PDF
+                    pages[0].save(
+                        str(pdf_path),
+                        "PDF",
+                        resolution=150.0,
+                        save_all=True,
+                        append_images=pages[1:] if len(pages) > 1 else [],
+                    )
+
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "status": "ok",
+                    "pdf_url": f"/download_pdf/{urllib.parse.quote(safe_title)}.pdf",
+                    "file_path": str(pdf_path)
+                }).encode("utf-8"))
+            except Exception as e:
+                self.send_response(500)
+                self.end_headers()
+                self.wfile.write(json.dumps({"status": "error", "error": str(e)}).encode("utf-8"))
             return
 
         if path == "/api/booklet_content":
@@ -408,9 +706,14 @@ def run_server(port: int = PORT):
             print("\nShutting down server.")
 
 
-if __name__ == "__main__":
+def main():
     import argparse
     parser = argparse.ArgumentParser(description="Expo Viewer Server")
     parser.add_argument("--port", type=int, default=PORT, help="Port to listen on")
     args = parser.parse_args()
     run_server(args.port)
+
+
+if __name__ == "__main__":
+    main()
+

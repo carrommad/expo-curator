@@ -10,8 +10,8 @@ import numpy as np
 import pandas as pd
 from tqdm import tqdm
 
-from expo.color import extract_color_features
-from expo.shapes import extract_shape_features
+from expo.shared.color import extract_color_features
+from expo.shared.shapes import extract_shape_features
 
 SUPPORTED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tiff"}
 
@@ -107,7 +107,9 @@ def run_pipeline(
     tags_manifest = load_tags_manifest(tags_manifest_path)
 
     # 3. Load existing catalog to support incremental analysis
-    catalog_json_path = output_dir / "catalog.json"
+    catalog_json_path = images_base / "full_catalog.json"
+    if not catalog_json_path.exists():
+        catalog_json_path = output_dir / "catalog.json"
     existing_records = {}
     if catalog_json_path.exists():
         try:
@@ -168,13 +170,13 @@ def run_pipeline(
     df["book_sequence_index"] = df.index + 1
 
     # Save Catalog CSV and JSON
-    csv_path = output_dir / "catalog.csv"
-    json_path = output_dir / "catalog.json"
+    csv_path = images_base / "full_catalog.csv"
+    json_path = images_base / "full_catalog.json"
     df.to_csv(csv_path, index=False)
 
     records = df.to_dict(orient="records")
     with open(json_path, "w", encoding="utf-8") as f:
-        json.dump(records, f, indent=2)
+        json.dump(records, f, indent=2, ensure_ascii=False)
 
     print(f"Updated catalog saved to {csv_path} and {json_path}")
 

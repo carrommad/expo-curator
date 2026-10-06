@@ -1,0 +1,102 @@
+{
+  "tone": {
+    "name": "Auto Tone (Punchy Stretch)",
+    "description": "Aggressive dynamic range stretch (2% black/white clip) with boosted contrast",
+    "black_percentile": 0.02,
+    "white_percentile": 0.98,
+    "contrast": 118,
+    "saturation": 108
+  },
+  "color": {
+    "name": "Auto Balance (Strong Cast Neutralizer)",
+    "description": "Aggressive Gray-World White Balance Neutralizer",
+    "strength": 0.85,
+    "contrast": 105,
+    "saturation": 110
+  },
+  "punch": {
+    "name": "Film S-Curve (Rich Contrast)",
+    "description": "Punchy filmic editorial look with deep shadows, lifted highlights, and rich saturation",
+    "contrast": 125,
+    "saturation": 118,
+    "gamma": 0.94,
+    "curves": {
+      "master": [
+        { "x": 0, "y": 0.02 },
+        { "x": 0.22, "y": 0.12 },
+        { "x": 0.50, "y": 0.50 },
+        { "x": 0.78, "y": 0.90 },
+        { "x": 1, "y": 0.99 }
+      ]
+    }
+  },
+  "custom_1": {
+    "name": "Custom 1 (Warm Analog)",
+    "description": "Warm analog tone, shadow lift, and emerald highlights",
+    "brightness": 102,
+    "contrast": 116,
+    "saturation": 112,
+    "warmth": 12,
+    "tint": -4,
+    "gamma": 0.96,
+    "curves": {
+      "master": [
+        { "x": 0, "y": 0.04 },
+        { "x": 0.24, "y": 0.16 },
+        { "x": 0.50, "y": 0.51 },
+        { "x": 0.76, "y": 0.88 },
+        { "x": 1, "y": 0.98 }
+      ],
+      "red": [
+        { "x": 0, "y": 0 },
+        { "x": 0.3, "y": 0.32 },
+        { "x": 0.7, "y": 0.73 },
+        { "x": 1, "y": 1 }
+      ],
+      "blue": [
+        { "x": 0, "y": 0.02 },
+        { "x": 0.3, "y": 0.27 },
+        { "x": 0.7, "y": 0.68 },
+        { "x": 1, "y": 0.96 }
+      ]
+    }
+  },
+  "custom_2": {
+    "name": "Custom 2 (Nordic Cool)",
+    "description": "Crisp cool highlights, deep blacks, high clarity",
+    "brightness": 100,
+    "contrast": 120,
+    "saturation": 106,
+    "warmth": -10,
+    "tint": 2,
+    "gamma": 0.95,
+    "curves": {
+      "master": [
+        { "x": 0, "y": 0.01 },
+        { "x": 0.25, "y": 0.15 },
+        { "x": 0.50, "y": 0.50 },
+        { "x": 0.75, "y": 0.88 },
+        { "x": 1, "y": 1 }
+      ]
+    }
+  },
+  "custom_3": {
+    "name": "Custom 3 (High Dynamic Pop)",
+    "description": "Lifted midtones and vibrant saturation for exhibition prints",
+    "brightness": 105,
+    "contrast": 115,
+    "saturation": 122,
+    "warmth": 4,
+    "tint": 0,
+    "gamma": 1.02,
+    "curves": {
+      "master": [
+        { "x": 0, "y": 0.03 },
+        { "x": 0.25, "y": 0.22 },
+        { "x": 0.50, "y": 0.56 },
+        { "x": 0.75, "y": 0.86 },
+        { "x": 1, "y": 0.98 }
+      ]
+    }
+  }
+}
