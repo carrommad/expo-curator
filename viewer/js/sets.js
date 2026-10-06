@@ -221,7 +221,7 @@ function renderSetsUI() {
               <button class="action-icon-btn" title="Rotate 90 degrees" onclick="rotatePhotoInSet(${setIndex}, ${imgIdx})">↻</button>
               <button class="action-icon-btn" title="Swap random harmonious photo" onclick="swapPhotoInSet(${setIndex}, ${imgIdx})">⇄</button>
               <button class="action-icon-btn" title="Choose specific photo from gallery" onclick="openPickerForSetPhoto(${setIndex}, ${imgIdx})">⊞</button>
-              <button class="action-icon-btn" title="Exclude photo" onclick="excludePhoto('${img.file_name}')">✕</button>
+              <button class="action-icon-btn action-icon-btn-danger" title="Exclude photo" onclick="excludePhoto('${img.file_name}')">✕</button>
             </div>
             <div class="photo-meta-bar">
               <span>${img.file_name}</span>
@@ -332,7 +332,7 @@ function renderSavedSetsUI() {
             <button class="action-icon-btn" title="Rotate 90 degrees" onclick="rotatePhotoInSavedSet(${sIdx}, ${imgIdx})">↻</button>
             <button class="action-icon-btn" title="Swap random harmonious photo" onclick="swapPhotoInSavedSet(${sIdx}, ${imgIdx})">⇄</button>
             <button class="action-icon-btn" title="Choose specific photo from gallery" onclick="openPickerForSavedSet(${sIdx}, ${imgIdx})">⊞</button>
-            <button class="action-icon-btn" title="Delete photo from set" onclick="removePhotoFromSavedSet(${sIdx}, ${imgIdx})">✕</button>
+            <button class="action-icon-btn action-icon-btn-danger" title="Delete photo from set" onclick="removePhotoFromSavedSet(${sIdx}, ${imgIdx})">✕</button>
           </div>
           <div class="photo-meta-bar"><span>${img.file_name}</span><span>${img.color_bucket}</span></div>
         </div>
@@ -530,8 +530,142 @@ function exportSavedSetsJson() {
 }
 
 function excludePhoto(filename) {
+  if (!confirm(`Are you sure you want to exclude "${filename}" from generated photo sets?\n\nIt will not appear in generated compositions until excluded photos are cleared.`)) {
+    return;
+  }
   excludedFilenames.add(filename);
   generateSets();
+}
+
+function reorderPhotoInSet(setIndex, imgIdx, direction) {
+  const set = currentSets[setIndex];
+  if (!set || !set.images) return;
+  const targetIdx = imgIdx + direction;
+  if (targetIdx < 0 || targetIdx >= set.images.length) return;
+
+  const temp = set.images[imgIdx];
+  set.images[imgIdx] = set.images[targetIdx];
+  set.images[targetIdx] = temp;
+
+  if (set.slotFilters) {
+    const filterTemp = set.slotFilters[imgIdx];
+    set.slotFilters[imgIdx] = set.slotFilters[targetIdx];
+    set.slotFilters[targetIdx] = filterTemp;
+  }
+
+  renderSetsUI();
+}
+
+function rotatePhotoInSet(setIndex, imgIdx) {
+  const set = currentSets[setIndex];
+  if (!set || !set.images || !set.images[imgIdx]) return;
+  const img = set.images[imgIdx];
+  img.rotation = ((img.rotation || 0) + 90) % 360;
+  renderSetsUI();
+}
+
+function openPickerForSetPhoto(setIndex, imgIdx) {
+  const modal = document.getElementById("detailModal");
+  const body = document.getElementById("modalBody");
+
+  let pickerHtml = `
+    <div style="display:flex;flex-direction:column;gap:1rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>Select Photo for Position ${imgIdx + 1}</h3>
+        <input type="text" id="modalPickerSearch" placeholder="Search filenames/colors..." style="background:rgba(0,0,0,0.4);border:1px solid var(--border-subtle);color:#fff;padding:0.4rem 0.8rem;border-radius:4px;" oninput="filterModalPickerForSet(${setIndex}, ${imgIdx})" />
+      </div>
+      <div id="modalPickerGrid" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(130px, 1fr));gap:0.75rem;max-height:60vh;overflow-y:auto;padding:0.5rem 0;">
+  `;
+
+  catalogData.slice(0, 150).forEach(d => {
+    pickerHtml += `
+      <div class="gallery-item" style="cursor:pointer;" onclick="selectPhotoForSet(${setIndex}, ${imgIdx}, '${d.file_name}')">
+        <img src="/image/${encodeURIComponent(d.file_name)}" loading="lazy" style="aspect-ratio:4/3;object-fit:cover;width:100%;" />
+        <div style="font-size:0.7rem;padding:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${d.file_name}</div>
+      </div>
+    `;
+  });
+
+  pickerHtml += `</div></div>`;
+  body.innerHTML = pickerHtml;
+  modal.classList.add("active");
+}
+
+function filterModalPickerForSet(setIndex, imgIdx) {
+  const q = document.getElementById("modalPickerSearch").value.toLowerCase();
+  const grid = document.getElementById("modalPickerGrid");
+  const filtered = catalogData.filter(d => d.file_name.toLowerCase().includes(q) || (d.color_bucket && d.color_bucket.toLowerCase().includes(q)));
+
+  grid.innerHTML = filtered.slice(0, 150).map(d => `
+    <div class="gallery-item" style="cursor:pointer;" onclick="selectPhotoForSet(${setIndex}, ${imgIdx}, '${d.file_name}')">
+      <img src="/image/${encodeURIComponent(d.file_name)}" loading="lazy" style="aspect-ratio:4/3;object-fit:cover;width:100%;" />
+      <div style="font-size:0.7rem;padding:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${d.file_name}</div>
+    </div>
+  `).join("");
+}
+
+function selectPhotoForSet(setIndex, imgIdx, fileName) {
+  const targetImg = catalogData.find(d => d.file_name === fileName);
+  if (targetImg && currentSets[setIndex]) {
+    currentSets[setIndex].images[imgIdx] = targetImg;
+    closeModal();
+    renderSetsUI();
+  }
+}
+
+async function reorderPhotoInSavedSet(setIdx, imgIdx, direction) {
+  const set = savedSets[setIdx];
+  if (!set || !set.images) return;
+  const targetIdx = imgIdx + direction;
+  if (targetIdx < 0 || targetIdx >= set.images.length) return;
+
+  const temp = set.images[imgIdx];
+  set.images[imgIdx] = set.images[targetIdx];
+  set.images[targetIdx] = temp;
+
+  await fetch("/api/saved_sets", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(savedSets, null, 2)
+  });
+
+  renderSavedSetsUI();
+}
+
+async function rotatePhotoInSavedSet(setIdx, imgIdx) {
+  const set = savedSets[setIdx];
+  if (!set || !set.images || !set.images[imgIdx]) return;
+  const img = set.images[imgIdx];
+  img.rotation = ((img.rotation || 0) + 90) % 360;
+
+  await fetch("/api/saved_sets", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(savedSets, null, 2)
+  });
+
+  renderSavedSetsUI();
+}
+
+async function removePhotoFromSavedSet(setIdx, imgIdx) {
+  const set = savedSets[setIdx];
+  if (!set || !set.images) return;
+  const img = set.images[imgIdx];
+  const name = img ? img.file_name : `Photo #${imgIdx + 1}`;
+  if (!confirm(`Are you sure you want to delete "${name}" from this saved set?`)) {
+    return;
+  }
+  set.images.splice(imgIdx, 1);
+  if (set.images.length === 0) {
+    savedSets.splice(setIdx, 1);
+  }
+  await fetch("/api/saved_sets", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(savedSets, null, 2)
+  });
+  renderStats();
+  renderSavedSetsUI();
 }
 
 function clearExcluded() {

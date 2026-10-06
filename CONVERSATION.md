@@ -1,6 +1,10 @@
 # Project Start
 > **Target:** c:/Users/cromero/Desktop/expo (branch: simplified-booklet)
 
+- 2026-10-07T00:32:00+02:00: Started Expo Curator backend viewer server on port 8085; verified HTTP 200 response on localhost:8085. Status: Done.
+
+- 2026-10-07T00:30:00+02:00: Fixed photo action buttons (reorder left/right, 90-deg rotate, harmonious swap, gallery picker modal) across Generated and Saved Sets; added deletion/exclusion confirmation prompts; bumped cache buster to v=20261007a. Status: Done.
+
 - 2026-10-06T21:34:00+02:00: Documented 3D exhibition wall trials, technical findings, and WebGL recommendations in README.md; removed docs/ and pushed to simplified-booklet. Status: Done.
 
 - 2026-10-06T21:32:00+02:00: Reverted 3D exhibition wall experiment commits (e9f9953, 2f0c389, b577c47) back to clean commit a17cd94 and force-pushed simplified-booklet branch per user request. Status: Done.
