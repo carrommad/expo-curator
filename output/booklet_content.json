@@ -1,6 +1,6 @@
 {
   "typography": {
-    "fontFamilyTitle": "'Space Grotesk', sans-serif",
+    "fontFamilyTitle": "'Cinzel', serif",
     "fontFamilyBody": "'Plus Jakarta Sans', sans-serif",
     "titleTracking": "0.15em",
     "titleCase": "uppercase",
@@ -30,7 +30,7 @@
           "x": -62,
           "y": 56,
           "scale": 1,
-          "rotation": 180
+          "rotation": 0
         },
         "img_1": {
           "x": 0,
@@ -46,7 +46,7 @@
       "saved_at": "2026-10-05T22:19:08.380Z"
     },
     {
-      "id": "canvas_2_1791245914153",
+      "id": "canvas_2_1791246931161",
       "title": "OPEN SPREAD 03-04",
       "pageNumberLeft": 3,
       "pageNumberRight": 4,
@@ -65,7 +65,7 @@
       "framing": {}
     },
     {
-      "id": "canvas_3_1791245914153",
+      "id": "canvas_3_1791246931161",
       "title": "OPEN SPREAD 05-06",
       "pageNumberLeft": 5,
       "pageNumberRight": 6,
@@ -84,7 +84,7 @@
       "framing": {}
     },
     {
-      "id": "canvas_4_1791245914153",
+      "id": "canvas_4_1791246931161",
       "title": "OPEN SPREAD 07-08",
       "pageNumberLeft": 7,
       "pageNumberRight": 8,
@@ -103,7 +103,7 @@
       "framing": {}
     },
     {
-      "id": "canvas_5_1791245914153",
+      "id": "canvas_5_1791246931161",
       "title": "OPEN SPREAD 09-10",
       "pageNumberLeft": 9,
       "pageNumberRight": 10,

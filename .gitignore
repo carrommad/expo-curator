@@ -9,7 +9,12 @@ build/
 .pytest_cache/
 
 # Image binaries, assets, and backups (DO NOT COMMIT)
-images/
+images/*
+!images/full_catalog.json
+!images/full_catalog.csv
+!images/catalogs/
+images/catalogs/*
+!images/catalogs/*.json
 images_backup/
 output/book_sequence/
 output/saved_booklet_canvases/
