@@ -18,12 +18,17 @@
     ],
     "framing": {
       "img_2": {
-        "x": 0,
-        "y": 0,
+        "x": -62,
+        "y": 56,
         "scale": 1,
-        "rotation": 180
+        "rotation": 0
       },
       "img_1": {
+        "x": 0,
+        "y": 0,
+        "scale": 1
+      },
+      "img_0": {
         "x": 0,
         "y": 0,
         "scale": 1

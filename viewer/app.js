@@ -1609,13 +1609,13 @@ function initCharts() {
     }
   });
 
-  const tagList = ["all_filtered", "selection", "fidel", "mini"];
+  const tagList = ["filtered", "selection", "fidel", "mini"];
   const tagCounts = tagList.map(t => catalogData.filter(d => d.tags && d.tags.includes(t)).length);
 
   new Chart(document.getElementById("tagsChart"), {
     type: "bar",
     data: {
-      labels: ["All Filtered", "Selection", "Fidel", "Mini"],
+      labels: ["Filtered", "Selection", "Fidel", "Mini"],
       datasets: [{ label: "Tagged Photos", data: tagCounts, backgroundColor: "#f59e0b", borderRadius: 6 }]
     },
     options: {
@@ -1795,21 +1795,40 @@ function openExhibitionWallForSet(sourceType, index) {
       };
     });
 
-    totalSpan -= 50;
-    let curX = Math.max(100, Math.round((2400 - totalSpan) / 2));
+    totalSpan -= 40;
+    // Compute container viewport bounds or fallback to standard 1400x700
+    const vp = document.getElementById("exhibitionWallViewport");
+    const boardW = vp && vp.clientWidth > 400 ? vp.clientWidth : 1400;
+    const boardH = vp && vp.clientHeight > 300 ? vp.clientHeight : 720;
 
+    // Scale down photos if totalSpan exceeds 85% of board width
+    const maxAvailableWidth = boardW * 0.85;
+    let scaleRatio = 1.0;
+    if (totalSpan > maxAvailableWidth) {
+      scaleRatio = maxAvailableWidth / totalSpan;
+    }
+
+    let adjustedTotalSpan = 0;
+    items.forEach(item => {
+      item.width = Math.round(item.width * scaleRatio);
+      item.height = Math.round(item.height * scaleRatio);
+      adjustedTotalSpan += item.width + Math.round(40 * scaleRatio);
+    });
+    adjustedTotalSpan -= Math.round(40 * scaleRatio);
+
+    let curX = Math.max(40, Math.round((boardW - adjustedTotalSpan) / 2));
     items.forEach((item) => {
       item.x = curX;
-      item.y = Math.round((1200 - item.height) / 2);
-      curX += item.width + 50;
+      item.y = Math.round((boardH - item.height) / 2);
+      curX += item.width + Math.round(40 * scaleRatio);
     });
 
     activeWallConfig = {
       id: "wall_" + Date.now(),
       setName: setName,
       bgColor: "#E8E5DF",
-      wallWidth: 2400,
-      wallHeight: 1200,
+      wallWidth: boardW,
+      wallHeight: boardH,
       items: items
     };
   }
@@ -1845,8 +1864,10 @@ function selectWallItem(idx) {
   if (item && controlsEl) {
     controlsEl.style.display = "flex";
     if (hintEl) hintEl.style.display = "none";
-    document.getElementById("selectedImageLabel").textContent = `PHOTO #${idx + 1} (${item.file_name})`;
-    document.getElementById("selectedImageShape").value = item.shape || "rectangle";
+    document.getElementById("selectedImageLabel").textContent = `PHOTO #${idx + 1}`;
+    if (document.getElementById("selectedImageShape")) {
+      document.getElementById("selectedImageShape").value = item.shape || "rectangle";
+    }
   } else if (controlsEl) {
     controlsEl.style.display = "none";
     if (hintEl) hintEl.style.display = "block";
@@ -1865,35 +1886,36 @@ function applyShapeToSelected(shape) {
   }
 }
 
-function applyRotateToSelected() {
-  if (selectedWallItemIdx !== null && activeWallConfig.items[selectedWallItemIdx]) {
-    const item = activeWallConfig.items[selectedWallItemIdx];
-    item.rotation = ((item.rotation || 0) + 90) % 360;
-    renderWallBoard();
-  }
-}
+function applyStandardSizeToSelected(sizeKey) {
+  if (selectedWallItemIdx === null || !activeWallConfig.items[selectedWallItemIdx]) return;
+  const item = activeWallConfig.items[selectedWallItemIdx];
+  const catItem = catalogData.find(c => c.file_name === item.file_name);
+  const isPortrait = catItem ? catItem.orientation === "portrait" : false;
 
-function applyScaleToSelected(factor) {
-  if (selectedWallItemIdx !== null && activeWallConfig.items[selectedWallItemIdx]) {
-    const item = activeWallConfig.items[selectedWallItemIdx];
-    item.width = Math.max(140, Math.min(1200, Math.round(item.width * factor)));
-    item.height = Math.max(100, Math.min(900, Math.round(item.height * factor)));
-    renderWallBoard();
-  }
+  // Proportional standard sizes fitted cleanly to wall
+  const sizeMap = {
+    "natural": isPortrait ? { w: 200, h: 300 } : { w: 300, h: 200 },
+    "20x20": { w: 220, h: 220 },
+    "30x20": isPortrait ? { w: 180, h: 270 } : { w: 270, h: 180 },
+    "40x30": isPortrait ? { w: 210, h: 280 } : { w: 280, h: 210 },
+    "50x40": isPortrait ? { w: 220, h: 275 } : { w: 275, h: 220 },
+    "60x45": isPortrait ? { w: 240, h: 320 } : { w: 320, h: 240 },
+    "70x50": isPortrait ? { w: 250, h: 350 } : { w: 350, h: 250 },
+    "60x30": isPortrait ? { w: 160, h: 320 } : { w: 320, h: 160 },
+    "90x30": isPortrait ? { w: 130, h: 390 } : { w: 390, h: 130 }
+  };
+
+  const dim = sizeMap[sizeKey] || sizeMap["natural"];
+  item.width = dim.w;
+  item.height = dim.h;
+  item.cropZoom = 1.0;
+  item.cropX = 0;
+  item.cropY = 0;
+  renderWallBoard();
 }
 
 function resetSelectedToNaturalSize() {
-  if (selectedWallItemIdx !== null && activeWallConfig.items[selectedWallItemIdx]) {
-    const item = activeWallConfig.items[selectedWallItemIdx];
-    const catItem = catalogData.find(c => c.file_name === item.file_name);
-    const isPortrait = catItem ? catItem.orientation === "portrait" : false;
-    item.width = isPortrait ? 300 : 450;
-    item.height = isPortrait ? 450 : 300;
-    item.cropZoom = 1.0;
-    item.cropX = 0;
-    item.cropY = 0;
-    renderWallBoard();
-  }
+  applyStandardSizeToSelected("natural");
 }
 
 function applyCropZoomToSelected(delta) {
@@ -1922,23 +1944,40 @@ function resetWallArrangement() {
   activeWallConfig.items.forEach(item => {
     const catItem = catalogData.find(c => c.file_name === item.file_name);
     const isPortrait = catItem ? catItem.orientation === "portrait" : false;
-    item.width = isPortrait ? 280 : 420;
-    item.height = isPortrait ? 420 : 280;
+    item.width = isPortrait ? 220 : 330;
+    item.height = isPortrait ? 330 : 220;
     item.shape = "rectangle";
     item.rotation = 0;
     item.cropZoom = 1.0;
     item.cropX = 0;
     item.cropY = 0;
-    totalSpan += item.width + 50;
+    totalSpan += item.width + 40;
   });
 
-  totalSpan -= 50;
-  let curX = Math.max(100, Math.round((2400 - totalSpan) / 2));
+  totalSpan -= 40;
+  const vp = document.getElementById("exhibitionWallViewport");
+  const boardW = vp && vp.clientWidth > 400 ? vp.clientWidth : 1400;
+  const boardH = vp && vp.clientHeight > 300 ? vp.clientHeight : 720;
 
+  const maxAvailableWidth = boardW * 0.85;
+  let scaleRatio = 1.0;
+  if (totalSpan > maxAvailableWidth) {
+    scaleRatio = maxAvailableWidth / totalSpan;
+  }
+
+  let adjustedTotalSpan = 0;
   activeWallConfig.items.forEach(item => {
+    item.width = Math.round(item.width * scaleRatio);
+    item.height = Math.round(item.height * scaleRatio);
+    adjustedTotalSpan += item.width + Math.round(40 * scaleRatio);
+  });
+  adjustedTotalSpan -= Math.round(40 * scaleRatio);
+
+  let curX = Math.max(40, Math.round((boardW - adjustedTotalSpan) / 2));
+  activeWallConfig.items.forEach((item) => {
     item.x = curX;
-    item.y = Math.round((1200 - item.height) / 2);
-    curX += item.width + 50;
+    item.y = Math.round((boardH - item.height) / 2);
+    curX += item.width + Math.round(40 * scaleRatio);
   });
 
   renderWallBoard();
@@ -2063,8 +2102,10 @@ function initDragWallItem(e, idx, node) {
   function onMouseMove(moveEvent) {
     const dx = moveEvent.clientX - startMouseX;
     const dy = moveEvent.clientY - startMouseY;
-    item.x = Math.max(0, Math.min(2400 - item.width, Math.round(startX + dx)));
-    item.y = Math.max(0, Math.min(1200 - item.height, Math.round(startY + dy)));
+    const maxW = (activeWallConfig.wallWidth || 1400) - item.width;
+    const maxH = (activeWallConfig.wallHeight || 720) - item.height;
+    item.x = Math.max(0, Math.min(Math.max(0, maxW), Math.round(startX + dx)));
+    item.y = Math.max(0, Math.min(Math.max(0, maxH), Math.round(startY + dy)));
     node.style.left = `${item.x}px`;
     node.style.top = `${item.y}px`;
   }

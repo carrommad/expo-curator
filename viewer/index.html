@@ -226,7 +226,7 @@
           <div class="chart-card">
             <div class="chart-header">
               <h3>Tag Overlap Breakdown</h3>
-              <p>Selection, Fidel, Mini, and All Filtered collections</p>
+              <p>Selection, Fidel, Mini, and Filtered collections</p>
             </div>
             <div class="chart-wrapper">
               <canvas id="tagsChart"></canvas>
@@ -325,38 +325,43 @@
 
             <!-- Selected Image Controls (Dynamic) -->
             <div id="selectedImageControls" class="wall-selected-controls" style="display:none;">
-              <span id="selectedImageLabel" class="selected-img-tag">Photo Selected</span>
+              <span id="selectedImageLabel" class="selected-img-tag">Photo</span>
               
               <div class="wall-tool-item">
-                <label>Shape:</label>
-                <select id="selectedImageShape" onchange="applyShapeToSelected(this.value)">
-                  <option value="rectangle">Rectangle</option>
-                  <option value="arch">Arch Vault</option>
-                  <option value="circle">Circle</option>
-                  <option value="oval">Oval</option>
-                  <option value="pill">Stadium / Pill</option>
-                  <option value="hexagon">Hexagon</option>
-                  <option value="soft">Soft (24px)</option>
+                <label>Sizes:</label>
+                <select id="selectedImageStandardSize" onchange="applyStandardSizeToSelected(this.value)">
+                  <option value="natural">Original 1:1</option>
+                  <option value="20x20">20 × 20 cm (1:1)</option>
+                  <option value="30x20">30 × 20 cm (3:2)</option>
+                  <option value="40x30">40 × 30 cm (4:3)</option>
+                  <option value="50x40">50 × 40 cm (5:4)</option>
+                  <option value="60x45">60 × 45 cm (4:3)</option>
+                  <option value="70x50">70 × 50 cm (7:5)</option>
+                  <option value="60x30">60 × 30 cm (2:1)</option>
+                  <option value="90x30">90 × 30 cm (3:1)</option>
                 </select>
               </div>
 
               <div class="wall-tool-item">
-                <label>Size:</label>
+                <label>Scale:</label>
                 <button class="btn-tool-sm" title="Smaller print" onclick="applyScaleToSelected(0.85)">−</button>
                 <button class="btn-tool-sm" title="Larger print" onclick="applyScaleToSelected(1.15)">+</button>
-                <button class="btn-tool-sm" title="Reset to natural proportion size" onclick="resetSelectedToNaturalSize()">1:1 Fit</button>
               </div>
 
               <div class="wall-tool-item">
-                <label>Rotate:</label>
+                <label>Shape:</label>
+                <select id="selectedImageShape" onchange="applyShapeToSelected(this.value)">
+                  <option value="rectangle">Clean Rectangle</option>
+                  <option value="soft">Soft Corners</option>
+                  <option value="circle">Circle</option>
+                  <option value="oval">Oval</option>
+                  <option value="arch">Arch Vault</option>
+                  <option value="pill">Pill</option>
+                </select>
+              </div>
+
+              <div class="wall-tool-item">
                 <button class="btn-tool-sm" title="Rotate 90 degrees" onclick="applyRotateToSelected()">↻ 90°</button>
-              </div>
-
-              <div class="wall-tool-item">
-                <label>Crop Zoom:</label>
-                <button class="btn-tool-sm" title="Zoom out crop (down to 1.0 minimum)" onclick="applyCropZoomToSelected(-0.15)">−</button>
-                <button class="btn-tool-sm" title="Zoom in crop" onclick="applyCropZoomToSelected(0.15)">+</button>
-                <button class="btn-tool-sm" title="Reset crop to full uncropped photo" onclick="resetCropOnSelected()">Reset</button>
               </div>
 
               <div class="wall-tool-item">
@@ -364,7 +369,7 @@
               </div>
             </div>
             <div id="noImageSelectedHint" style="font-size:0.8rem;color:var(--text-muted);font-style:italic;">
-              Click any photo to adjust shape, print size, or zoom crop
+              Click any photo to adjust size, shape, or color
             </div>
           </div>
 

@@ -1,482 +1,482 @@
 file_name,dominant_hue,dominant_saturation,dominant_value,mean_hue,mean_saturation,mean_brightness,dominant_rgb,is_monochrome,color_bucket,color_sort_key,aspect_ratio,orientation,edge_density,num_contours,num_significant_contours,circularity,solidity,shape_complexity,shape_category,full_path,tags,book_sequence_index
-DSC00472.JPG,0.0,1.0,0.004,65.36,0.235,0.306,"[1.4, 1.0, 0.9]",False,red,0.0,1.5,landscape,0.0041,1,0,0.0,0.0,0.51,minimal / smooth,DSC00472.JPG,"['all_filtered', 'fidel', 'selection']",1
-DSC00439.JPG,0.0,0.502,0.024,101.79,0.55,0.413,"[6.7, 3.1, 3.3]",False,red,0.0,1.5,landscape,0.0077,3,0,0.0,0.0,1.07,minimal / smooth,DSC00439.JPG,['all_filtered'],2
-DSC00528.JPG,0.0,0.125,0.431,133.81,0.17,0.379,"[110.6, 96.8, 96.4]",False,red,0.0,0.667,portrait,0.0059,10,0,0.0,0.0,1.59,minimal / smooth,DSC00528.JPG,"['all_filtered', 'fidel']",3
-DSC00462.JPG,0.0,0.224,0.035,64.5,0.352,0.51,"[9.9, 7.9, 7.9]",False,red,0.0,1.5,landscape,0.011,5,0,0.0,0.0,1.6,minimal / smooth,DSC00462.JPG,['all_filtered'],4
-DSC00938.JPG,0.0,0.471,0.192,235.68,0.287,0.502,"[49.1, 26.1, 26.5]",False,red,0.0,1.5,landscape,0.029,49,0,0.0,0.0,7.8,moderate / structured,DSC00938.JPG,"['all_filtered', 'selection']",5
-DSC02829.JPG,0.0,0.353,0.067,90.32,0.264,0.362,"[17.8, 11.6, 12.0]",False,red,0.0,1.5,landscape,0.0381,48,1,0.07,0.385,8.61,moderate / structured,DSC02829.JPG,['all_filtered'],6
-P1030820.JPG,0.0,0.882,0.835,151.84,0.578,0.738,"[213.0, 25.3, 27.8]",False,red,0.0,1.333,landscape,0.0389,50,0,0.0,0.0,8.89,moderate / structured,P1030820.JPG,['all_filtered'],7
-DSC02823.JPG,0.0,0.153,0.051,142.3,0.201,0.387,"[13.3, 11.0, 11.7]",False,red,0.0,1.5,landscape,0.0558,73,0,0.0,0.0,12.88,moderate / structured,DSC02823.JPG,"['all_filtered', 'fidel', 'selection']",8
-DSC01043.JPG,0.0,0.196,0.337,107.65,0.274,0.46,"[86.2, 69.9, 69.1]",False,red,0.0,1.5,landscape,0.0968,207,0,0.0,0.0,29.68,dense / intricate,DSC01043.JPG,['all_filtered'],9
-DSC03295.JPG,2.0,0.439,0.596,210.12,0.557,0.495,"[152.8, 87.8, 85.9]",False,red,2.0,1.5,landscape,0.1513,123,10,0.07,0.394,27.43,dense / intricate,DSC03295.JPG,"['all_filtered', 'fidel']",10
-DSC00958.JPG,4.0,0.333,0.165,92.39,0.26,0.491,"[42.7, 29.6, 28.6]",False,red,4.0,1.5,landscape,0.1158,194,0,0.0,0.0,30.98,dense / intricate,DSC00958.JPG,['all_filtered'],11
-DSC00364.JPG,6.0,0.4,0.098,107.08,0.347,0.434,"[25.4, 16.6, 15.3]",False,red,6.0,1.5,landscape,0.0201,34,0,0.0,0.0,5.41,moderate / structured,DSC00364.JPG,"['all_filtered', 'fidel']",12
-DSC00988.JPG,6.0,0.333,0.482,106.19,0.348,0.4,"[123.2, 86.8, 82.3]",False,red,6.0,1.5,landscape,0.0615,69,2,0.071,0.24,13.05,moderate / structured,DSC00988.JPG,"['all_filtered', 'fidel']",13
-DSC01628.JPG,8.0,0.365,0.086,104.4,0.35,0.524,"[22.2, 15.7, 14.1]",False,red,8.0,1.5,landscape,0.0095,27,0,0.0,0.0,3.65,minimal / smooth,DSC01628.JPG,['all_filtered'],14
-DSC01078.JPG,8.0,0.341,0.678,31.01,0.318,0.647,"[173.6, 122.5, 114.7]",False,red,8.0,1.5,landscape,0.0365,44,0,0.0,0.0,8.05,moderate / structured,DSC01078.JPG,"['all_filtered', 'fidel', 'selection']",15
-DSC01179.JPG,8.0,0.255,0.337,114.39,0.295,0.443,"[86.1, 67.5, 64.4]",False,red,8.0,1.5,landscape,0.0749,96,0,0.0,0.0,17.09,dense / intricate,DSC01179.JPG,"['all_filtered', 'fidel']",16
-DSC01077.JPG,8.0,0.349,0.09,109.74,0.337,0.361,"[23.2, 17.0, 16.0]",False,red,8.0,1.5,landscape,0.0964,131,1,0.003,0.09,22.74,dense / intricate,DSC01077.JPG,['all_filtered'],17
-DSC03102.JPG,8.0,0.2,0.137,90.01,0.241,0.472,"[35.3, 29.4, 28.8]",False,red,8.0,1.5,landscape,0.1001,186,0,0.0,0.0,28.61,dense / intricate,DSC03102.JPG,"['all_filtered', 'fidel']",18
-DSC02294.JPG,8.0,0.42,0.224,117.38,0.345,0.477,"[57.5, 36.1, 33.0]",False,red,8.0,1.5,landscape,0.1466,286,0,0.0,0.0,34.66,dense / intricate,DSC02294.JPG,"['all_filtered', 'fidel']",19
-DSC00094.JPG,10.0,0.255,0.169,78.23,0.211,0.516,"[43.7, 34.5, 32.2]",False,red,10.0,1.5,landscape,0.0208,26,0,0.0,0.0,4.68,minimal / smooth,DSC00094.JPG,"['all_filtered', 'fidel', 'selection']",20
-P1030744.JPG,10.0,0.502,0.188,51.42,0.431,0.422,"[48.9, 28.2, 24.2]",False,red,10.0,1.333,landscape,0.0566,73,1,0.12,0.555,12.96,moderate / structured,P1030744.JPG,['all_filtered'],21
-DSC00775.JPG,10.0,0.537,0.161,67.4,0.353,0.45,"[41.4, 23.8, 19.6]",False,red,10.0,1.5,landscape,0.0841,118,1,0.004,0.04,20.21,dense / intricate,DSC00775.JPG,['all_filtered'],22
-DSC02972.JPG,12.0,0.557,0.035,40.88,0.351,0.342,"[9.6, 6.0, 4.6]",False,red,12.0,1.5,landscape,0.019,20,0,0.0,0.0,3.9,minimal / smooth,DSC02972.JPG,"['all_filtered', 'fidel', 'selection']",23
-DSC02671.JPG,12.0,0.502,0.039,61.95,0.48,0.193,"[10.4, 6.5, 5.5]",False,red,12.0,1.5,landscape,0.0181,25,0,0.0,0.0,4.31,minimal / smooth,DSC02671.JPG,"['all_filtered', 'fidel']",24
-DSC03000.JPG,12.0,0.624,0.031,101.27,0.415,0.322,"[8.2, 4.9, 3.1]",False,red,12.0,1.5,landscape,0.0386,65,0,0.0,0.0,10.36,moderate / structured,DSC03000.JPG,"['all_filtered', 'fidel', 'fidel']",25
-DSC01107.JPG,12.0,0.478,0.173,50.11,0.469,0.55,"[44.1, 27.3, 23.5]",False,red,12.0,1.5,landscape,0.0995,152,3,0.023,0.356,25.15,dense / intricate,DSC01107.JPG,['all_filtered'],26
-P1040631.JPG,14.0,0.537,0.714,26.43,0.49,0.738,"[182.2, 106.6, 84.6]",False,red,14.0,0.75,portrait,0.0026,2,0,0.0,0.0,0.46,minimal / smooth,P1040631.JPG,['all_filtered'],27
-DSC00562.JPG,14.0,0.808,0.165,25.9,0.724,0.586,"[42.5, 16.6, 8.2]",False,red,14.0,1.5,landscape,0.014,14,0,0.0,0.0,2.8,minimal / smooth,DSC00562.JPG,"['all_filtered', 'fidel']",28
-P1030876.JPG,14.0,0.243,0.369,124.46,0.311,0.411,"[94.7, 76.5, 71.9]",False,red,14.0,1.333,landscape,0.0218,26,0,0.0,0.0,4.78,minimal / smooth,P1030876.JPG,"['all_filtered', 'fidel']",29
-P1040586.JPG,14.0,0.659,0.184,49.02,0.653,0.37,"[47.7, 23.0, 16.4]",False,red,14.0,1.333,landscape,0.0248,33,1,0.416,0.86,5.78,moderate / structured,P1040586.JPG,['all_filtered'],30
-DSC02728.JPG,14.0,0.408,0.125,92.62,0.485,0.512,"[32.7, 22.4, 19.0]",False,red,14.0,1.5,landscape,0.0261,45,0,0.0,0.0,7.11,moderate / structured,DSC02728.JPG,['all_filtered'],31
-DSC03080.JPG,14.0,0.169,0.533,89.65,0.204,0.446,"[136.1, 118.7, 113.5]",False,red,14.0,1.5,landscape,0.0323,52,0,0.0,0.0,8.43,moderate / structured,DSC03080.JPG,"['all_filtered', 'fidel']",32
-DSC00985.JPG,14.0,0.286,0.369,78.21,0.182,0.445,"[94.9, 73.9, 67.9]",False,red,14.0,0.667,portrait,0.0561,115,1,0.02,0.157,17.11,dense / intricate,DSC00985.JPG,['all_filtered'],33
-DSC02653.JPG,16.0,0.667,0.024,47.11,0.654,0.53,"[6.1, 3.2, 2.7]",False,red,16.0,1.5,landscape,0.0107,15,0,0.0,0.0,2.57,minimal / smooth,DSC02653.JPG,"['all_filtered', 'fidel', 'fidel', 'selection']",34
-DSC00224.JPG,16.0,0.267,0.059,203.19,0.236,0.557,"[15.3, 12.9, 11.3]",False,red,16.0,1.5,landscape,0.0195,19,0,0.0,0.0,3.85,minimal / smooth,DSC00224.JPG,['all_filtered'],35
-DSC02650.JPG,16.0,0.667,0.047,56.72,0.608,0.405,"[12.1, 6.1, 4.4]",False,red,16.0,1.5,landscape,0.022,22,1,0.441,0.97,4.4,minimal / smooth,DSC02650.JPG,"['all_filtered', 'fidel']",36
-DSC00901.JPG,16.0,0.769,0.102,34.39,0.399,0.546,"[26.2, 11.9, 6.2]",False,red,16.0,1.5,landscape,0.0448,67,0,0.0,0.0,11.18,moderate / structured,DSC00901.JPG,"['all_filtered', 'fidel']",37
-P1030959.JPG,16.0,0.169,0.094,178.47,0.204,0.437,"[24.9, 21.5, 20.6]",False,red,16.0,1.333,landscape,0.0374,76,0,0.0,0.0,11.34,moderate / structured,P1030959.JPG,['all_filtered'],38
-DSC01074.JPG,16.0,0.337,0.373,95.35,0.312,0.46,"[95.9, 71.4, 63.8]",False,red,16.0,1.5,landscape,0.0821,128,0,0.0,0.0,21.01,dense / intricate,DSC01074.JPG,"['all_filtered', 'fidel']",39
-DSC00031.JPG,18.0,0.361,0.184,41.5,0.358,0.271,"[47.0, 35.9, 30.9]",False,red,18.0,1.5,landscape,0.0147,23,0,0.0,0.0,3.77,minimal / smooth,DSC00031.JPG,"['all_filtered', 'fidel']",40
-DSC01288.JPG,18.0,0.635,0.043,48.86,0.739,0.224,"[11.5, 6.4, 4.6]",False,red,18.0,0.667,portrait,0.0397,66,0,0.0,0.0,10.57,moderate / structured,DSC01288.JPG,"['all_filtered', 'fidel', 'fidel']",41
-DSC00090.JPG,18.0,0.494,0.388,129.22,0.365,0.479,"[99.5, 65.2, 50.8]",False,red,18.0,1.5,landscape,0.0564,67,0,0.0,0.0,12.34,moderate / structured,DSC00090.JPG,"['all_filtered', 'fidel']",42
-DSC02590.JPG,18.0,0.31,0.165,134.38,0.299,0.567,"[42.9, 33.6, 29.5]",False,red,18.0,0.667,portrait,0.0484,84,0,0.0,0.0,13.24,moderate / structured,DSC02590.JPG,['all_filtered'],43
-DSC02950.JPG,18.0,0.361,0.435,53.71,0.3,0.447,"[111.6, 83.5, 71.3]",False,red,18.0,1.5,landscape,0.0968,131,1,0.025,0.374,22.78,dense / intricate,DSC02950.JPG,"['all_filtered', 'fidel']",44
-DSC01102.JPG,18.0,0.145,0.518,111.66,0.163,0.491,"[132.8, 119.1, 113.3]",False,red,18.0,1.5,landscape,0.1261,226,0,0.0,0.0,32.61,dense / intricate,DSC01102.JPG,['all_filtered'],45
-DSC01496.JPG,20.0,0.82,0.086,29.46,0.699,0.386,"[22.3, 10.5, 4.5]",False,orange,20.0,0.667,portrait,0.015,26,0,0.0,0.0,4.1,minimal / smooth,DSC01496.JPG,"['all_filtered', 'fidel']",46
-DSC02878.JPG,20.0,0.125,0.741,59.67,0.35,0.372,"[190.0, 173.2, 165.2]",False,orange,20.0,0.667,portrait,0.0254,24,0,0.0,0.0,4.94,minimal / smooth,DSC02878.JPG,"['all_filtered', 'fidel']",47
-DSC01191.JPG,20.0,0.737,0.224,41.61,0.555,0.52,"[57.2, 29.1, 15.9]",False,orange,20.0,1.5,landscape,0.0297,44,0,0.0,0.0,7.37,moderate / structured,DSC01191.JPG,['all_filtered'],48
-DSC02903.JPG,20.0,0.51,0.486,22.75,0.456,0.502,"[124.0, 84.0, 61.3]",False,orange,20.0,1.5,landscape,0.1367,143,0,0.0,0.0,27.97,dense / intricate,DSC02903.JPG,"['all_filtered', 'fidel']",49
-DSC02527.JPG,20.0,0.353,0.133,47.89,0.281,0.441,"[35.0, 26.4, 23.0]",False,orange,20.0,1.5,landscape,0.1112,213,1,0.012,0.278,31.12,dense / intricate,DSC02527.JPG,"['all_filtered', 'fidel']",50
-DSC03188.JPG,20.0,0.318,0.443,72.05,0.29,0.391,"[113.7, 89.6, 77.3]",False,orange,20.0,1.5,landscape,0.1979,347,0,0.0,0.0,39.79,dense / intricate,DSC03188.JPG,['all_filtered'],51
-DSC00425.JPG,22.0,0.529,0.565,23.88,0.531,0.626,"[144.2, 97.2, 68.2]",False,orange,22.0,1.5,landscape,0.0028,4,0,0.0,0.0,0.68,minimal / smooth,DSC00425.JPG,"['all_filtered', 'fidel']",52
-DSC00455.JPG,22.0,0.596,0.388,66.39,0.521,0.59,"[99.5, 62.4, 40.4]",False,orange,22.0,1.5,landscape,0.0056,4,0,0.0,0.0,0.96,minimal / smooth,DSC00455.JPG,['all_filtered'],53
-DSC00914.JPG,22.0,0.451,0.165,169.57,0.221,0.478,"[42.8, 30.3, 23.7]",False,orange,22.0,1.5,landscape,0.0078,7,0,0.0,0.0,1.48,minimal / smooth,DSC00914.JPG,"['all_filtered', 'fidel', 'selection']",54
-DSC00899.JPG,22.0,0.918,0.047,34.77,0.587,0.5,"[12.9, 5.2, 1.3]",False,orange,22.0,1.5,landscape,0.0108,8,1,0.012,0.081,1.88,minimal / smooth,DSC00899.JPG,"['all_filtered', 'fidel']",55
-DSC00034.JPG,22.0,0.341,0.322,22.77,0.374,0.379,"[82.2, 64.5, 54.6]",False,orange,22.0,1.5,landscape,0.0178,38,0,0.0,0.0,5.58,moderate / structured,DSC00034.JPG,['all_filtered'],56
-DSC01177.JPG,22.0,0.494,0.271,64.51,0.321,0.431,"[69.2, 47.1, 35.7]",False,orange,22.0,1.5,landscape,0.0412,65,0,0.0,0.0,10.62,moderate / structured,DSC01177.JPG,"['all_filtered', 'fidel']",57
-DSC03106.JPG,22.0,0.404,0.475,34.26,0.371,0.503,"[121.5, 90.6, 72.8]",False,orange,22.0,1.5,landscape,0.093,120,1,0.004,0.059,21.3,dense / intricate,DSC03106.JPG,['all_filtered'],58
-DSC03239.JPG,22.0,0.2,0.49,53.69,0.197,0.457,"[125.4, 109.3, 100.7]",False,orange,22.0,1.5,landscape,0.0939,156,0,0.0,0.0,24.99,dense / intricate,DSC03239.JPG,"['all_filtered', 'fidel']",59
-DSC00544.JPG,24.0,0.631,0.329,51.52,0.491,0.536,"[84.0, 52.7, 31.8]",False,orange,24.0,1.5,landscape,0.0015,2,0,0.0,0.0,0.35,minimal / smooth,DSC00544.JPG,['all_filtered'],60
-DSC00903.JPG,24.0,0.38,0.792,65.46,0.418,0.626,"[202.2, 157.9, 125.6]",False,orange,24.0,1.5,landscape,0.0056,1,0,0.0,0.0,0.66,minimal / smooth,DSC00903.JPG,"['all_filtered', 'fidel']",61
-DSC03103.JPG,24.0,0.18,0.655,54.59,0.229,0.462,"[168.0, 150.0, 137.8]",False,orange,24.0,1.5,landscape,0.0591,77,1,0.07,0.462,13.61,moderate / structured,DSC03103.JPG,['all_filtered'],62
-DSC02745.JPG,24.0,0.255,0.627,25.5,0.316,0.496,"[160.6, 136.0, 119.0]",False,orange,24.0,1.5,landscape,0.0778,108,2,0.443,0.504,18.58,dense / intricate,DSC02745.JPG,['all_filtered'],63
-DSC02536.JPG,24.0,0.129,0.706,80.89,0.18,0.539,"[180.4, 166.4, 157.1]",False,orange,24.0,1.5,landscape,0.0752,165,0,0.0,0.0,24.02,dense / intricate,DSC02536.JPG,"['all_filtered', 'fidel']",64
-DSC02293.JPG,24.0,0.302,0.388,99.39,0.309,0.469,"[99.7, 81.2, 69.6]",False,orange,24.0,0.667,portrait,0.1395,251,0,0.0,0.0,33.95,dense / intricate,DSC02293.JPG,['all_filtered'],65
-DSC02444.JPG,26.0,0.518,0.706,28.56,0.51,0.542,"[180.6, 126.9, 87.6]",False,orange,26.0,1.5,landscape,0.0101,6,0,0.0,0.0,1.61,minimal / smooth,DSC02444.JPG,['all_filtered'],66
-DSC01494.JPG,26.0,0.788,0.447,32.7,0.632,0.578,"[114.6, 62.8, 24.4]",False,orange,26.0,1.5,landscape,0.0203,40,0,0.0,0.0,6.03,moderate / structured,DSC01494.JPG,"['all_filtered', 'fidel']",67
-P1030783.JPG,26.0,0.502,0.62,78.33,0.444,0.441,"[158.6, 113.7, 79.8]",False,orange,26.0,1.333,landscape,0.0289,33,0,0.0,0.0,6.19,moderate / structured,P1030783.JPG,"['all_filtered', 'fidel']",68
-DSC01054.JPG,26.0,0.475,0.247,45.01,0.3,0.574,"[63.6, 46.2, 33.7]",False,orange,26.0,1.5,landscape,0.0276,40,0,0.0,0.0,6.76,moderate / structured,DSC01054.JPG,"['all_filtered', 'selection']",69
-DSC01182.JPG,26.0,0.227,0.514,76.86,0.193,0.45,"[131.8, 114.9, 101.3]",False,orange,26.0,1.5,landscape,0.0343,57,0,0.0,0.0,9.13,moderate / structured,DSC01182.JPG,"['all_filtered', 'fidel']",70
-DSC02529.JPG,26.0,0.467,0.616,23.31,0.456,0.557,"[157.6, 116.0, 84.8]",False,orange,26.0,1.5,landscape,0.0363,56,0,0.0,0.0,9.23,moderate / structured,DSC02529.JPG,['all_filtered'],71
-DSC02281.JPG,26.0,0.573,0.588,73.4,0.296,0.569,"[151.0, 100.4, 64.0]",False,orange,26.0,0.667,portrait,0.0385,61,0,0.0,0.0,9.95,moderate / structured,DSC02281.JPG,['all_filtered'],72
+DSC00472.JPG,0.0,1.0,0.004,65.36,0.235,0.306,"[1.4, 1.0, 0.9]",False,red,0.0,1.5,landscape,0.0041,1,0,0.0,0.0,0.51,minimal / smooth,DSC00472.JPG,"['filtered', 'fidel', 'selection']",1
+DSC00439.JPG,0.0,0.502,0.024,101.79,0.55,0.413,"[6.7, 3.1, 3.3]",False,red,0.0,1.5,landscape,0.0077,3,0,0.0,0.0,1.07,minimal / smooth,DSC00439.JPG,['filtered'],2
+DSC00528.JPG,0.0,0.125,0.431,133.81,0.17,0.379,"[110.6, 96.8, 96.4]",False,red,0.0,0.667,portrait,0.0059,10,0,0.0,0.0,1.59,minimal / smooth,DSC00528.JPG,"['filtered', 'fidel']",3
+DSC00462.JPG,0.0,0.224,0.035,64.5,0.352,0.51,"[9.9, 7.9, 7.9]",False,red,0.0,1.5,landscape,0.011,5,0,0.0,0.0,1.6,minimal / smooth,DSC00462.JPG,['filtered'],4
+DSC00938.JPG,0.0,0.471,0.192,235.68,0.287,0.502,"[49.1, 26.1, 26.5]",False,red,0.0,1.5,landscape,0.029,49,0,0.0,0.0,7.8,moderate / structured,DSC00938.JPG,"['filtered', 'selection']",5
+DSC02829.JPG,0.0,0.353,0.067,90.32,0.264,0.362,"[17.8, 11.6, 12.0]",False,red,0.0,1.5,landscape,0.0381,48,1,0.07,0.385,8.61,moderate / structured,DSC02829.JPG,['filtered'],6
+P1030820.JPG,0.0,0.882,0.835,151.84,0.578,0.738,"[213.0, 25.3, 27.8]",False,red,0.0,1.333,landscape,0.0389,50,0,0.0,0.0,8.89,moderate / structured,P1030820.JPG,['filtered'],7
+DSC02823.JPG,0.0,0.153,0.051,142.3,0.201,0.387,"[13.3, 11.0, 11.7]",False,red,0.0,1.5,landscape,0.0558,73,0,0.0,0.0,12.88,moderate / structured,DSC02823.JPG,"['filtered', 'fidel', 'selection']",8
+DSC01043.JPG,0.0,0.196,0.337,107.65,0.274,0.46,"[86.2, 69.9, 69.1]",False,red,0.0,1.5,landscape,0.0968,207,0,0.0,0.0,29.68,dense / intricate,DSC01043.JPG,['filtered'],9
+DSC03295.JPG,2.0,0.439,0.596,210.12,0.557,0.495,"[152.8, 87.8, 85.9]",False,red,2.0,1.5,landscape,0.1513,123,10,0.07,0.394,27.43,dense / intricate,DSC03295.JPG,"['filtered', 'fidel']",10
+DSC00958.JPG,4.0,0.333,0.165,92.39,0.26,0.491,"[42.7, 29.6, 28.6]",False,red,4.0,1.5,landscape,0.1158,194,0,0.0,0.0,30.98,dense / intricate,DSC00958.JPG,['filtered'],11
+DSC00364.JPG,6.0,0.4,0.098,107.08,0.347,0.434,"[25.4, 16.6, 15.3]",False,red,6.0,1.5,landscape,0.0201,34,0,0.0,0.0,5.41,moderate / structured,DSC00364.JPG,"['filtered', 'fidel']",12
+DSC00988.JPG,6.0,0.333,0.482,106.19,0.348,0.4,"[123.2, 86.8, 82.3]",False,red,6.0,1.5,landscape,0.0615,69,2,0.071,0.24,13.05,moderate / structured,DSC00988.JPG,"['filtered', 'fidel']",13
+DSC01628.JPG,8.0,0.365,0.086,104.4,0.35,0.524,"[22.2, 15.7, 14.1]",False,red,8.0,1.5,landscape,0.0095,27,0,0.0,0.0,3.65,minimal / smooth,DSC01628.JPG,['filtered'],14
+DSC01078.JPG,8.0,0.341,0.678,31.01,0.318,0.647,"[173.6, 122.5, 114.7]",False,red,8.0,1.5,landscape,0.0365,44,0,0.0,0.0,8.05,moderate / structured,DSC01078.JPG,"['filtered', 'fidel', 'selection']",15
+DSC01179.JPG,8.0,0.255,0.337,114.39,0.295,0.443,"[86.1, 67.5, 64.4]",False,red,8.0,1.5,landscape,0.0749,96,0,0.0,0.0,17.09,dense / intricate,DSC01179.JPG,"['filtered', 'fidel']",16
+DSC01077.JPG,8.0,0.349,0.09,109.74,0.337,0.361,"[23.2, 17.0, 16.0]",False,red,8.0,1.5,landscape,0.0964,131,1,0.003,0.09,22.74,dense / intricate,DSC01077.JPG,['filtered'],17
+DSC03102.JPG,8.0,0.2,0.137,90.01,0.241,0.472,"[35.3, 29.4, 28.8]",False,red,8.0,1.5,landscape,0.1001,186,0,0.0,0.0,28.61,dense / intricate,DSC03102.JPG,"['filtered', 'fidel']",18
+DSC02294.JPG,8.0,0.42,0.224,117.38,0.345,0.477,"[57.5, 36.1, 33.0]",False,red,8.0,1.5,landscape,0.1466,286,0,0.0,0.0,34.66,dense / intricate,DSC02294.JPG,"['filtered', 'fidel']",19
+DSC00094.JPG,10.0,0.255,0.169,78.23,0.211,0.516,"[43.7, 34.5, 32.2]",False,red,10.0,1.5,landscape,0.0208,26,0,0.0,0.0,4.68,minimal / smooth,DSC00094.JPG,"['filtered', 'fidel', 'selection']",20
+P1030744.JPG,10.0,0.502,0.188,51.42,0.431,0.422,"[48.9, 28.2, 24.2]",False,red,10.0,1.333,landscape,0.0566,73,1,0.12,0.555,12.96,moderate / structured,P1030744.JPG,['filtered'],21
+DSC00775.JPG,10.0,0.537,0.161,67.4,0.353,0.45,"[41.4, 23.8, 19.6]",False,red,10.0,1.5,landscape,0.0841,118,1,0.004,0.04,20.21,dense / intricate,DSC00775.JPG,['filtered'],22
+DSC02972.JPG,12.0,0.557,0.035,40.88,0.351,0.342,"[9.6, 6.0, 4.6]",False,red,12.0,1.5,landscape,0.019,20,0,0.0,0.0,3.9,minimal / smooth,DSC02972.JPG,"['filtered', 'fidel', 'selection']",23
+DSC02671.JPG,12.0,0.502,0.039,61.95,0.48,0.193,"[10.4, 6.5, 5.5]",False,red,12.0,1.5,landscape,0.0181,25,0,0.0,0.0,4.31,minimal / smooth,DSC02671.JPG,"['filtered', 'fidel']",24
+DSC03000.JPG,12.0,0.624,0.031,101.27,0.415,0.322,"[8.2, 4.9, 3.1]",False,red,12.0,1.5,landscape,0.0386,65,0,0.0,0.0,10.36,moderate / structured,DSC03000.JPG,"['filtered', 'fidel', 'fidel']",25
+DSC01107.JPG,12.0,0.478,0.173,50.11,0.469,0.55,"[44.1, 27.3, 23.5]",False,red,12.0,1.5,landscape,0.0995,152,3,0.023,0.356,25.15,dense / intricate,DSC01107.JPG,['filtered'],26
+P1040631.JPG,14.0,0.537,0.714,26.43,0.49,0.738,"[182.2, 106.6, 84.6]",False,red,14.0,0.75,portrait,0.0026,2,0,0.0,0.0,0.46,minimal / smooth,P1040631.JPG,['filtered'],27
+DSC00562.JPG,14.0,0.808,0.165,25.9,0.724,0.586,"[42.5, 16.6, 8.2]",False,red,14.0,1.5,landscape,0.014,14,0,0.0,0.0,2.8,minimal / smooth,DSC00562.JPG,"['filtered', 'fidel']",28
+P1030876.JPG,14.0,0.243,0.369,124.46,0.311,0.411,"[94.7, 76.5, 71.9]",False,red,14.0,1.333,landscape,0.0218,26,0,0.0,0.0,4.78,minimal / smooth,P1030876.JPG,"['filtered', 'fidel']",29
+P1040586.JPG,14.0,0.659,0.184,49.02,0.653,0.37,"[47.7, 23.0, 16.4]",False,red,14.0,1.333,landscape,0.0248,33,1,0.416,0.86,5.78,moderate / structured,P1040586.JPG,['filtered'],30
+DSC02728.JPG,14.0,0.408,0.125,92.62,0.485,0.512,"[32.7, 22.4, 19.0]",False,red,14.0,1.5,landscape,0.0261,45,0,0.0,0.0,7.11,moderate / structured,DSC02728.JPG,['filtered'],31
+DSC03080.JPG,14.0,0.169,0.533,89.65,0.204,0.446,"[136.1, 118.7, 113.5]",False,red,14.0,1.5,landscape,0.0323,52,0,0.0,0.0,8.43,moderate / structured,DSC03080.JPG,"['filtered', 'fidel']",32
+DSC00985.JPG,14.0,0.286,0.369,78.21,0.182,0.445,"[94.9, 73.9, 67.9]",False,red,14.0,0.667,portrait,0.0561,115,1,0.02,0.157,17.11,dense / intricate,DSC00985.JPG,['filtered'],33
+DSC02653.JPG,16.0,0.667,0.024,47.11,0.654,0.53,"[6.1, 3.2, 2.7]",False,red,16.0,1.5,landscape,0.0107,15,0,0.0,0.0,2.57,minimal / smooth,DSC02653.JPG,"['filtered', 'fidel', 'fidel', 'selection']",34
+DSC00224.JPG,16.0,0.267,0.059,203.19,0.236,0.557,"[15.3, 12.9, 11.3]",False,red,16.0,1.5,landscape,0.0195,19,0,0.0,0.0,3.85,minimal / smooth,DSC00224.JPG,['filtered'],35
+DSC02650.JPG,16.0,0.667,0.047,56.72,0.608,0.405,"[12.1, 6.1, 4.4]",False,red,16.0,1.5,landscape,0.022,22,1,0.441,0.97,4.4,minimal / smooth,DSC02650.JPG,"['filtered', 'fidel']",36
+DSC00901.JPG,16.0,0.769,0.102,34.39,0.399,0.546,"[26.2, 11.9, 6.2]",False,red,16.0,1.5,landscape,0.0448,67,0,0.0,0.0,11.18,moderate / structured,DSC00901.JPG,"['filtered', 'fidel']",37
+P1030959.JPG,16.0,0.169,0.094,178.47,0.204,0.437,"[24.9, 21.5, 20.6]",False,red,16.0,1.333,landscape,0.0374,76,0,0.0,0.0,11.34,moderate / structured,P1030959.JPG,['filtered'],38
+DSC01074.JPG,16.0,0.337,0.373,95.35,0.312,0.46,"[95.9, 71.4, 63.8]",False,red,16.0,1.5,landscape,0.0821,128,0,0.0,0.0,21.01,dense / intricate,DSC01074.JPG,"['filtered', 'fidel']",39
+DSC00031.JPG,18.0,0.361,0.184,41.5,0.358,0.271,"[47.0, 35.9, 30.9]",False,red,18.0,1.5,landscape,0.0147,23,0,0.0,0.0,3.77,minimal / smooth,DSC00031.JPG,"['filtered', 'fidel']",40
+DSC01288.JPG,18.0,0.635,0.043,48.86,0.739,0.224,"[11.5, 6.4, 4.6]",False,red,18.0,0.667,portrait,0.0397,66,0,0.0,0.0,10.57,moderate / structured,DSC01288.JPG,"['filtered', 'fidel', 'fidel']",41
+DSC00090.JPG,18.0,0.494,0.388,129.22,0.365,0.479,"[99.5, 65.2, 50.8]",False,red,18.0,1.5,landscape,0.0564,67,0,0.0,0.0,12.34,moderate / structured,DSC00090.JPG,"['filtered', 'fidel']",42
+DSC02590.JPG,18.0,0.31,0.165,134.38,0.299,0.567,"[42.9, 33.6, 29.5]",False,red,18.0,0.667,portrait,0.0484,84,0,0.0,0.0,13.24,moderate / structured,DSC02590.JPG,['filtered'],43
+DSC02950.JPG,18.0,0.361,0.435,53.71,0.3,0.447,"[111.6, 83.5, 71.3]",False,red,18.0,1.5,landscape,0.0968,131,1,0.025,0.374,22.78,dense / intricate,DSC02950.JPG,"['filtered', 'fidel']",44
+DSC01102.JPG,18.0,0.145,0.518,111.66,0.163,0.491,"[132.8, 119.1, 113.3]",False,red,18.0,1.5,landscape,0.1261,226,0,0.0,0.0,32.61,dense / intricate,DSC01102.JPG,['filtered'],45
+DSC01496.JPG,20.0,0.82,0.086,29.46,0.699,0.386,"[22.3, 10.5, 4.5]",False,orange,20.0,0.667,portrait,0.015,26,0,0.0,0.0,4.1,minimal / smooth,DSC01496.JPG,"['filtered', 'fidel']",46
+DSC02878.JPG,20.0,0.125,0.741,59.67,0.35,0.372,"[190.0, 173.2, 165.2]",False,orange,20.0,0.667,portrait,0.0254,24,0,0.0,0.0,4.94,minimal / smooth,DSC02878.JPG,"['filtered', 'fidel']",47
+DSC01191.JPG,20.0,0.737,0.224,41.61,0.555,0.52,"[57.2, 29.1, 15.9]",False,orange,20.0,1.5,landscape,0.0297,44,0,0.0,0.0,7.37,moderate / structured,DSC01191.JPG,['filtered'],48
+DSC02903.JPG,20.0,0.51,0.486,22.75,0.456,0.502,"[124.0, 84.0, 61.3]",False,orange,20.0,1.5,landscape,0.1367,143,0,0.0,0.0,27.97,dense / intricate,DSC02903.JPG,"['filtered', 'fidel']",49
+DSC02527.JPG,20.0,0.353,0.133,47.89,0.281,0.441,"[35.0, 26.4, 23.0]",False,orange,20.0,1.5,landscape,0.1112,213,1,0.012,0.278,31.12,dense / intricate,DSC02527.JPG,"['filtered', 'fidel']",50
+DSC03188.JPG,20.0,0.318,0.443,72.05,0.29,0.391,"[113.7, 89.6, 77.3]",False,orange,20.0,1.5,landscape,0.1979,347,0,0.0,0.0,39.79,dense / intricate,DSC03188.JPG,['filtered'],51
+DSC00425.JPG,22.0,0.529,0.565,23.88,0.531,0.626,"[144.2, 97.2, 68.2]",False,orange,22.0,1.5,landscape,0.0028,4,0,0.0,0.0,0.68,minimal / smooth,DSC00425.JPG,"['filtered', 'fidel']",52
+DSC00455.JPG,22.0,0.596,0.388,66.39,0.521,0.59,"[99.5, 62.4, 40.4]",False,orange,22.0,1.5,landscape,0.0056,4,0,0.0,0.0,0.96,minimal / smooth,DSC00455.JPG,['filtered'],53
+DSC00914.JPG,22.0,0.451,0.165,169.57,0.221,0.478,"[42.8, 30.3, 23.7]",False,orange,22.0,1.5,landscape,0.0078,7,0,0.0,0.0,1.48,minimal / smooth,DSC00914.JPG,"['filtered', 'fidel', 'selection']",54
+DSC00899.JPG,22.0,0.918,0.047,34.77,0.587,0.5,"[12.9, 5.2, 1.3]",False,orange,22.0,1.5,landscape,0.0108,8,1,0.012,0.081,1.88,minimal / smooth,DSC00899.JPG,"['filtered', 'fidel']",55
+DSC00034.JPG,22.0,0.341,0.322,22.77,0.374,0.379,"[82.2, 64.5, 54.6]",False,orange,22.0,1.5,landscape,0.0178,38,0,0.0,0.0,5.58,moderate / structured,DSC00034.JPG,['filtered'],56
+DSC01177.JPG,22.0,0.494,0.271,64.51,0.321,0.431,"[69.2, 47.1, 35.7]",False,orange,22.0,1.5,landscape,0.0412,65,0,0.0,0.0,10.62,moderate / structured,DSC01177.JPG,"['filtered', 'fidel']",57
+DSC03106.JPG,22.0,0.404,0.475,34.26,0.371,0.503,"[121.5, 90.6, 72.8]",False,orange,22.0,1.5,landscape,0.093,120,1,0.004,0.059,21.3,dense / intricate,DSC03106.JPG,['filtered'],58
+DSC03239.JPG,22.0,0.2,0.49,53.69,0.197,0.457,"[125.4, 109.3, 100.7]",False,orange,22.0,1.5,landscape,0.0939,156,0,0.0,0.0,24.99,dense / intricate,DSC03239.JPG,"['filtered', 'fidel']",59
+DSC00544.JPG,24.0,0.631,0.329,51.52,0.491,0.536,"[84.0, 52.7, 31.8]",False,orange,24.0,1.5,landscape,0.0015,2,0,0.0,0.0,0.35,minimal / smooth,DSC00544.JPG,['filtered'],60
+DSC00903.JPG,24.0,0.38,0.792,65.46,0.418,0.626,"[202.2, 157.9, 125.6]",False,orange,24.0,1.5,landscape,0.0056,1,0,0.0,0.0,0.66,minimal / smooth,DSC00903.JPG,"['filtered', 'fidel']",61
+DSC03103.JPG,24.0,0.18,0.655,54.59,0.229,0.462,"[168.0, 150.0, 137.8]",False,orange,24.0,1.5,landscape,0.0591,77,1,0.07,0.462,13.61,moderate / structured,DSC03103.JPG,['filtered'],62
+DSC02745.JPG,24.0,0.255,0.627,25.5,0.316,0.496,"[160.6, 136.0, 119.0]",False,orange,24.0,1.5,landscape,0.0778,108,2,0.443,0.504,18.58,dense / intricate,DSC02745.JPG,['filtered'],63
+DSC02536.JPG,24.0,0.129,0.706,80.89,0.18,0.539,"[180.4, 166.4, 157.1]",False,orange,24.0,1.5,landscape,0.0752,165,0,0.0,0.0,24.02,dense / intricate,DSC02536.JPG,"['filtered', 'fidel']",64
+DSC02293.JPG,24.0,0.302,0.388,99.39,0.309,0.469,"[99.7, 81.2, 69.6]",False,orange,24.0,0.667,portrait,0.1395,251,0,0.0,0.0,33.95,dense / intricate,DSC02293.JPG,['filtered'],65
+DSC02444.JPG,26.0,0.518,0.706,28.56,0.51,0.542,"[180.6, 126.9, 87.6]",False,orange,26.0,1.5,landscape,0.0101,6,0,0.0,0.0,1.61,minimal / smooth,DSC02444.JPG,['filtered'],66
+DSC01494.JPG,26.0,0.788,0.447,32.7,0.632,0.578,"[114.6, 62.8, 24.4]",False,orange,26.0,1.5,landscape,0.0203,40,0,0.0,0.0,6.03,moderate / structured,DSC01494.JPG,"['filtered', 'fidel']",67
+P1030783.JPG,26.0,0.502,0.62,78.33,0.444,0.441,"[158.6, 113.7, 79.8]",False,orange,26.0,1.333,landscape,0.0289,33,0,0.0,0.0,6.19,moderate / structured,P1030783.JPG,"['filtered', 'fidel']",68
+DSC01054.JPG,26.0,0.475,0.247,45.01,0.3,0.574,"[63.6, 46.2, 33.7]",False,orange,26.0,1.5,landscape,0.0276,40,0,0.0,0.0,6.76,moderate / structured,DSC01054.JPG,"['filtered', 'selection']",69
+DSC01182.JPG,26.0,0.227,0.514,76.86,0.193,0.45,"[131.8, 114.9, 101.3]",False,orange,26.0,1.5,landscape,0.0343,57,0,0.0,0.0,9.13,moderate / structured,DSC01182.JPG,"['filtered', 'fidel']",70
+DSC02529.JPG,26.0,0.467,0.616,23.31,0.456,0.557,"[157.6, 116.0, 84.8]",False,orange,26.0,1.5,landscape,0.0363,56,0,0.0,0.0,9.23,moderate / structured,DSC02529.JPG,['filtered'],71
+DSC02281.JPG,26.0,0.573,0.588,73.4,0.296,0.569,"[151.0, 100.4, 64.0]",False,orange,26.0,0.667,portrait,0.0385,61,0,0.0,0.0,9.95,moderate / structured,DSC02281.JPG,['filtered'],72
 DSC01870.JPG,26.0,0.251,0.11,60.03,0.284,0.318,"[28.4, 24.0, 21.6]",False,orange,26.0,1.5,landscape,0.0756,61,1,0.004,0.25,13.66,moderate / structured,DSC01870.JPG,['selection'],73
-DSC01333.JPG,26.0,0.396,0.733,27.23,0.435,0.62,"[187.8, 144.0, 113.8]",False,orange,26.0,1.5,landscape,0.0409,96,0,0.0,0.0,13.69,moderate / structured,DSC01333.JPG,['all_filtered'],74
-DSC00134.JPG,26.0,0.416,0.114,64.4,0.435,0.368,"[29.7, 22.3, 17.1]",False,orange,26.0,1.5,landscape,0.0504,87,0,0.0,0.0,13.74,moderate / structured,DSC00134.JPG,['all_filtered'],75
-DSC02514.JPG,26.0,0.216,0.561,65.02,0.273,0.488,"[143.2, 125.4, 112.8]",False,orange,26.0,1.5,landscape,0.045,95,0,0.0,0.0,14.0,moderate / structured,DSC02514.JPG,"['all_filtered', 'fidel', 'selection']",76
-DSC03294.JPG,26.0,0.208,0.698,63.35,0.237,0.564,"[178.5, 157.3, 141.6]",False,orange,26.0,1.5,landscape,0.0781,101,0,0.0,0.0,17.91,dense / intricate,DSC03294.JPG,"['all_filtered', 'fidel']",77
-DSC03066.JPG,26.0,0.145,0.643,86.1,0.2,0.415,"[164.4, 150.7, 140.9]",False,orange,26.0,1.5,landscape,0.086,122,0,0.0,0.0,20.8,dense / intricate,DSC03066.JPG,['all_filtered'],78
-DSC03057.JPG,26.0,0.369,0.404,97.74,0.333,0.458,"[103.7, 81.2, 65.3]",False,orange,26.0,1.5,landscape,0.0685,140,0,0.0,0.0,20.85,dense / intricate,DSC03057.JPG,['all_filtered'],79
-DSC03067.JPG,26.0,0.129,0.635,85.35,0.186,0.444,"[162.8, 150.0, 141.8]",False,orange,26.0,1.5,landscape,0.0865,145,0,0.0,0.0,23.15,dense / intricate,DSC03067.JPG,['all_filtered'],80
-DSC01075.JPG,26.0,0.192,0.51,68.27,0.275,0.454,"[131.0, 117.0, 105.1]",False,orange,26.0,1.5,landscape,0.1002,138,4,0.324,0.852,23.82,dense / intricate,DSC01075.JPG,['all_filtered'],81
-P1040177.JPG,26.0,0.176,0.561,124.61,0.321,0.571,"[143.7, 129.8, 119.0]",False,orange,26.0,1.333,landscape,0.1161,226,0,0.0,0.0,31.61,dense / intricate,P1040177.JPG,"['all_filtered', 'fidel']",82
-DSC00565.JPG,28.0,0.824,0.247,31.67,0.601,0.581,"[63.9, 35.5, 11.9]",False,orange,28.0,1.5,landscape,0.0179,27,0,0.0,0.0,4.49,minimal / smooth,DSC00565.JPG,['all_filtered'],83
-P1040003.JPG,28.0,0.596,0.475,89.81,0.416,0.543,"[121.9, 83.6, 49.7]",False,orange,28.0,1.333,landscape,0.0106,35,0,0.0,0.0,4.56,minimal / smooth,P1040003.JPG,['all_filtered'],84
-DSC02644.JPG,28.0,0.706,0.133,28.28,0.677,0.379,"[35.0, 21.4, 10.4]",False,orange,28.0,1.5,landscape,0.0441,62,0,0.0,0.0,10.61,moderate / structured,DSC02644.JPG,"['all_filtered', 'fidel']",85
-DSC03255.JPG,28.0,0.224,0.541,89.62,0.193,0.551,"[138.8, 121.6, 107.5]",False,orange,28.0,1.5,landscape,0.0706,110,0,0.0,0.0,18.06,dense / intricate,DSC03255.JPG,['all_filtered'],86
-DSC03129.JPG,28.0,0.333,0.153,97.13,0.301,0.454,"[39.5, 32.0, 26.7]",False,orange,28.0,1.5,landscape,0.0795,125,0,0.0,0.0,20.45,dense / intricate,DSC03129.JPG,['all_filtered'],87
-DSC02662.JPG,28.0,0.682,0.149,34.75,0.706,0.401,"[38.8, 24.4, 12.7]",False,orange,28.0,1.5,landscape,0.0867,148,1,0.004,0.118,23.47,dense / intricate,DSC02662.JPG,"['all_filtered', 'fidel']",88
-P1040558.JPG,28.0,0.627,0.812,85.84,0.587,0.542,"[207.8, 138.7, 77.4]",False,orange,28.0,1.333,landscape,0.1045,291,0,0.0,0.0,30.45,dense / intricate,P1040558.JPG,"['all_filtered', 'fidel']",89
-DSC01079.JPG,28.0,0.157,0.525,43.92,0.174,0.509,"[134.4, 123.5, 113.3]",False,orange,28.0,1.5,landscape,0.1832,358,2,0.4,0.876,38.32,dense / intricate,DSC01079.JPG,"['all_filtered', 'fidel', 'selection']",90
-DSC01112.JPG,30.0,0.459,0.812,28.8,0.526,0.606,"[207.3, 161.0, 112.0]",False,orange,30.0,1.5,landscape,0.0056,4,0,0.0,0.0,0.96,minimal / smooth,DSC01112.JPG,['all_filtered'],91
-P1040689.JPG,30.0,0.412,0.769,65.33,0.396,0.671,"[196.2, 155.4, 115.4]",False,orange,30.0,1.333,landscape,0.0422,69,0,0.0,0.0,11.12,moderate / structured,P1040689.JPG,"['all_filtered', 'fidel']",92
-DSC02339.JPG,30.0,0.427,0.616,82.2,0.406,0.467,"[157.6, 124.2, 90.7]",False,orange,30.0,1.5,landscape,0.0418,71,0,0.0,0.0,11.28,moderate / structured,DSC02339.JPG,"['all_filtered', 'fidel']",93
-DSC02576.JPG,30.0,0.533,0.176,122.32,0.421,0.421,"[45.7, 33.6, 21.4]",False,orange,30.0,1.5,landscape,0.0467,70,0,0.0,0.0,11.67,moderate / structured,DSC02576.JPG,"['all_filtered', 'fidel']",94
-DSC03073.JPG,30.0,0.643,0.694,72.71,0.498,0.553,"[177.3, 119.1, 63.7]",False,orange,30.0,1.5,landscape,0.0556,107,1,0.046,0.281,16.26,dense / intricate,DSC03073.JPG,"['all_filtered', 'fidel']",95
-DSC01326.JPG,30.0,0.467,0.855,35.41,0.527,0.635,"[218.3, 168.9, 116.9]",False,orange,30.0,1.5,landscape,0.0963,124,0,0.0,0.0,22.03,dense / intricate,DSC01326.JPG,['all_filtered'],96
-DSC02374.JPG,30.0,0.322,0.098,116.69,0.419,0.321,"[25.5, 21.5, 17.3]",False,orange,30.0,1.5,landscape,0.0989,194,0,0.0,0.0,29.29,dense / intricate,DSC02374.JPG,['all_filtered'],97
-DSC02292.JPG,32.0,0.141,0.584,127.67,0.128,0.529,"[149.4, 139.6, 129.0]",False,orange,32.0,1.5,landscape,0.0188,29,0,0.0,0.0,4.78,minimal / smooth,DSC02292.JPG,['all_filtered'],98
-DSC02260.JPG,32.0,0.169,0.765,146.1,0.161,0.571,"[195.7, 180.6, 162.8]",False,orange,32.0,1.5,landscape,0.0463,76,0,0.0,0.0,12.23,moderate / structured,DSC02260.JPG,['all_filtered'],99
-DSC00995.JPG,32.0,0.525,0.082,67.89,0.43,0.285,"[21.2, 16.5, 10.5]",False,orange,32.0,0.667,portrait,0.0655,82,1,0.004,0.062,14.75,moderate / structured,DSC00995.JPG,"['all_filtered', 'fidel']",100
-P1040346.JPG,32.0,0.302,0.314,117.02,0.395,0.618,"[80.1, 69.6, 56.6]",False,orange,32.0,1.333,landscape,0.1265,231,0,0.0,0.0,32.65,dense / intricate,P1040346.JPG,['all_filtered'],101
-P1030977.JPG,34.0,0.192,0.525,61.18,0.323,0.45,"[134.8, 123.6, 108.3]",False,orange,34.0,1.333,landscape,0.0128,15,0,0.0,0.0,2.78,minimal / smooth,P1030977.JPG,"['all_filtered', 'fidel']",102
-P1040179.JPG,34.0,0.427,0.635,84.55,0.288,0.562,"[162.6, 131.1, 93.4]",False,orange,34.0,1.333,landscape,0.0242,28,0,0.0,0.0,5.22,moderate / structured,P1040179.JPG,"['all_filtered', 'fidel']",103
-DSC00962.JPG,34.0,0.412,0.133,55.4,0.452,0.399,"[34.9, 28.8, 20.9]",False,orange,34.0,1.5,landscape,0.0374,47,0,0.0,0.0,8.44,moderate / structured,DSC00962.JPG,['all_filtered'],104
-P1040236.JPG,34.0,0.259,0.318,82.21,0.252,0.458,"[81.3, 72.5, 60.3]",False,orange,34.0,1.333,landscape,0.0403,74,0,0.0,0.0,11.43,moderate / structured,P1040236.JPG,['all_filtered'],105
-P1030930.JPG,36.0,0.267,0.573,35.64,0.307,0.626,"[146.9, 130.4, 107.1]",False,orange,36.0,1.333,landscape,0.008,18,0,0.0,0.0,2.6,minimal / smooth,P1030930.JPG,['all_filtered'],106
-DSC01862.JPG,36.0,0.561,0.224,37.43,0.561,0.301,"[57.9, 44.4, 25.8]",False,orange,36.0,0.667,portrait,0.0206,23,0,0.0,0.0,4.36,minimal / smooth,DSC01862.JPG,['all_filtered'],107
-DSC03092.JPG,36.0,0.278,0.212,81.45,0.289,0.363,"[54.9, 48.9, 39.8]",False,orange,36.0,1.5,landscape,0.022,49,0,0.0,0.0,7.1,moderate / structured,DSC03092.JPG,['all_filtered'],108
-DSC02301.JPG,36.0,0.161,0.122,108.83,0.244,0.36,"[31.6, 29.2, 26.2]",False,orange,36.0,1.5,landscape,0.043,55,1,0.019,0.086,9.8,moderate / structured,DSC02301.JPG,['all_filtered'],109
-DSC02275.JPG,36.0,0.243,0.737,122.93,0.185,0.547,"[188.9, 169.8, 143.0]",False,orange,36.0,1.5,landscape,0.0382,71,0,0.0,0.0,10.92,moderate / structured,DSC02275.JPG,['all_filtered'],110
-DSC01104.JPG,38.0,0.275,0.6,37.29,0.379,0.578,"[153.8, 138.4, 111.8]",False,orange,38.0,1.5,landscape,0.0082,7,0,0.0,0.0,1.52,minimal / smooth,DSC01104.JPG,"['all_filtered', 'fidel', 'selection']",111
-P1040176.JPG,38.0,0.737,0.675,119.69,0.443,0.708,"[172.7, 126.1, 45.9]",False,orange,38.0,1.333,landscape,0.1021,206,1,0.656,0.931,30.21,dense / intricate,P1040176.JPG,"['all_filtered', 'fidel']",112
-P1030846.JPG,38.0,0.259,0.941,59.85,0.393,0.692,"[240.8, 218.9, 178.3]",False,orange,38.0,1.333,landscape,0.1258,218,2,0.018,0.31,32.58,dense / intricate,P1030846.JPG,['all_filtered'],113
-DSC01668.JPG,38.0,0.361,0.184,117.46,0.216,0.492,"[47.3, 41.3, 30.3]",False,orange,38.0,1.5,landscape,0.1337,248,3,0.005,0.191,33.37,dense / intricate,DSC01668.JPG,['all_filtered'],114
-DSC01189.JPG,40.0,0.686,0.435,41.32,0.628,0.582,"[111.1, 85.4, 35.4]",False,orange,40.0,1.5,landscape,0.0133,13,0,0.0,0.0,2.63,minimal / smooth,DSC01189.JPG,['all_filtered'],115
-P1040353.JPG,40.0,0.129,0.702,74.97,0.171,0.624,"[179.8, 171.9, 156.0]",False,orange,40.0,1.333,landscape,0.0565,98,0,0.0,0.0,15.45,dense / intricate,P1040353.JPG,['all_filtered'],116
-DSC00577.JPG,44.0,0.125,0.788,110.29,0.176,0.548,"[201.1, 194.2, 176.2]",False,orange,44.0,1.5,landscape,0.0101,4,0,0.0,0.0,1.41,minimal / smooth,DSC00577.JPG,"['all_filtered', 'fidel']",117
-P1040444.JPG,44.0,0.231,0.58,74.79,0.226,0.566,"[148.4, 139.2, 114.9]",False,orange,44.0,1.333,landscape,0.0734,122,0,0.0,0.0,19.54,dense / intricate,P1040444.JPG,['all_filtered'],118
-P1040019.JPG,46.0,0.153,0.102,183.7,0.223,0.403,"[26.5, 25.4, 22.3]",False,yellow,46.0,0.75,portrait,0.0233,35,0,0.0,0.0,5.83,moderate / structured,P1040019.JPG,['all_filtered'],119
-DSC00095.JPG,46.0,0.22,0.549,55.27,0.221,0.464,"[140.3, 133.4, 109.3]",False,yellow,46.0,1.5,landscape,0.0954,160,0,0.0,0.0,25.54,dense / intricate,DSC00095.JPG,['all_filtered'],120
-P1040247.JPG,46.0,0.275,0.525,85.64,0.254,0.47,"[134.7, 125.4, 97.4]",False,yellow,46.0,1.333,landscape,0.0969,184,0,0.0,0.0,28.09,dense / intricate,P1040247.JPG,['all_filtered'],121
-DSC00141.JPG,46.0,0.298,0.302,153.71,0.329,0.444,"[77.1, 72.5, 54.8]",False,yellow,46.0,1.5,landscape,0.1691,259,1,0.004,0.113,36.91,dense / intricate,DSC00141.JPG,['all_filtered'],122
-DSC01807.JPG,48.0,0.141,0.675,100.89,0.123,0.653,"[172.1, 167.2, 148.8]",False,yellow,48.0,1.5,landscape,0.0472,44,0,0.0,0.0,9.12,moderate / structured,DSC01807.JPG,"['all_filtered', 'fidel']",123
-P1040383.JPG,50.0,0.173,0.643,54.02,0.165,0.619,"[164.2, 159.9, 136.2]",False,yellow,50.0,1.333,landscape,0.0094,20,0,0.0,0.0,2.94,minimal / smooth,P1040383.JPG,['all_filtered'],124
-DSC01625.JPG,52.0,0.31,0.835,103.22,0.325,0.578,"[213.3, 205.8, 147.4]",False,yellow,52.0,1.5,landscape,0.0077,27,0,0.0,0.0,3.47,minimal / smooth,DSC01625.JPG,"['all_filtered', 'fidel']",125
-DSC01190.JPG,52.0,0.302,0.776,44.27,0.573,0.622,"[198.3, 190.4, 138.6]",False,yellow,52.0,1.5,landscape,0.0309,23,0,0.0,0.0,5.39,moderate / structured,DSC01190.JPG,"['all_filtered', 'selection']",126
-DSC02784.JPG,52.0,0.224,0.529,86.14,0.232,0.432,"[135.9, 131.5, 105.6]",False,yellow,52.0,1.5,landscape,0.0981,209,2,0.131,0.425,29.81,dense / intricate,DSC02784.JPG,"['all_filtered', 'fidel']",127
-P1040540.JPG,52.0,0.329,0.369,125.63,0.252,0.558,"[94.9, 90.4, 64.0]",False,yellow,52.0,1.333,landscape,0.1065,208,0,0.0,0.0,30.65,dense / intricate,P1040540.JPG,['all_filtered'],128
-P1040267.JPG,52.0,0.439,0.51,45.68,0.341,0.586,"[130.6, 122.9, 73.4]",False,yellow,52.0,1.333,landscape,0.1278,226,0,0.0,0.0,32.78,dense / intricate,P1040267.JPG,['all_filtered'],129
-P1040744.JPG,54.0,0.149,0.937,76.16,0.249,0.599,"[239.3, 236.7, 203.4]",False,yellow,54.0,1.333,landscape,0.1239,101,1,0.017,0.404,22.49,dense / intricate,P1040744.JPG,['all_filtered'],130
-DSC02391.JPG,56.0,0.255,0.247,65.98,0.329,0.5,"[63.7, 63.0, 47.7]",False,yellow,56.0,1.5,landscape,0.0098,19,0,0.0,0.0,2.88,minimal / smooth,DSC02391.JPG,"['all_filtered', 'fidel']",131
-P1040271.JPG,56.0,0.612,0.616,99.88,0.593,0.664,"[157.8, 150.9, 61.8]",False,yellow,56.0,1.333,landscape,0.0902,180,0,0.0,0.0,27.02,dense / intricate,P1040271.JPG,['all_filtered'],132
-P1040344.JPG,56.0,0.216,0.455,104.65,0.262,0.613,"[116.3, 114.8, 91.8]",False,yellow,56.0,1.333,landscape,0.1212,213,3,0.028,0.31,32.12,dense / intricate,P1040344.JPG,['all_filtered'],133
-P1040268.JPG,56.0,0.529,0.384,60.07,0.403,0.599,"[98.2, 95.7, 46.8]",False,yellow,56.0,1.333,landscape,0.1481,262,1,0.132,0.65,34.81,dense / intricate,P1040268.JPG,['all_filtered'],134
-DSC01145.JPG,58.0,0.667,0.118,100.92,0.417,0.411,"[30.7, 29.8, 10.3]",False,yellow,58.0,1.5,landscape,0.012,11,0,0.0,0.0,2.3,minimal / smooth,DSC01145.JPG,"['all_filtered', 'fidel']",135
-P1040758.JPG,58.0,0.204,0.984,49.2,0.248,0.57,"[251.2, 249.2, 200.2]",False,yellow,58.0,1.333,landscape,0.0152,15,0,0.0,0.0,3.02,minimal / smooth,P1040758.JPG,['all_filtered'],136
-DSC02874.JPG,58.0,0.992,0.545,69.19,0.8,0.414,"[139.2, 133.3, 1.4]",False,yellow,58.0,1.5,landscape,0.0238,24,0,0.0,0.0,4.78,minimal / smooth,DSC02874.JPG,['all_filtered'],137
-DSC00756.JPG,60.0,0.125,0.031,96.81,0.227,0.226,"[8.8, 8.5, 7.6]",False,yellow,60.0,1.5,landscape,0.011,12,0,0.0,0.0,2.3,minimal / smooth,DSC00756.JPG,"['all_filtered', 'fidel']",138
-P1040222.JPG,60.0,0.231,0.169,134.06,0.228,0.512,"[43.6, 43.2, 33.2]",False,yellow,60.0,1.333,landscape,0.0166,32,0,0.0,0.0,4.86,minimal / smooth,P1040222.JPG,['all_filtered'],139
-DSC02982.JPG,60.0,0.169,0.071,144.39,0.265,0.413,"[18.0, 18.3, 15.9]",False,yellow,60.0,1.5,landscape,0.0712,181,0,0.0,0.0,25.22,dense / intricate,DSC02982.JPG,['all_filtered'],140
-DSC03243.JPG,62.0,0.553,0.184,83.05,0.347,0.399,"[46.6, 47.2, 21.1]",False,yellow,62.0,1.5,landscape,0.0523,120,0,0.0,0.0,17.23,dense / intricate,DSC03243.JPG,"['all_filtered', 'fidel']",141
-P1040223.JPG,66.0,0.365,0.396,79.66,0.312,0.626,"[97.3, 101.6, 64.5]",False,yellow,66.0,1.333,landscape,0.0682,125,0,0.0,0.0,19.32,dense / intricate,P1040223.JPG,['all_filtered'],142
-P1040215.JPG,66.0,0.686,0.376,87.9,0.496,0.536,"[90.5, 96.1, 30.7]",False,yellow,66.0,1.333,landscape,0.0641,137,0,0.0,0.0,20.11,dense / intricate,P1040215.JPG,['all_filtered'],143
-P1040445.JPG,66.0,0.251,0.596,89.19,0.266,0.659,"[148.5, 152.8, 114.6]",False,yellow,66.0,1.333,landscape,0.0716,135,0,0.0,0.0,20.66,dense / intricate,P1040445.JPG,['all_filtered'],144
-P1040059.JPG,68.0,0.682,0.522,117.51,0.448,0.611,"[122.5, 133.5, 42.1]",False,yellow,68.0,1.333,landscape,0.0521,98,0,0.0,0.0,15.01,dense / intricate,P1040059.JPG,['all_filtered'],145
-DSC00154.JPG,70.0,0.725,0.227,149.25,0.559,0.637,"[51.9, 59.0, 16.5]",False,green,70.0,1.5,landscape,0.0592,96,0,0.0,0.0,15.52,dense / intricate,DSC00154.JPG,['all_filtered'],146
-P1030949.JPG,70.0,0.337,0.349,102.18,0.331,0.451,"[84.3, 90.0, 59.6]",False,green,70.0,1.333,landscape,0.1751,363,1,0.057,0.243,37.51,dense / intricate,P1030949.JPG,['all_filtered'],147
-P1040269.JPG,70.0,0.737,0.435,86.21,0.581,0.524,"[98.6, 111.9, 30.0]",False,green,70.0,1.333,landscape,0.2503,745,0,0.0,0.0,45.03,dense / intricate,P1040269.JPG,['all_filtered'],148
-DSC02994.JPG,72.0,0.416,0.047,114.03,0.416,0.361,"[11.1, 12.1, 7.0]",False,green,72.0,1.5,landscape,0.0099,12,0,0.0,0.0,2.19,minimal / smooth,DSC02994.JPG,['all_filtered'],149
-P1030991.JPG,72.0,0.349,0.416,116.97,0.242,0.359,"[99.8, 106.3, 69.5]",False,green,72.0,1.333,landscape,0.0283,29,1,0.736,0.987,5.73,moderate / structured,P1030991.JPG,['all_filtered'],150
-DSC03265.JPG,72.0,0.302,0.314,120.27,0.2,0.419,"[75.1, 80.3, 56.4]",False,green,72.0,1.5,landscape,0.0262,58,0,0.0,0.0,8.42,moderate / structured,DSC03265.JPG,['all_filtered'],151
-DSC02372.JPG,74.0,0.812,0.373,111.5,0.629,0.411,"[76.5, 95.3, 18.8]",False,green,74.0,1.5,landscape,0.0746,133,0,0.0,0.0,20.76,dense / intricate,DSC02372.JPG,['all_filtered'],152
-P1040202.JPG,80.0,0.376,0.125,84.51,0.28,0.534,"[28.7, 32.2, 20.1]",False,green,80.0,1.333,landscape,0.0363,60,0,0.0,0.0,9.63,moderate / structured,P1040202.JPG,['all_filtered'],153
-P1040004.JPG,80.0,0.486,0.557,94.57,0.307,0.446,"[120.1, 142.7, 73.8]",False,green,80.0,1.333,landscape,0.0578,137,0,0.0,0.0,19.48,dense / intricate,P1040004.JPG,['all_filtered'],154
-P1040005.JPG,80.0,0.518,0.471,104.73,0.483,0.484,"[100.6, 120.8, 58.0]",False,green,80.0,1.333,landscape,0.1097,211,0,0.0,0.0,30.97,dense / intricate,P1040005.JPG,['all_filtered'],155
-DSC00801.JPG,86.0,0.443,0.106,151.77,0.254,0.532,"[22.2, 27.5, 15.7]",False,green,86.0,1.5,landscape,0.006,4,0,0.0,0.0,1.0,minimal / smooth,DSC00801.JPG,"['all_filtered', 'fidel']",156
-DSC03261.JPG,90.0,0.173,0.318,106.04,0.159,0.473,"[74.9, 81.4, 67.3]",False,green,90.0,1.5,landscape,0.0467,65,0,0.0,0.0,11.17,moderate / structured,DSC03261.JPG,['all_filtered'],157
-P1030807.JPG,94.0,0.243,0.145,76.54,0.392,0.454,"[32.4, 37.7, 28.1]",False,green,94.0,0.75,portrait,0.0309,30,0,0.0,0.0,6.09,moderate / structured,P1030807.JPG,['all_filtered'],158
-DSC00341.JPG,94.0,0.239,0.31,109.72,0.273,0.486,"[68.9, 79.9, 60.9]",False,green,94.0,1.5,landscape,0.0477,88,0,0.0,0.0,13.57,moderate / structured,DSC00341.JPG,['all_filtered'],159
-P1040178.JPG,94.0,0.565,0.216,103.6,0.406,0.513,"[37.8, 55.8, 24.0]",False,green,94.0,1.333,landscape,0.0698,106,0,0.0,0.0,17.58,dense / intricate,P1040178.JPG,"['all_filtered', 'fidel']",160
-DSC02879.JPG,98.0,0.31,0.176,129.46,0.239,0.348,"[37.0, 45.4, 31.5]",False,green,98.0,1.5,landscape,0.0283,51,0,0.0,0.0,7.93,moderate / structured,DSC02879.JPG,"['all_filtered', 'fidel', 'fidel']",161
-P1030810.JPG,110.0,0.173,0.137,98.35,0.329,0.458,"[30.3, 35.5, 29.1]",False,green,110.0,0.75,portrait,0.0314,35,0,0.0,0.0,6.64,moderate / structured,P1030810.JPG,['all_filtered'],162
-DSC02732.JPG,110.0,0.592,0.125,94.98,0.593,0.492,"[16.7, 33.0, 13.3]",False,green,110.0,1.5,landscape,0.1234,238,1,0.052,0.442,32.34,dense / intricate,DSC02732.JPG,['all_filtered'],163
-P1040253.JPG,112.0,0.322,0.208,108.3,0.208,0.549,"[38.9, 53.7, 36.4]",False,green,112.0,1.333,landscape,0.0261,43,0,0.0,0.0,6.91,moderate / structured,P1040253.JPG,['all_filtered'],164
-DSC00345.JPG,116.0,0.388,0.141,126.74,0.491,0.363,"[23.2, 36.6, 22.2]",False,green,116.0,1.5,landscape,0.0915,172,0,0.0,0.0,26.35,dense / intricate,DSC00345.JPG,['all_filtered'],165
-DSC03132.JPG,156.0,0.235,0.471,153.57,0.24,0.479,"[92.6, 120.8, 109.4]",False,green,156.0,1.5,landscape,0.0059,16,0,0.0,0.0,2.19,minimal / smooth,DSC03132.JPG,"['all_filtered', 'fidel']",166
-DSC03131.JPG,168.0,0.314,0.475,165.05,0.307,0.487,"[83.2, 121.3, 114.5]",False,blue,168.0,1.5,landscape,0.0097,21,0,0.0,0.0,3.07,minimal / smooth,DSC03131.JPG,['all_filtered'],167
-DSC03130.JPG,168.0,0.318,0.467,163.0,0.291,0.492,"[81.2, 119.6, 111.8]",False,blue,168.0,1.5,landscape,0.0122,22,0,0.0,0.0,3.42,minimal / smooth,DSC03130.JPG,"['all_filtered', 'fidel']",168
-DSC03136.JPG,170.0,0.255,0.494,168.56,0.314,0.474,"[94.0, 126.2, 121.3]",False,blue,170.0,1.5,landscape,0.0049,9,0,0.0,0.0,1.39,minimal / smooth,DSC03136.JPG,"['all_filtered', 'fidel']",169
-DSC03133.JPG,176.0,0.408,0.51,171.45,0.406,0.494,"[77.2, 130.7, 127.9]",False,blue,176.0,1.5,landscape,0.0049,13,0,0.0,0.0,1.79,minimal / smooth,DSC03133.JPG,"['all_filtered', 'fidel']",170
-DSC03135.JPG,176.0,0.318,0.494,171.97,0.34,0.479,"[86.1, 126.4, 123.4]",False,blue,176.0,1.5,landscape,0.007,13,0,0.0,0.0,2.0,minimal / smooth,DSC03135.JPG,"['all_filtered', 'fidel']",171
-DSC00362.JPG,180.0,0.196,0.18,140.03,0.347,0.59,"[37.6, 46.7, 47.0]",False,blue,180.0,1.5,landscape,0.0737,108,1,0.381,0.782,18.18,dense / intricate,DSC00362.JPG,['all_filtered'],172
-DSC03089.JPG,184.0,0.129,0.4,134.58,0.111,0.442,"[90.0, 101.7, 102.1]",False,blue,184.0,1.5,landscape,0.0069,6,0,0.0,0.0,1.29,minimal / smooth,DSC03089.JPG,"['all_filtered', 'fidel', 'fidel']",173
-P1040234.JPG,190.0,0.22,0.808,147.3,0.329,0.521,"[161.3, 199.0, 206.8]",False,blue,190.0,1.333,landscape,0.0161,34,0,0.0,0.0,5.01,moderate / structured,P1040234.JPG,['all_filtered'],174
-DSC00168.JPG,190.0,0.196,0.357,196.69,0.331,0.546,"[73.4, 88.1, 91.7]",False,blue,190.0,1.5,landscape,0.0651,77,3,0.183,0.435,14.21,moderate / structured,DSC00168.JPG,['all_filtered'],175
-DSC02546.JPG,192.0,0.322,0.525,190.77,0.372,0.493,"[91.0, 125.8, 134.8]",False,blue,192.0,1.5,landscape,0.0567,117,0,0.0,0.0,17.37,dense / intricate,DSC02546.JPG,"['all_filtered', 'fidel']",176
-P1040425.JPG,192.0,0.278,0.294,140.28,0.292,0.285,"[54.6, 71.4, 75.4]",False,blue,192.0,1.333,landscape,0.0854,148,0,0.0,0.0,23.34,dense / intricate,P1040425.JPG,['all_filtered'],177
-P1040172.JPG,194.0,0.176,0.808,163.33,0.236,0.576,"[170.9, 197.6, 206.9]",False,blue,194.0,1.333,landscape,0.0049,4,0,0.0,0.0,0.89,minimal / smooth,P1040172.JPG,['all_filtered'],178
-P1040243.JPG,194.0,0.192,0.925,176.22,0.302,0.661,"[191.8, 226.8, 236.4]",False,blue,194.0,1.333,landscape,0.0103,10,0,0.0,0.0,2.03,minimal / smooth,P1040243.JPG,"['all_filtered', 'fidel']",179
-P1040362.JPG,194.0,0.153,0.639,179.79,0.146,0.642,"[138.8, 157.9, 163.9]",False,blue,194.0,1.333,landscape,0.011,14,0,0.0,0.0,2.5,minimal / smooth,P1040362.JPG,['all_filtered'],180
-DSC03149.JPG,194.0,0.396,0.643,142.73,0.402,0.502,"[99.8, 148.3, 164.6]",False,blue,194.0,1.5,landscape,0.0318,45,0,0.0,0.0,7.68,moderate / structured,DSC03149.JPG,"['all_filtered', 'fidel']",181
-P1040390.JPG,194.0,0.184,0.529,143.41,0.25,0.583,"[110.9, 129.4, 135.4]",False,blue,194.0,1.333,landscape,0.1075,208,1,0.043,0.467,30.75,dense / intricate,P1040390.JPG,['all_filtered'],182
-DSC03150.JPG,196.0,0.376,0.459,187.28,0.375,0.45,"[73.0, 105.8, 117.8]",False,blue,196.0,1.5,landscape,0.0048,10,0,0.0,0.0,1.48,minimal / smooth,DSC03150.JPG,"['all_filtered', 'fidel']",183
-P1040449.JPG,196.0,0.239,0.914,182.56,0.312,0.609,"[177.5, 218.4, 233.5]",False,blue,196.0,1.333,landscape,0.0507,73,0,0.0,0.0,12.37,moderate / structured,P1040449.JPG,['all_filtered'],184
-P1040484.JPG,198.0,0.141,0.631,182.09,0.173,0.653,"[138.2, 154.6, 162.0]",False,blue,198.0,1.333,landscape,0.0249,37,0,0.0,0.0,6.19,moderate / structured,P1040484.JPG,['all_filtered'],185
-DSC01197.JPG,200.0,0.192,0.533,199.71,0.236,0.496,"[110.4, 127.5, 136.1]",False,blue,200.0,1.5,landscape,0.0194,31,0,0.0,0.0,5.04,moderate / structured,DSC01197.JPG,['all_filtered'],186
-DSC03196.JPG,200.0,0.776,0.349,112.91,0.463,0.493,"[20.7, 65.5, 89.7]",False,blue,200.0,1.5,landscape,0.0488,86,0,0.0,0.0,13.48,moderate / structured,DSC03196.JPG,"['all_filtered', 'fidel']",187
-DSC02511.JPG,200.0,0.369,0.529,106.62,0.442,0.602,"[85.6, 118.3, 135.7]",False,blue,200.0,1.5,landscape,0.0576,87,0,0.0,0.0,14.46,moderate / structured,DSC02511.JPG,"['all_filtered', 'fidel', 'mini', 'selection']",188
-DSC03039.JPG,200.0,0.62,0.698,131.82,0.355,0.743,"[68.9, 141.3, 178.3]",False,blue,200.0,1.5,landscape,0.0586,87,4,0.553,0.825,14.56,moderate / structured,DSC03039.JPG,['all_filtered'],189
-DSC01659.JPG,202.0,0.169,0.486,196.15,0.152,0.508,"[103.9, 116.7, 124.7]",False,blue,202.0,1.5,landscape,0.0125,13,0,0.0,0.0,2.55,minimal / smooth,DSC01659.JPG,"['all_filtered', 'fidel']",190
-DSC02813.JPG,202.0,0.169,0.941,193.78,0.197,0.547,"[200.7, 226.7, 240.1]",False,blue,202.0,1.5,landscape,0.0281,45,0,0.0,0.0,7.31,moderate / structured,DSC02813.JPG,"['all_filtered', 'fidel']",191
-DSC02816.JPG,202.0,0.184,0.929,193.17,0.2,0.574,"[193.7, 221.6, 237.0]",False,blue,202.0,1.5,landscape,0.0297,52,0,0.0,0.0,8.17,moderate / structured,DSC02816.JPG,['all_filtered'],192
-DSC03113.JPG,202.0,0.51,0.624,167.81,0.488,0.51,"[78.4, 128.6, 159.9]",False,blue,202.0,1.5,landscape,0.0418,61,0,0.0,0.0,10.28,moderate / structured,DSC03113.JPG,"['all_filtered', 'fidel']",193
-P1040396.JPG,202.0,0.176,0.835,164.12,0.259,0.598,"[175.7, 199.8, 213.1]",False,blue,202.0,1.333,landscape,0.0395,73,0,0.0,0.0,11.25,moderate / structured,P1040396.JPG,['all_filtered'],194
-DSC01846.JPG,202.0,0.416,0.894,148.08,0.322,0.75,"[133.1, 192.4, 228.2]",False,blue,202.0,1.5,landscape,0.0585,96,0,0.0,0.0,15.45,dense / intricate,DSC01846.JPG,"['all_filtered', 'fidel']",195
-DSC01046.JPG,202.0,0.247,0.843,146.53,0.395,0.601,"[162.7, 195.2, 215.6]",False,blue,202.0,1.5,landscape,0.0689,115,0,0.0,0.0,18.39,dense / intricate,DSC01046.JPG,['all_filtered'],196
-DSC03183.JPG,202.0,0.278,0.467,163.38,0.204,0.508,"[86.8, 107.6, 119.1]",False,blue,202.0,1.5,landscape,0.067,121,0,0.0,0.0,18.8,dense / intricate,DSC03183.JPG,['all_filtered'],197
-DSC01015.JPG,202.0,0.188,0.839,188.93,0.365,0.508,"[174.3, 199.4, 214.8]",False,blue,202.0,1.5,landscape,0.0943,173,0,0.0,0.0,26.73,dense / intricate,DSC01015.JPG,"['all_filtered', 'fidel']",198
-DSC03078.JPG,204.0,0.235,0.502,161.38,0.299,0.484,"[98.3, 116.8, 128.1]",False,blue,204.0,1.5,landscape,0.0298,31,1,0.003,0.039,6.08,moderate / structured,DSC03078.JPG,['all_filtered'],199
-P1040364.JPG,204.0,0.239,0.769,150.74,0.208,0.607,"[149.7, 177.3, 196.6]",False,blue,204.0,0.75,portrait,0.039,44,3,0.109,0.382,8.3,moderate / structured,P1040364.JPG,['all_filtered'],200
-DSC03125.JPG,204.0,0.416,0.604,179.97,0.39,0.55,"[90.4, 129.9, 154.7]",False,blue,204.0,1.5,landscape,0.0785,160,0,0.0,0.0,23.85,dense / intricate,DSC03125.JPG,['all_filtered'],201
-DSC03068.JPG,204.0,0.149,0.471,155.49,0.216,0.529,"[102.1, 113.5, 120.2]",False,blue,204.0,1.5,landscape,0.1083,205,1,0.016,0.137,30.83,dense / intricate,DSC03068.JPG,['all_filtered'],202
-DSC03144.JPG,204.0,0.502,0.078,129.47,0.294,0.319,"[10.4, 16.7, 20.4]",False,blue,204.0,1.5,landscape,0.2375,416,1,0.041,0.449,43.75,dense / intricate,DSC03144.JPG,"['all_filtered', 'fidel']",203
-DSC01195.JPG,206.0,0.337,0.906,187.97,0.385,0.594,"[153.1, 196.6, 231.7]",False,blue,206.0,1.5,landscape,0.012,7,0,0.0,0.0,1.9,minimal / smooth,DSC01195.JPG,"['all_filtered', 'fidel', 'fidel']",204
-DSC02519.JPG,206.0,0.533,0.616,207.3,0.533,0.619,"[73.5, 120.4, 157.3]",False,blue,206.0,1.5,landscape,0.0083,16,0,0.0,0.0,2.43,minimal / smooth,DSC02519.JPG,"['all_filtered', 'fidel']",205
-DSC02580.JPG,206.0,0.514,0.51,190.37,0.468,0.558,"[63.5, 102.1, 130.1]",False,blue,206.0,1.5,landscape,0.0194,31,0,0.0,0.0,5.04,moderate / structured,DSC02580.JPG,"['all_filtered', 'fidel', 'selection']",206
-DSC02515.JPG,206.0,0.388,0.608,199.27,0.381,0.581,"[95.9, 129.6, 156.0]",False,blue,206.0,1.5,landscape,0.0224,29,0,0.0,0.0,5.14,moderate / structured,DSC02515.JPG,"['all_filtered', 'fidel']",207
-DSC02537.JPG,206.0,0.506,0.667,213.16,0.384,0.56,"[84.4, 132.5, 170.9]",False,blue,206.0,1.5,landscape,0.0209,42,0,0.0,0.0,6.29,moderate / structured,DSC02537.JPG,"['all_filtered', 'fidel']",208
-DSC01194.JPG,206.0,0.478,0.098,204.02,0.342,0.489,"[13.6, 20.5, 25.3]",False,blue,206.0,0.667,portrait,0.0328,60,0,0.0,0.0,9.28,moderate / structured,DSC01194.JPG,"['all_filtered', 'fidel', 'fidel']",209
-DSC03128.JPG,206.0,0.451,0.663,136.5,0.287,0.591,"[93.6, 136.4, 169.3]",False,blue,206.0,1.5,landscape,0.0426,68,0,0.0,0.0,11.06,moderate / structured,DSC03128.JPG,"['all_filtered', 'fidel']",210
-DSC03165.JPG,206.0,0.486,0.388,180.21,0.372,0.516,"[51.6, 79.5, 99.8]",False,blue,206.0,1.5,landscape,0.0482,69,1,0.639,0.975,11.72,moderate / structured,DSC03165.JPG,"['all_filtered', 'fidel']",211
-DSC02314.JPG,206.0,0.345,0.204,146.76,0.398,0.402,"[34.6, 44.8, 52.4]",False,blue,206.0,1.5,landscape,0.0658,70,0,0.0,0.0,13.58,moderate / structured,DSC02314.JPG,"['all_filtered', 'selection']",212
-DSC03075.JPG,206.0,0.294,0.49,136.49,0.295,0.575,"[88.6, 109.2, 125.9]",False,blue,206.0,1.5,landscape,0.0695,102,0,0.0,0.0,17.15,dense / intricate,DSC03075.JPG,['all_filtered'],213
-DSC01030.JPG,206.0,0.251,0.686,205.04,0.294,0.616,"[131.0, 156.0, 175.1]",False,blue,206.0,1.5,landscape,0.1755,348,0,0.0,0.0,37.55,dense / intricate,DSC01030.JPG,"['all_filtered', 'fidel']",214
-DSC01105.JPG,208.0,0.129,0.675,205.18,0.142,0.659,"[150.9, 162.7, 172.2]",False,blue,208.0,1.5,landscape,0.0051,4,0,0.0,0.0,0.91,minimal / smooth,DSC01105.JPG,"['all_filtered', 'fidel', 'selection']",215
-P1040175.JPG,208.0,0.38,0.557,175.78,0.305,0.54,"[88.2, 116.2, 142.7]",False,blue,208.0,1.333,landscape,0.0078,5,0,0.0,0.0,1.28,minimal / smooth,P1040175.JPG,['all_filtered'],216
-DSC01103.JPG,208.0,0.369,0.812,189.44,0.317,0.6,"[131.4, 171.8, 207.3]",False,blue,208.0,1.5,landscape,0.0116,12,0,0.0,0.0,2.36,minimal / smooth,DSC01103.JPG,"['all_filtered', 'fidel']",217
-DSC00792.JPG,208.0,0.129,0.961,217.17,0.255,0.606,"[214.0, 230.2, 245.0]",False,blue,208.0,1.5,landscape,0.0114,15,0,0.0,0.0,2.64,minimal / smooth,DSC00792.JPG,['all_filtered'],218
-DSC03082.JPG,208.0,0.443,0.824,152.56,0.353,0.601,"[117.1, 167.1, 210.7]",False,blue,208.0,1.5,landscape,0.0243,30,0,0.0,0.0,5.43,moderate / structured,DSC03082.JPG,['all_filtered'],219
-DSC00947.JPG,208.0,0.435,0.325,214.3,0.315,0.54,"[47.7, 66.7, 83.8]",False,blue,208.0,1.5,landscape,0.0279,32,0,0.0,0.0,5.99,moderate / structured,DSC00947.JPG,"['all_filtered', 'fidel']",220
-DSC01192.JPG,208.0,0.392,0.11,197.61,0.353,0.429,"[18.0, 23.5, 28.6]",False,blue,208.0,0.667,portrait,0.0215,40,0,0.0,0.0,6.15,moderate / structured,DSC01192.JPG,['all_filtered'],221
-DSC02608.JPG,208.0,0.2,0.831,165.29,0.331,0.612,"[170.5, 192.1, 212.3]",False,blue,208.0,1.5,landscape,0.0272,40,0,0.0,0.0,6.72,moderate / structured,DSC02608.JPG,['all_filtered'],222
-DSC01679.JPG,208.0,0.149,0.608,206.93,0.167,0.555,"[132.1, 144.8, 155.8]",False,blue,208.0,0.667,portrait,0.0428,50,0,0.0,0.0,9.28,moderate / structured,DSC01679.JPG,"['all_filtered', 'fidel']",223
-DSC03167.JPG,208.0,0.404,0.243,172.83,0.364,0.33,"[37.5, 50.1, 62.4]",False,blue,208.0,1.5,landscape,0.0476,72,0,0.0,0.0,11.96,moderate / structured,DSC03167.JPG,['all_filtered'],224
-P1030956.JPG,208.0,0.325,0.784,169.0,0.28,0.67,"[135.2, 170.8, 200.3]",False,blue,208.0,1.333,landscape,0.0599,120,0,0.0,0.0,17.99,dense / intricate,P1030956.JPG,['all_filtered'],225
-DSC01004.JPG,208.0,0.49,0.631,193.76,0.448,0.453,"[82.2, 123.8, 161.8]",False,blue,208.0,1.5,landscape,0.1596,326,0,0.0,0.0,35.96,dense / intricate,DSC01004.JPG,['all_filtered'],226
-DSC00263.JPG,208.0,0.376,0.333,195.65,0.309,0.395,"[53.9, 70.8, 85.8]",False,blue,208.0,1.5,landscape,0.2238,476,4,0.01,0.226,42.38,dense / intricate,DSC00263.JPG,"['all_filtered', 'fidel']",227
-DSC01505.JPG,210.0,0.467,0.663,209.97,0.483,0.65,"[90.6, 129.5, 169.2]",False,blue,210.0,1.5,landscape,0.0015,1,0,0.0,0.0,0.25,minimal / smooth,DSC01505.JPG,['all_filtered'],228
-DSC01355.JPG,210.0,0.447,0.588,210.1,0.468,0.561,"[83.6, 117.3, 150.2]",False,blue,210.0,1.5,landscape,0.0011,2,0,0.0,0.0,0.31,minimal / smooth,DSC01355.JPG,['all_filtered'],229
-DSC00182.JPG,210.0,0.451,0.831,215.41,0.451,0.691,"[117.0, 165.0, 212.5]",False,blue,210.0,1.5,landscape,0.0096,8,0,0.0,0.0,1.76,minimal / smooth,DSC00182.JPG,['all_filtered'],230
-DSC00431.JPG,210.0,0.6,0.576,205.39,0.386,0.633,"[59.4, 104.7, 147.7]",False,blue,210.0,1.5,landscape,0.0112,16,0,0.0,0.0,2.72,minimal / smooth,DSC00431.JPG,['all_filtered'],231
-DSC01387.JPG,210.0,0.4,0.059,200.97,0.315,0.513,"[9.6, 12.3, 15.6]",False,blue,210.0,1.5,landscape,0.0167,44,0,0.0,0.0,6.07,moderate / structured,DSC01387.JPG,['all_filtered'],232
-DSC00361.JPG,210.0,0.561,0.827,155.39,0.466,0.616,"[93.1, 152.8, 211.8]",False,blue,210.0,1.5,landscape,0.0548,84,2,0.023,0.218,13.88,moderate / structured,DSC00361.JPG,['all_filtered'],233
-DSC00285.JPG,210.0,0.612,0.796,207.35,0.531,0.736,"[79.4, 142.5, 203.3]",False,blue,210.0,1.5,landscape,0.0583,111,0,0.0,0.0,16.93,dense / intricate,DSC00285.JPG,"['all_filtered', 'fidel']",234
+DSC01333.JPG,26.0,0.396,0.733,27.23,0.435,0.62,"[187.8, 144.0, 113.8]",False,orange,26.0,1.5,landscape,0.0409,96,0,0.0,0.0,13.69,moderate / structured,DSC01333.JPG,['filtered'],74
+DSC00134.JPG,26.0,0.416,0.114,64.4,0.435,0.368,"[29.7, 22.3, 17.1]",False,orange,26.0,1.5,landscape,0.0504,87,0,0.0,0.0,13.74,moderate / structured,DSC00134.JPG,['filtered'],75
+DSC02514.JPG,26.0,0.216,0.561,65.02,0.273,0.488,"[143.2, 125.4, 112.8]",False,orange,26.0,1.5,landscape,0.045,95,0,0.0,0.0,14.0,moderate / structured,DSC02514.JPG,"['filtered', 'fidel', 'selection']",76
+DSC03294.JPG,26.0,0.208,0.698,63.35,0.237,0.564,"[178.5, 157.3, 141.6]",False,orange,26.0,1.5,landscape,0.0781,101,0,0.0,0.0,17.91,dense / intricate,DSC03294.JPG,"['filtered', 'fidel']",77
+DSC03066.JPG,26.0,0.145,0.643,86.1,0.2,0.415,"[164.4, 150.7, 140.9]",False,orange,26.0,1.5,landscape,0.086,122,0,0.0,0.0,20.8,dense / intricate,DSC03066.JPG,['filtered'],78
+DSC03057.JPG,26.0,0.369,0.404,97.74,0.333,0.458,"[103.7, 81.2, 65.3]",False,orange,26.0,1.5,landscape,0.0685,140,0,0.0,0.0,20.85,dense / intricate,DSC03057.JPG,['filtered'],79
+DSC03067.JPG,26.0,0.129,0.635,85.35,0.186,0.444,"[162.8, 150.0, 141.8]",False,orange,26.0,1.5,landscape,0.0865,145,0,0.0,0.0,23.15,dense / intricate,DSC03067.JPG,['filtered'],80
+DSC01075.JPG,26.0,0.192,0.51,68.27,0.275,0.454,"[131.0, 117.0, 105.1]",False,orange,26.0,1.5,landscape,0.1002,138,4,0.324,0.852,23.82,dense / intricate,DSC01075.JPG,['filtered'],81
+P1040177.JPG,26.0,0.176,0.561,124.61,0.321,0.571,"[143.7, 129.8, 119.0]",False,orange,26.0,1.333,landscape,0.1161,226,0,0.0,0.0,31.61,dense / intricate,P1040177.JPG,"['filtered', 'fidel']",82
+DSC00565.JPG,28.0,0.824,0.247,31.67,0.601,0.581,"[63.9, 35.5, 11.9]",False,orange,28.0,1.5,landscape,0.0179,27,0,0.0,0.0,4.49,minimal / smooth,DSC00565.JPG,['filtered'],83
+P1040003.JPG,28.0,0.596,0.475,89.81,0.416,0.543,"[121.9, 83.6, 49.7]",False,orange,28.0,1.333,landscape,0.0106,35,0,0.0,0.0,4.56,minimal / smooth,P1040003.JPG,['filtered'],84
+DSC02644.JPG,28.0,0.706,0.133,28.28,0.677,0.379,"[35.0, 21.4, 10.4]",False,orange,28.0,1.5,landscape,0.0441,62,0,0.0,0.0,10.61,moderate / structured,DSC02644.JPG,"['filtered', 'fidel']",85
+DSC03255.JPG,28.0,0.224,0.541,89.62,0.193,0.551,"[138.8, 121.6, 107.5]",False,orange,28.0,1.5,landscape,0.0706,110,0,0.0,0.0,18.06,dense / intricate,DSC03255.JPG,['filtered'],86
+DSC03129.JPG,28.0,0.333,0.153,97.13,0.301,0.454,"[39.5, 32.0, 26.7]",False,orange,28.0,1.5,landscape,0.0795,125,0,0.0,0.0,20.45,dense / intricate,DSC03129.JPG,['filtered'],87
+DSC02662.JPG,28.0,0.682,0.149,34.75,0.706,0.401,"[38.8, 24.4, 12.7]",False,orange,28.0,1.5,landscape,0.0867,148,1,0.004,0.118,23.47,dense / intricate,DSC02662.JPG,"['filtered', 'fidel']",88
+P1040558.JPG,28.0,0.627,0.812,85.84,0.587,0.542,"[207.8, 138.7, 77.4]",False,orange,28.0,1.333,landscape,0.1045,291,0,0.0,0.0,30.45,dense / intricate,P1040558.JPG,"['filtered', 'fidel']",89
+DSC01079.JPG,28.0,0.157,0.525,43.92,0.174,0.509,"[134.4, 123.5, 113.3]",False,orange,28.0,1.5,landscape,0.1832,358,2,0.4,0.876,38.32,dense / intricate,DSC01079.JPG,"['filtered', 'fidel', 'selection']",90
+DSC01112.JPG,30.0,0.459,0.812,28.8,0.526,0.606,"[207.3, 161.0, 112.0]",False,orange,30.0,1.5,landscape,0.0056,4,0,0.0,0.0,0.96,minimal / smooth,DSC01112.JPG,['filtered'],91
+P1040689.JPG,30.0,0.412,0.769,65.33,0.396,0.671,"[196.2, 155.4, 115.4]",False,orange,30.0,1.333,landscape,0.0422,69,0,0.0,0.0,11.12,moderate / structured,P1040689.JPG,"['filtered', 'fidel']",92
+DSC02339.JPG,30.0,0.427,0.616,82.2,0.406,0.467,"[157.6, 124.2, 90.7]",False,orange,30.0,1.5,landscape,0.0418,71,0,0.0,0.0,11.28,moderate / structured,DSC02339.JPG,"['filtered', 'fidel']",93
+DSC02576.JPG,30.0,0.533,0.176,122.32,0.421,0.421,"[45.7, 33.6, 21.4]",False,orange,30.0,1.5,landscape,0.0467,70,0,0.0,0.0,11.67,moderate / structured,DSC02576.JPG,"['filtered', 'fidel']",94
+DSC03073.JPG,30.0,0.643,0.694,72.71,0.498,0.553,"[177.3, 119.1, 63.7]",False,orange,30.0,1.5,landscape,0.0556,107,1,0.046,0.281,16.26,dense / intricate,DSC03073.JPG,"['filtered', 'fidel']",95
+DSC01326.JPG,30.0,0.467,0.855,35.41,0.527,0.635,"[218.3, 168.9, 116.9]",False,orange,30.0,1.5,landscape,0.0963,124,0,0.0,0.0,22.03,dense / intricate,DSC01326.JPG,['filtered'],96
+DSC02374.JPG,30.0,0.322,0.098,116.69,0.419,0.321,"[25.5, 21.5, 17.3]",False,orange,30.0,1.5,landscape,0.0989,194,0,0.0,0.0,29.29,dense / intricate,DSC02374.JPG,['filtered'],97
+DSC02292.JPG,32.0,0.141,0.584,127.67,0.128,0.529,"[149.4, 139.6, 129.0]",False,orange,32.0,1.5,landscape,0.0188,29,0,0.0,0.0,4.78,minimal / smooth,DSC02292.JPG,['filtered'],98
+DSC02260.JPG,32.0,0.169,0.765,146.1,0.161,0.571,"[195.7, 180.6, 162.8]",False,orange,32.0,1.5,landscape,0.0463,76,0,0.0,0.0,12.23,moderate / structured,DSC02260.JPG,['filtered'],99
+DSC00995.JPG,32.0,0.525,0.082,67.89,0.43,0.285,"[21.2, 16.5, 10.5]",False,orange,32.0,0.667,portrait,0.0655,82,1,0.004,0.062,14.75,moderate / structured,DSC00995.JPG,"['filtered', 'fidel']",100
+P1040346.JPG,32.0,0.302,0.314,117.02,0.395,0.618,"[80.1, 69.6, 56.6]",False,orange,32.0,1.333,landscape,0.1265,231,0,0.0,0.0,32.65,dense / intricate,P1040346.JPG,['filtered'],101
+P1030977.JPG,34.0,0.192,0.525,61.18,0.323,0.45,"[134.8, 123.6, 108.3]",False,orange,34.0,1.333,landscape,0.0128,15,0,0.0,0.0,2.78,minimal / smooth,P1030977.JPG,"['filtered', 'fidel']",102
+P1040179.JPG,34.0,0.427,0.635,84.55,0.288,0.562,"[162.6, 131.1, 93.4]",False,orange,34.0,1.333,landscape,0.0242,28,0,0.0,0.0,5.22,moderate / structured,P1040179.JPG,"['filtered', 'fidel']",103
+DSC00962.JPG,34.0,0.412,0.133,55.4,0.452,0.399,"[34.9, 28.8, 20.9]",False,orange,34.0,1.5,landscape,0.0374,47,0,0.0,0.0,8.44,moderate / structured,DSC00962.JPG,['filtered'],104
+P1040236.JPG,34.0,0.259,0.318,82.21,0.252,0.458,"[81.3, 72.5, 60.3]",False,orange,34.0,1.333,landscape,0.0403,74,0,0.0,0.0,11.43,moderate / structured,P1040236.JPG,['filtered'],105
+P1030930.JPG,36.0,0.267,0.573,35.64,0.307,0.626,"[146.9, 130.4, 107.1]",False,orange,36.0,1.333,landscape,0.008,18,0,0.0,0.0,2.6,minimal / smooth,P1030930.JPG,['filtered'],106
+DSC01862.JPG,36.0,0.561,0.224,37.43,0.561,0.301,"[57.9, 44.4, 25.8]",False,orange,36.0,0.667,portrait,0.0206,23,0,0.0,0.0,4.36,minimal / smooth,DSC01862.JPG,['filtered'],107
+DSC03092.JPG,36.0,0.278,0.212,81.45,0.289,0.363,"[54.9, 48.9, 39.8]",False,orange,36.0,1.5,landscape,0.022,49,0,0.0,0.0,7.1,moderate / structured,DSC03092.JPG,['filtered'],108
+DSC02301.JPG,36.0,0.161,0.122,108.83,0.244,0.36,"[31.6, 29.2, 26.2]",False,orange,36.0,1.5,landscape,0.043,55,1,0.019,0.086,9.8,moderate / structured,DSC02301.JPG,['filtered'],109
+DSC02275.JPG,36.0,0.243,0.737,122.93,0.185,0.547,"[188.9, 169.8, 143.0]",False,orange,36.0,1.5,landscape,0.0382,71,0,0.0,0.0,10.92,moderate / structured,DSC02275.JPG,['filtered'],110
+DSC01104.JPG,38.0,0.275,0.6,37.29,0.379,0.578,"[153.8, 138.4, 111.8]",False,orange,38.0,1.5,landscape,0.0082,7,0,0.0,0.0,1.52,minimal / smooth,DSC01104.JPG,"['filtered', 'fidel', 'selection']",111
+P1040176.JPG,38.0,0.737,0.675,119.69,0.443,0.708,"[172.7, 126.1, 45.9]",False,orange,38.0,1.333,landscape,0.1021,206,1,0.656,0.931,30.21,dense / intricate,P1040176.JPG,"['filtered', 'fidel']",112
+P1030846.JPG,38.0,0.259,0.941,59.85,0.393,0.692,"[240.8, 218.9, 178.3]",False,orange,38.0,1.333,landscape,0.1258,218,2,0.018,0.31,32.58,dense / intricate,P1030846.JPG,['filtered'],113
+DSC01668.JPG,38.0,0.361,0.184,117.46,0.216,0.492,"[47.3, 41.3, 30.3]",False,orange,38.0,1.5,landscape,0.1337,248,3,0.005,0.191,33.37,dense / intricate,DSC01668.JPG,['filtered'],114
+DSC01189.JPG,40.0,0.686,0.435,41.32,0.628,0.582,"[111.1, 85.4, 35.4]",False,orange,40.0,1.5,landscape,0.0133,13,0,0.0,0.0,2.63,minimal / smooth,DSC01189.JPG,['filtered'],115
+P1040353.JPG,40.0,0.129,0.702,74.97,0.171,0.624,"[179.8, 171.9, 156.0]",False,orange,40.0,1.333,landscape,0.0565,98,0,0.0,0.0,15.45,dense / intricate,P1040353.JPG,['filtered'],116
+DSC00577.JPG,44.0,0.125,0.788,110.29,0.176,0.548,"[201.1, 194.2, 176.2]",False,orange,44.0,1.5,landscape,0.0101,4,0,0.0,0.0,1.41,minimal / smooth,DSC00577.JPG,"['filtered', 'fidel']",117
+P1040444.JPG,44.0,0.231,0.58,74.79,0.226,0.566,"[148.4, 139.2, 114.9]",False,orange,44.0,1.333,landscape,0.0734,122,0,0.0,0.0,19.54,dense / intricate,P1040444.JPG,['filtered'],118
+P1040019.JPG,46.0,0.153,0.102,183.7,0.223,0.403,"[26.5, 25.4, 22.3]",False,yellow,46.0,0.75,portrait,0.0233,35,0,0.0,0.0,5.83,moderate / structured,P1040019.JPG,['filtered'],119
+DSC00095.JPG,46.0,0.22,0.549,55.27,0.221,0.464,"[140.3, 133.4, 109.3]",False,yellow,46.0,1.5,landscape,0.0954,160,0,0.0,0.0,25.54,dense / intricate,DSC00095.JPG,['filtered'],120
+P1040247.JPG,46.0,0.275,0.525,85.64,0.254,0.47,"[134.7, 125.4, 97.4]",False,yellow,46.0,1.333,landscape,0.0969,184,0,0.0,0.0,28.09,dense / intricate,P1040247.JPG,['filtered'],121
+DSC00141.JPG,46.0,0.298,0.302,153.71,0.329,0.444,"[77.1, 72.5, 54.8]",False,yellow,46.0,1.5,landscape,0.1691,259,1,0.004,0.113,36.91,dense / intricate,DSC00141.JPG,['filtered'],122
+DSC01807.JPG,48.0,0.141,0.675,100.89,0.123,0.653,"[172.1, 167.2, 148.8]",False,yellow,48.0,1.5,landscape,0.0472,44,0,0.0,0.0,9.12,moderate / structured,DSC01807.JPG,"['filtered', 'fidel']",123
+P1040383.JPG,50.0,0.173,0.643,54.02,0.165,0.619,"[164.2, 159.9, 136.2]",False,yellow,50.0,1.333,landscape,0.0094,20,0,0.0,0.0,2.94,minimal / smooth,P1040383.JPG,['filtered'],124
+DSC01625.JPG,52.0,0.31,0.835,103.22,0.325,0.578,"[213.3, 205.8, 147.4]",False,yellow,52.0,1.5,landscape,0.0077,27,0,0.0,0.0,3.47,minimal / smooth,DSC01625.JPG,"['filtered', 'fidel']",125
+DSC01190.JPG,52.0,0.302,0.776,44.27,0.573,0.622,"[198.3, 190.4, 138.6]",False,yellow,52.0,1.5,landscape,0.0309,23,0,0.0,0.0,5.39,moderate / structured,DSC01190.JPG,"['filtered', 'selection']",126
+DSC02784.JPG,52.0,0.224,0.529,86.14,0.232,0.432,"[135.9, 131.5, 105.6]",False,yellow,52.0,1.5,landscape,0.0981,209,2,0.131,0.425,29.81,dense / intricate,DSC02784.JPG,"['filtered', 'fidel']",127
+P1040540.JPG,52.0,0.329,0.369,125.63,0.252,0.558,"[94.9, 90.4, 64.0]",False,yellow,52.0,1.333,landscape,0.1065,208,0,0.0,0.0,30.65,dense / intricate,P1040540.JPG,['filtered'],128
+P1040267.JPG,52.0,0.439,0.51,45.68,0.341,0.586,"[130.6, 122.9, 73.4]",False,yellow,52.0,1.333,landscape,0.1278,226,0,0.0,0.0,32.78,dense / intricate,P1040267.JPG,['filtered'],129
+P1040744.JPG,54.0,0.149,0.937,76.16,0.249,0.599,"[239.3, 236.7, 203.4]",False,yellow,54.0,1.333,landscape,0.1239,101,1,0.017,0.404,22.49,dense / intricate,P1040744.JPG,['filtered'],130
+DSC02391.JPG,56.0,0.255,0.247,65.98,0.329,0.5,"[63.7, 63.0, 47.7]",False,yellow,56.0,1.5,landscape,0.0098,19,0,0.0,0.0,2.88,minimal / smooth,DSC02391.JPG,"['filtered', 'fidel']",131
+P1040271.JPG,56.0,0.612,0.616,99.88,0.593,0.664,"[157.8, 150.9, 61.8]",False,yellow,56.0,1.333,landscape,0.0902,180,0,0.0,0.0,27.02,dense / intricate,P1040271.JPG,['filtered'],132
+P1040344.JPG,56.0,0.216,0.455,104.65,0.262,0.613,"[116.3, 114.8, 91.8]",False,yellow,56.0,1.333,landscape,0.1212,213,3,0.028,0.31,32.12,dense / intricate,P1040344.JPG,['filtered'],133
+P1040268.JPG,56.0,0.529,0.384,60.07,0.403,0.599,"[98.2, 95.7, 46.8]",False,yellow,56.0,1.333,landscape,0.1481,262,1,0.132,0.65,34.81,dense / intricate,P1040268.JPG,['filtered'],134
+DSC01145.JPG,58.0,0.667,0.118,100.92,0.417,0.411,"[30.7, 29.8, 10.3]",False,yellow,58.0,1.5,landscape,0.012,11,0,0.0,0.0,2.3,minimal / smooth,DSC01145.JPG,"['filtered', 'fidel']",135
+P1040758.JPG,58.0,0.204,0.984,49.2,0.248,0.57,"[251.2, 249.2, 200.2]",False,yellow,58.0,1.333,landscape,0.0152,15,0,0.0,0.0,3.02,minimal / smooth,P1040758.JPG,['filtered'],136
+DSC02874.JPG,58.0,0.992,0.545,69.19,0.8,0.414,"[139.2, 133.3, 1.4]",False,yellow,58.0,1.5,landscape,0.0238,24,0,0.0,0.0,4.78,minimal / smooth,DSC02874.JPG,['filtered'],137
+DSC00756.JPG,60.0,0.125,0.031,96.81,0.227,0.226,"[8.8, 8.5, 7.6]",False,yellow,60.0,1.5,landscape,0.011,12,0,0.0,0.0,2.3,minimal / smooth,DSC00756.JPG,"['filtered', 'fidel']",138
+P1040222.JPG,60.0,0.231,0.169,134.06,0.228,0.512,"[43.6, 43.2, 33.2]",False,yellow,60.0,1.333,landscape,0.0166,32,0,0.0,0.0,4.86,minimal / smooth,P1040222.JPG,['filtered'],139
+DSC02982.JPG,60.0,0.169,0.071,144.39,0.265,0.413,"[18.0, 18.3, 15.9]",False,yellow,60.0,1.5,landscape,0.0712,181,0,0.0,0.0,25.22,dense / intricate,DSC02982.JPG,['filtered'],140
+DSC03243.JPG,62.0,0.553,0.184,83.05,0.347,0.399,"[46.6, 47.2, 21.1]",False,yellow,62.0,1.5,landscape,0.0523,120,0,0.0,0.0,17.23,dense / intricate,DSC03243.JPG,"['filtered', 'fidel']",141
+P1040223.JPG,66.0,0.365,0.396,79.66,0.312,0.626,"[97.3, 101.6, 64.5]",False,yellow,66.0,1.333,landscape,0.0682,125,0,0.0,0.0,19.32,dense / intricate,P1040223.JPG,['filtered'],142
+P1040215.JPG,66.0,0.686,0.376,87.9,0.496,0.536,"[90.5, 96.1, 30.7]",False,yellow,66.0,1.333,landscape,0.0641,137,0,0.0,0.0,20.11,dense / intricate,P1040215.JPG,['filtered'],143
+P1040445.JPG,66.0,0.251,0.596,89.19,0.266,0.659,"[148.5, 152.8, 114.6]",False,yellow,66.0,1.333,landscape,0.0716,135,0,0.0,0.0,20.66,dense / intricate,P1040445.JPG,['filtered'],144
+P1040059.JPG,68.0,0.682,0.522,117.51,0.448,0.611,"[122.5, 133.5, 42.1]",False,yellow,68.0,1.333,landscape,0.0521,98,0,0.0,0.0,15.01,dense / intricate,P1040059.JPG,['filtered'],145
+DSC00154.JPG,70.0,0.725,0.227,149.25,0.559,0.637,"[51.9, 59.0, 16.5]",False,green,70.0,1.5,landscape,0.0592,96,0,0.0,0.0,15.52,dense / intricate,DSC00154.JPG,['filtered'],146
+P1030949.JPG,70.0,0.337,0.349,102.18,0.331,0.451,"[84.3, 90.0, 59.6]",False,green,70.0,1.333,landscape,0.1751,363,1,0.057,0.243,37.51,dense / intricate,P1030949.JPG,['filtered'],147
+P1040269.JPG,70.0,0.737,0.435,86.21,0.581,0.524,"[98.6, 111.9, 30.0]",False,green,70.0,1.333,landscape,0.2503,745,0,0.0,0.0,45.03,dense / intricate,P1040269.JPG,['filtered'],148
+DSC02994.JPG,72.0,0.416,0.047,114.03,0.416,0.361,"[11.1, 12.1, 7.0]",False,green,72.0,1.5,landscape,0.0099,12,0,0.0,0.0,2.19,minimal / smooth,DSC02994.JPG,['filtered'],149
+P1030991.JPG,72.0,0.349,0.416,116.97,0.242,0.359,"[99.8, 106.3, 69.5]",False,green,72.0,1.333,landscape,0.0283,29,1,0.736,0.987,5.73,moderate / structured,P1030991.JPG,['filtered'],150
+DSC03265.JPG,72.0,0.302,0.314,120.27,0.2,0.419,"[75.1, 80.3, 56.4]",False,green,72.0,1.5,landscape,0.0262,58,0,0.0,0.0,8.42,moderate / structured,DSC03265.JPG,['filtered'],151
+DSC02372.JPG,74.0,0.812,0.373,111.5,0.629,0.411,"[76.5, 95.3, 18.8]",False,green,74.0,1.5,landscape,0.0746,133,0,0.0,0.0,20.76,dense / intricate,DSC02372.JPG,['filtered'],152
+P1040202.JPG,80.0,0.376,0.125,84.51,0.28,0.534,"[28.7, 32.2, 20.1]",False,green,80.0,1.333,landscape,0.0363,60,0,0.0,0.0,9.63,moderate / structured,P1040202.JPG,['filtered'],153
+P1040004.JPG,80.0,0.486,0.557,94.57,0.307,0.446,"[120.1, 142.7, 73.8]",False,green,80.0,1.333,landscape,0.0578,137,0,0.0,0.0,19.48,dense / intricate,P1040004.JPG,['filtered'],154
+P1040005.JPG,80.0,0.518,0.471,104.73,0.483,0.484,"[100.6, 120.8, 58.0]",False,green,80.0,1.333,landscape,0.1097,211,0,0.0,0.0,30.97,dense / intricate,P1040005.JPG,['filtered'],155
+DSC00801.JPG,86.0,0.443,0.106,151.77,0.254,0.532,"[22.2, 27.5, 15.7]",False,green,86.0,1.5,landscape,0.006,4,0,0.0,0.0,1.0,minimal / smooth,DSC00801.JPG,"['filtered', 'fidel']",156
+DSC03261.JPG,90.0,0.173,0.318,106.04,0.159,0.473,"[74.9, 81.4, 67.3]",False,green,90.0,1.5,landscape,0.0467,65,0,0.0,0.0,11.17,moderate / structured,DSC03261.JPG,['filtered'],157
+P1030807.JPG,94.0,0.243,0.145,76.54,0.392,0.454,"[32.4, 37.7, 28.1]",False,green,94.0,0.75,portrait,0.0309,30,0,0.0,0.0,6.09,moderate / structured,P1030807.JPG,['filtered'],158
+DSC00341.JPG,94.0,0.239,0.31,109.72,0.273,0.486,"[68.9, 79.9, 60.9]",False,green,94.0,1.5,landscape,0.0477,88,0,0.0,0.0,13.57,moderate / structured,DSC00341.JPG,['filtered'],159
+P1040178.JPG,94.0,0.565,0.216,103.6,0.406,0.513,"[37.8, 55.8, 24.0]",False,green,94.0,1.333,landscape,0.0698,106,0,0.0,0.0,17.58,dense / intricate,P1040178.JPG,"['filtered', 'fidel']",160
+DSC02879.JPG,98.0,0.31,0.176,129.46,0.239,0.348,"[37.0, 45.4, 31.5]",False,green,98.0,1.5,landscape,0.0283,51,0,0.0,0.0,7.93,moderate / structured,DSC02879.JPG,"['filtered', 'fidel', 'fidel']",161
+P1030810.JPG,110.0,0.173,0.137,98.35,0.329,0.458,"[30.3, 35.5, 29.1]",False,green,110.0,0.75,portrait,0.0314,35,0,0.0,0.0,6.64,moderate / structured,P1030810.JPG,['filtered'],162
+DSC02732.JPG,110.0,0.592,0.125,94.98,0.593,0.492,"[16.7, 33.0, 13.3]",False,green,110.0,1.5,landscape,0.1234,238,1,0.052,0.442,32.34,dense / intricate,DSC02732.JPG,['filtered'],163
+P1040253.JPG,112.0,0.322,0.208,108.3,0.208,0.549,"[38.9, 53.7, 36.4]",False,green,112.0,1.333,landscape,0.0261,43,0,0.0,0.0,6.91,moderate / structured,P1040253.JPG,['filtered'],164
+DSC00345.JPG,116.0,0.388,0.141,126.74,0.491,0.363,"[23.2, 36.6, 22.2]",False,green,116.0,1.5,landscape,0.0915,172,0,0.0,0.0,26.35,dense / intricate,DSC00345.JPG,['filtered'],165
+DSC03132.JPG,156.0,0.235,0.471,153.57,0.24,0.479,"[92.6, 120.8, 109.4]",False,green,156.0,1.5,landscape,0.0059,16,0,0.0,0.0,2.19,minimal / smooth,DSC03132.JPG,"['filtered', 'fidel']",166
+DSC03131.JPG,168.0,0.314,0.475,165.05,0.307,0.487,"[83.2, 121.3, 114.5]",False,blue,168.0,1.5,landscape,0.0097,21,0,0.0,0.0,3.07,minimal / smooth,DSC03131.JPG,['filtered'],167
+DSC03130.JPG,168.0,0.318,0.467,163.0,0.291,0.492,"[81.2, 119.6, 111.8]",False,blue,168.0,1.5,landscape,0.0122,22,0,0.0,0.0,3.42,minimal / smooth,DSC03130.JPG,"['filtered', 'fidel']",168
+DSC03136.JPG,170.0,0.255,0.494,168.56,0.314,0.474,"[94.0, 126.2, 121.3]",False,blue,170.0,1.5,landscape,0.0049,9,0,0.0,0.0,1.39,minimal / smooth,DSC03136.JPG,"['filtered', 'fidel']",169
+DSC03133.JPG,176.0,0.408,0.51,171.45,0.406,0.494,"[77.2, 130.7, 127.9]",False,blue,176.0,1.5,landscape,0.0049,13,0,0.0,0.0,1.79,minimal / smooth,DSC03133.JPG,"['filtered', 'fidel']",170
+DSC03135.JPG,176.0,0.318,0.494,171.97,0.34,0.479,"[86.1, 126.4, 123.4]",False,blue,176.0,1.5,landscape,0.007,13,0,0.0,0.0,2.0,minimal / smooth,DSC03135.JPG,"['filtered', 'fidel']",171
+DSC00362.JPG,180.0,0.196,0.18,140.03,0.347,0.59,"[37.6, 46.7, 47.0]",False,blue,180.0,1.5,landscape,0.0737,108,1,0.381,0.782,18.18,dense / intricate,DSC00362.JPG,['filtered'],172
+DSC03089.JPG,184.0,0.129,0.4,134.58,0.111,0.442,"[90.0, 101.7, 102.1]",False,blue,184.0,1.5,landscape,0.0069,6,0,0.0,0.0,1.29,minimal / smooth,DSC03089.JPG,"['filtered', 'fidel', 'fidel']",173
+P1040234.JPG,190.0,0.22,0.808,147.3,0.329,0.521,"[161.3, 199.0, 206.8]",False,blue,190.0,1.333,landscape,0.0161,34,0,0.0,0.0,5.01,moderate / structured,P1040234.JPG,['filtered'],174
+DSC00168.JPG,190.0,0.196,0.357,196.69,0.331,0.546,"[73.4, 88.1, 91.7]",False,blue,190.0,1.5,landscape,0.0651,77,3,0.183,0.435,14.21,moderate / structured,DSC00168.JPG,['filtered'],175
+DSC02546.JPG,192.0,0.322,0.525,190.77,0.372,0.493,"[91.0, 125.8, 134.8]",False,blue,192.0,1.5,landscape,0.0567,117,0,0.0,0.0,17.37,dense / intricate,DSC02546.JPG,"['filtered', 'fidel']",176
+P1040425.JPG,192.0,0.278,0.294,140.28,0.292,0.285,"[54.6, 71.4, 75.4]",False,blue,192.0,1.333,landscape,0.0854,148,0,0.0,0.0,23.34,dense / intricate,P1040425.JPG,['filtered'],177
+P1040172.JPG,194.0,0.176,0.808,163.33,0.236,0.576,"[170.9, 197.6, 206.9]",False,blue,194.0,1.333,landscape,0.0049,4,0,0.0,0.0,0.89,minimal / smooth,P1040172.JPG,['filtered'],178
+P1040243.JPG,194.0,0.192,0.925,176.22,0.302,0.661,"[191.8, 226.8, 236.4]",False,blue,194.0,1.333,landscape,0.0103,10,0,0.0,0.0,2.03,minimal / smooth,P1040243.JPG,"['filtered', 'fidel']",179
+P1040362.JPG,194.0,0.153,0.639,179.79,0.146,0.642,"[138.8, 157.9, 163.9]",False,blue,194.0,1.333,landscape,0.011,14,0,0.0,0.0,2.5,minimal / smooth,P1040362.JPG,['filtered'],180
+DSC03149.JPG,194.0,0.396,0.643,142.73,0.402,0.502,"[99.8, 148.3, 164.6]",False,blue,194.0,1.5,landscape,0.0318,45,0,0.0,0.0,7.68,moderate / structured,DSC03149.JPG,"['filtered', 'fidel']",181
+P1040390.JPG,194.0,0.184,0.529,143.41,0.25,0.583,"[110.9, 129.4, 135.4]",False,blue,194.0,1.333,landscape,0.1075,208,1,0.043,0.467,30.75,dense / intricate,P1040390.JPG,['filtered'],182
+DSC03150.JPG,196.0,0.376,0.459,187.28,0.375,0.45,"[73.0, 105.8, 117.8]",False,blue,196.0,1.5,landscape,0.0048,10,0,0.0,0.0,1.48,minimal / smooth,DSC03150.JPG,"['filtered', 'fidel']",183
+P1040449.JPG,196.0,0.239,0.914,182.56,0.312,0.609,"[177.5, 218.4, 233.5]",False,blue,196.0,1.333,landscape,0.0507,73,0,0.0,0.0,12.37,moderate / structured,P1040449.JPG,['filtered'],184
+P1040484.JPG,198.0,0.141,0.631,182.09,0.173,0.653,"[138.2, 154.6, 162.0]",False,blue,198.0,1.333,landscape,0.0249,37,0,0.0,0.0,6.19,moderate / structured,P1040484.JPG,['filtered'],185
+DSC01197.JPG,200.0,0.192,0.533,199.71,0.236,0.496,"[110.4, 127.5, 136.1]",False,blue,200.0,1.5,landscape,0.0194,31,0,0.0,0.0,5.04,moderate / structured,DSC01197.JPG,['filtered'],186
+DSC03196.JPG,200.0,0.776,0.349,112.91,0.463,0.493,"[20.7, 65.5, 89.7]",False,blue,200.0,1.5,landscape,0.0488,86,0,0.0,0.0,13.48,moderate / structured,DSC03196.JPG,"['filtered', 'fidel']",187
+DSC02511.JPG,200.0,0.369,0.529,106.62,0.442,0.602,"[85.6, 118.3, 135.7]",False,blue,200.0,1.5,landscape,0.0576,87,0,0.0,0.0,14.46,moderate / structured,DSC02511.JPG,"['filtered', 'fidel', 'mini', 'selection']",188
+DSC03039.JPG,200.0,0.62,0.698,131.82,0.355,0.743,"[68.9, 141.3, 178.3]",False,blue,200.0,1.5,landscape,0.0586,87,4,0.553,0.825,14.56,moderate / structured,DSC03039.JPG,['filtered'],189
+DSC01659.JPG,202.0,0.169,0.486,196.15,0.152,0.508,"[103.9, 116.7, 124.7]",False,blue,202.0,1.5,landscape,0.0125,13,0,0.0,0.0,2.55,minimal / smooth,DSC01659.JPG,"['filtered', 'fidel']",190
+DSC02813.JPG,202.0,0.169,0.941,193.78,0.197,0.547,"[200.7, 226.7, 240.1]",False,blue,202.0,1.5,landscape,0.0281,45,0,0.0,0.0,7.31,moderate / structured,DSC02813.JPG,"['filtered', 'fidel']",191
+DSC02816.JPG,202.0,0.184,0.929,193.17,0.2,0.574,"[193.7, 221.6, 237.0]",False,blue,202.0,1.5,landscape,0.0297,52,0,0.0,0.0,8.17,moderate / structured,DSC02816.JPG,['filtered'],192
+DSC03113.JPG,202.0,0.51,0.624,167.81,0.488,0.51,"[78.4, 128.6, 159.9]",False,blue,202.0,1.5,landscape,0.0418,61,0,0.0,0.0,10.28,moderate / structured,DSC03113.JPG,"['filtered', 'fidel']",193
+P1040396.JPG,202.0,0.176,0.835,164.12,0.259,0.598,"[175.7, 199.8, 213.1]",False,blue,202.0,1.333,landscape,0.0395,73,0,0.0,0.0,11.25,moderate / structured,P1040396.JPG,['filtered'],194
+DSC01846.JPG,202.0,0.416,0.894,148.08,0.322,0.75,"[133.1, 192.4, 228.2]",False,blue,202.0,1.5,landscape,0.0585,96,0,0.0,0.0,15.45,dense / intricate,DSC01846.JPG,"['filtered', 'fidel']",195
+DSC01046.JPG,202.0,0.247,0.843,146.53,0.395,0.601,"[162.7, 195.2, 215.6]",False,blue,202.0,1.5,landscape,0.0689,115,0,0.0,0.0,18.39,dense / intricate,DSC01046.JPG,['filtered'],196
+DSC03183.JPG,202.0,0.278,0.467,163.38,0.204,0.508,"[86.8, 107.6, 119.1]",False,blue,202.0,1.5,landscape,0.067,121,0,0.0,0.0,18.8,dense / intricate,DSC03183.JPG,['filtered'],197
+DSC01015.JPG,202.0,0.188,0.839,188.93,0.365,0.508,"[174.3, 199.4, 214.8]",False,blue,202.0,1.5,landscape,0.0943,173,0,0.0,0.0,26.73,dense / intricate,DSC01015.JPG,"['filtered', 'fidel']",198
+DSC03078.JPG,204.0,0.235,0.502,161.38,0.299,0.484,"[98.3, 116.8, 128.1]",False,blue,204.0,1.5,landscape,0.0298,31,1,0.003,0.039,6.08,moderate / structured,DSC03078.JPG,['filtered'],199
+P1040364.JPG,204.0,0.239,0.769,150.74,0.208,0.607,"[149.7, 177.3, 196.6]",False,blue,204.0,0.75,portrait,0.039,44,3,0.109,0.382,8.3,moderate / structured,P1040364.JPG,['filtered'],200
+DSC03125.JPG,204.0,0.416,0.604,179.97,0.39,0.55,"[90.4, 129.9, 154.7]",False,blue,204.0,1.5,landscape,0.0785,160,0,0.0,0.0,23.85,dense / intricate,DSC03125.JPG,['filtered'],201
+DSC03068.JPG,204.0,0.149,0.471,155.49,0.216,0.529,"[102.1, 113.5, 120.2]",False,blue,204.0,1.5,landscape,0.1083,205,1,0.016,0.137,30.83,dense / intricate,DSC03068.JPG,['filtered'],202
+DSC03144.JPG,204.0,0.502,0.078,129.47,0.294,0.319,"[10.4, 16.7, 20.4]",False,blue,204.0,1.5,landscape,0.2375,416,1,0.041,0.449,43.75,dense / intricate,DSC03144.JPG,"['filtered', 'fidel']",203
+DSC01195.JPG,206.0,0.337,0.906,187.97,0.385,0.594,"[153.1, 196.6, 231.7]",False,blue,206.0,1.5,landscape,0.012,7,0,0.0,0.0,1.9,minimal / smooth,DSC01195.JPG,"['filtered', 'fidel', 'fidel']",204
+DSC02519.JPG,206.0,0.533,0.616,207.3,0.533,0.619,"[73.5, 120.4, 157.3]",False,blue,206.0,1.5,landscape,0.0083,16,0,0.0,0.0,2.43,minimal / smooth,DSC02519.JPG,"['filtered', 'fidel']",205
+DSC02580.JPG,206.0,0.514,0.51,190.37,0.468,0.558,"[63.5, 102.1, 130.1]",False,blue,206.0,1.5,landscape,0.0194,31,0,0.0,0.0,5.04,moderate / structured,DSC02580.JPG,"['filtered', 'fidel', 'selection']",206
+DSC02515.JPG,206.0,0.388,0.608,199.27,0.381,0.581,"[95.9, 129.6, 156.0]",False,blue,206.0,1.5,landscape,0.0224,29,0,0.0,0.0,5.14,moderate / structured,DSC02515.JPG,"['filtered', 'fidel']",207
+DSC02537.JPG,206.0,0.506,0.667,213.16,0.384,0.56,"[84.4, 132.5, 170.9]",False,blue,206.0,1.5,landscape,0.0209,42,0,0.0,0.0,6.29,moderate / structured,DSC02537.JPG,"['filtered', 'fidel']",208
+DSC01194.JPG,206.0,0.478,0.098,204.02,0.342,0.489,"[13.6, 20.5, 25.3]",False,blue,206.0,0.667,portrait,0.0328,60,0,0.0,0.0,9.28,moderate / structured,DSC01194.JPG,"['filtered', 'fidel', 'fidel']",209
+DSC03128.JPG,206.0,0.451,0.663,136.5,0.287,0.591,"[93.6, 136.4, 169.3]",False,blue,206.0,1.5,landscape,0.0426,68,0,0.0,0.0,11.06,moderate / structured,DSC03128.JPG,"['filtered', 'fidel']",210
+DSC03165.JPG,206.0,0.486,0.388,180.21,0.372,0.516,"[51.6, 79.5, 99.8]",False,blue,206.0,1.5,landscape,0.0482,69,1,0.639,0.975,11.72,moderate / structured,DSC03165.JPG,"['filtered', 'fidel']",211
+DSC02314.JPG,206.0,0.345,0.204,146.76,0.398,0.402,"[34.6, 44.8, 52.4]",False,blue,206.0,1.5,landscape,0.0658,70,0,0.0,0.0,13.58,moderate / structured,DSC02314.JPG,"['filtered', 'selection']",212
+DSC03075.JPG,206.0,0.294,0.49,136.49,0.295,0.575,"[88.6, 109.2, 125.9]",False,blue,206.0,1.5,landscape,0.0695,102,0,0.0,0.0,17.15,dense / intricate,DSC03075.JPG,['filtered'],213
+DSC01030.JPG,206.0,0.251,0.686,205.04,0.294,0.616,"[131.0, 156.0, 175.1]",False,blue,206.0,1.5,landscape,0.1755,348,0,0.0,0.0,37.55,dense / intricate,DSC01030.JPG,"['filtered', 'fidel']",214
+DSC01105.JPG,208.0,0.129,0.675,205.18,0.142,0.659,"[150.9, 162.7, 172.2]",False,blue,208.0,1.5,landscape,0.0051,4,0,0.0,0.0,0.91,minimal / smooth,DSC01105.JPG,"['filtered', 'fidel', 'selection']",215
+P1040175.JPG,208.0,0.38,0.557,175.78,0.305,0.54,"[88.2, 116.2, 142.7]",False,blue,208.0,1.333,landscape,0.0078,5,0,0.0,0.0,1.28,minimal / smooth,P1040175.JPG,['filtered'],216
+DSC01103.JPG,208.0,0.369,0.812,189.44,0.317,0.6,"[131.4, 171.8, 207.3]",False,blue,208.0,1.5,landscape,0.0116,12,0,0.0,0.0,2.36,minimal / smooth,DSC01103.JPG,"['filtered', 'fidel']",217
+DSC00792.JPG,208.0,0.129,0.961,217.17,0.255,0.606,"[214.0, 230.2, 245.0]",False,blue,208.0,1.5,landscape,0.0114,15,0,0.0,0.0,2.64,minimal / smooth,DSC00792.JPG,['filtered'],218
+DSC03082.JPG,208.0,0.443,0.824,152.56,0.353,0.601,"[117.1, 167.1, 210.7]",False,blue,208.0,1.5,landscape,0.0243,30,0,0.0,0.0,5.43,moderate / structured,DSC03082.JPG,['filtered'],219
+DSC00947.JPG,208.0,0.435,0.325,214.3,0.315,0.54,"[47.7, 66.7, 83.8]",False,blue,208.0,1.5,landscape,0.0279,32,0,0.0,0.0,5.99,moderate / structured,DSC00947.JPG,"['filtered', 'fidel']",220
+DSC01192.JPG,208.0,0.392,0.11,197.61,0.353,0.429,"[18.0, 23.5, 28.6]",False,blue,208.0,0.667,portrait,0.0215,40,0,0.0,0.0,6.15,moderate / structured,DSC01192.JPG,['filtered'],221
+DSC02608.JPG,208.0,0.2,0.831,165.29,0.331,0.612,"[170.5, 192.1, 212.3]",False,blue,208.0,1.5,landscape,0.0272,40,0,0.0,0.0,6.72,moderate / structured,DSC02608.JPG,['filtered'],222
+DSC01679.JPG,208.0,0.149,0.608,206.93,0.167,0.555,"[132.1, 144.8, 155.8]",False,blue,208.0,0.667,portrait,0.0428,50,0,0.0,0.0,9.28,moderate / structured,DSC01679.JPG,"['filtered', 'fidel']",223
+DSC03167.JPG,208.0,0.404,0.243,172.83,0.364,0.33,"[37.5, 50.1, 62.4]",False,blue,208.0,1.5,landscape,0.0476,72,0,0.0,0.0,11.96,moderate / structured,DSC03167.JPG,['filtered'],224
+P1030956.JPG,208.0,0.325,0.784,169.0,0.28,0.67,"[135.2, 170.8, 200.3]",False,blue,208.0,1.333,landscape,0.0599,120,0,0.0,0.0,17.99,dense / intricate,P1030956.JPG,['filtered'],225
+DSC01004.JPG,208.0,0.49,0.631,193.76,0.448,0.453,"[82.2, 123.8, 161.8]",False,blue,208.0,1.5,landscape,0.1596,326,0,0.0,0.0,35.96,dense / intricate,DSC01004.JPG,['filtered'],226
+DSC00263.JPG,208.0,0.376,0.333,195.65,0.309,0.395,"[53.9, 70.8, 85.8]",False,blue,208.0,1.5,landscape,0.2238,476,4,0.01,0.226,42.38,dense / intricate,DSC00263.JPG,"['filtered', 'fidel']",227
+DSC01505.JPG,210.0,0.467,0.663,209.97,0.483,0.65,"[90.6, 129.5, 169.2]",False,blue,210.0,1.5,landscape,0.0015,1,0,0.0,0.0,0.25,minimal / smooth,DSC01505.JPG,['filtered'],228
+DSC01355.JPG,210.0,0.447,0.588,210.1,0.468,0.561,"[83.6, 117.3, 150.2]",False,blue,210.0,1.5,landscape,0.0011,2,0,0.0,0.0,0.31,minimal / smooth,DSC01355.JPG,['filtered'],229
+DSC00182.JPG,210.0,0.451,0.831,215.41,0.451,0.691,"[117.0, 165.0, 212.5]",False,blue,210.0,1.5,landscape,0.0096,8,0,0.0,0.0,1.76,minimal / smooth,DSC00182.JPG,['filtered'],230
+DSC00431.JPG,210.0,0.6,0.576,205.39,0.386,0.633,"[59.4, 104.7, 147.7]",False,blue,210.0,1.5,landscape,0.0112,16,0,0.0,0.0,2.72,minimal / smooth,DSC00431.JPG,['filtered'],231
+DSC01387.JPG,210.0,0.4,0.059,200.97,0.315,0.513,"[9.6, 12.3, 15.6]",False,blue,210.0,1.5,landscape,0.0167,44,0,0.0,0.0,6.07,moderate / structured,DSC01387.JPG,['filtered'],232
+DSC00361.JPG,210.0,0.561,0.827,155.39,0.466,0.616,"[93.1, 152.8, 211.8]",False,blue,210.0,1.5,landscape,0.0548,84,2,0.023,0.218,13.88,moderate / structured,DSC00361.JPG,['filtered'],233
+DSC00285.JPG,210.0,0.612,0.796,207.35,0.531,0.736,"[79.4, 142.5, 203.3]",False,blue,210.0,1.5,landscape,0.0583,111,0,0.0,0.0,16.93,dense / intricate,DSC00285.JPG,"['filtered', 'fidel']",234
 DSC00287.JPG,210.0,0.616,0.796,208.09,0.531,0.742,"[78.2, 142.2, 203.0]",False,blue,210.0,1.5,landscape,0.0606,117,0,0.0,0.0,17.76,dense / intricate,DSC00287.JPG,['selection'],235
-DSC02572.JPG,210.0,0.208,0.894,151.94,0.35,0.559,"[181.4, 205.9, 228.8]",False,blue,210.0,1.5,landscape,0.0747,144,1,0.587,0.981,21.87,dense / intricate,DSC02572.JPG,['all_filtered'],236
-DSC00298.JPG,210.0,0.192,0.941,196.44,0.243,0.621,"[194.1, 217.7, 240.1]",False,blue,210.0,1.5,landscape,0.0908,180,0,0.0,0.0,27.08,dense / intricate,DSC00298.JPG,['all_filtered'],237
-DSC01354.JPG,212.0,0.408,0.557,214.91,0.405,0.544,"[84.9, 111.2, 142.7]",False,blue,212.0,1.5,landscape,0.0011,1,0,0.0,0.0,0.21,minimal / smooth,DSC01354.JPG,['all_filtered'],238
-DSC02599.JPG,212.0,0.263,0.792,181.04,0.38,0.68,"[149.1, 174.3, 202.6]",False,blue,212.0,1.5,landscape,0.0066,5,0,0.0,0.0,1.16,minimal / smooth,DSC02599.JPG,['all_filtered'],239
-DSC03063.JPG,212.0,0.49,0.353,130.79,0.366,0.41,"[46.1, 66.1, 90.6]",False,blue,212.0,1.5,landscape,0.0216,36,0,0.0,0.0,5.76,moderate / structured,DSC03063.JPG,['all_filtered'],240
-DSC02605.JPG,212.0,0.169,0.843,209.49,0.276,0.516,"[179.9, 196.8, 215.9]",False,blue,212.0,1.5,landscape,0.0338,41,2,0.476,0.94,7.48,moderate / structured,DSC02605.JPG,['all_filtered'],241
-DSC00939.JPG,212.0,0.549,0.624,159.85,0.419,0.587,"[72.8, 112.6, 159.3]",False,blue,212.0,1.5,landscape,0.0392,51,0,0.0,0.0,9.02,moderate / structured,DSC00939.JPG,"['all_filtered', 'fidel']",242
-P1040062.JPG,212.0,0.494,0.886,169.09,0.442,0.691,"[114.1, 167.7, 226.7]",False,blue,212.0,1.333,landscape,0.0399,54,0,0.0,0.0,9.39,moderate / structured,P1040062.JPG,['all_filtered'],243
-P1040366.JPG,212.0,0.29,0.702,148.02,0.202,0.665,"[127.1, 152.3, 179.4]",False,blue,212.0,1.333,landscape,0.0372,68,0,0.0,0.0,10.52,moderate / structured,P1040366.JPG,['all_filtered'],244
-DSC02517.JPG,212.0,0.153,0.816,215.67,0.319,0.616,"[176.2, 192.0, 208.2]",False,blue,212.0,1.5,landscape,0.0456,96,1,0.003,0.089,14.16,moderate / structured,DSC02517.JPG,['all_filtered'],245
-DSC00170.JPG,212.0,0.38,0.847,174.88,0.301,0.521,"[134.4, 173.9, 216.2]",False,blue,212.0,1.5,landscape,0.0712,118,1,0.387,0.887,18.92,dense / intricate,DSC00170.JPG,['all_filtered'],246
-DSC00647.JPG,212.0,0.275,0.71,211.78,0.383,0.526,"[131.1, 155.8, 181.4]",False,blue,212.0,1.5,landscape,0.1777,336,1,0.489,0.894,37.77,dense / intricate,DSC00647.JPG,['all_filtered'],247
-DSC00790.JPG,214.0,0.498,0.784,177.74,0.436,0.699,"[100.3, 142.5, 200.9]",False,blue,214.0,1.5,landscape,0.0116,9,0,0.0,0.0,2.06,minimal / smooth,DSC00790.JPG,"['all_filtered', 'fidel']",248
-DSC02573.JPG,214.0,0.224,0.698,214.5,0.353,0.547,"[138.4, 156.1, 178.4]",False,blue,214.0,1.5,landscape,0.037,25,1,0.153,0.666,6.2,moderate / structured,DSC02573.JPG,"['all_filtered', 'fidel', 'fidel']",249
-DSC02350.JPG,214.0,0.569,0.808,186.1,0.509,0.595,"[89.6, 139.4, 206.3]",False,blue,214.0,1.5,landscape,0.0276,44,0,0.0,0.0,7.16,moderate / structured,DSC02350.JPG,"['all_filtered', 'fidel']",250
-P1040060.JPG,214.0,0.369,0.824,143.69,0.495,0.696,"[133.7, 166.8, 210.5]",False,blue,214.0,1.333,landscape,0.0581,91,1,0.003,0.083,14.91,moderate / structured,P1040060.JPG,['all_filtered'],251
-DSC00153.JPG,214.0,0.675,0.769,167.05,0.476,0.682,"[64.2, 123.4, 196.3]",False,blue,214.0,1.5,landscape,0.058,94,0,0.0,0.0,15.2,dense / intricate,DSC00153.JPG,['all_filtered'],252
-DSC02577.JPG,214.0,0.173,0.773,172.08,0.252,0.572,"[164.0, 178.5, 197.1]",False,blue,214.0,1.5,landscape,0.0671,93,0,0.0,0.0,16.01,dense / intricate,DSC02577.JPG,"['all_filtered', 'fidel']",253
-DSC02705.JPG,216.0,0.392,0.271,155.67,0.201,0.575,"[42.6, 53.1, 69.1]",False,blue,216.0,1.5,landscape,0.006,7,0,0.0,0.0,1.3,minimal / smooth,DSC02705.JPG,"['all_filtered', 'fidel']",254
-DSC01351.JPG,216.0,0.349,0.471,145.73,0.299,0.531,"[78.7, 95.6, 120.7]",False,blue,216.0,0.667,portrait,0.0134,11,0,0.0,0.0,2.44,minimal / smooth,DSC01351.JPG,['all_filtered'],255
-DSC01343.JPG,216.0,0.855,0.651,213.57,0.703,0.738,"[24.0, 79.9, 166.5]",False,blue,216.0,1.5,landscape,0.0507,8,3,0.039,0.355,5.87,moderate / structured,DSC01343.JPG,"['all_filtered', 'fidel']",256
-DSC00627.JPG,216.0,0.596,0.561,205.73,0.421,0.495,"[58.5, 91.2, 143.2]",False,blue,216.0,1.5,landscape,0.0288,38,0,0.0,0.0,6.68,moderate / structured,DSC00627.JPG,['all_filtered'],257
-DSC00265.JPG,216.0,0.686,0.698,202.3,0.432,0.612,"[56.5, 103.5, 178.1]",False,blue,216.0,1.5,landscape,0.0337,37,1,0.728,0.969,7.07,moderate / structured,DSC00265.JPG,"['all_filtered', 'fidel']",258
-DSC03107.JPG,216.0,0.396,0.733,138.83,0.362,0.587,"[113.4, 143.3, 187.1]",False,blue,216.0,1.5,landscape,0.0376,47,3,0.205,0.754,8.46,moderate / structured,DSC03107.JPG,['all_filtered'],259
-DSC02638.JPG,216.0,0.125,0.749,182.77,0.172,0.611,"[167.8, 177.7, 191.5]",False,blue,216.0,1.5,landscape,0.0662,99,0,0.0,0.0,16.52,dense / intricate,DSC02638.JPG,"['all_filtered', 'fidel']",260
-DSC03049.JPG,218.0,0.286,0.729,160.15,0.399,0.534,"[133.9, 154.0, 186.2]",False,blue,218.0,1.5,landscape,0.0396,55,1,0.098,0.682,9.46,moderate / structured,DSC03049.JPG,"['all_filtered', 'fidel']",261
-DSC03197.JPG,218.0,0.404,0.663,184.97,0.302,0.577,"[101.3, 126.2, 169.6]",False,blue,218.0,1.5,landscape,0.0557,100,0,0.0,0.0,15.57,dense / intricate,DSC03197.JPG,['all_filtered'],262
-DSC02931.JPG,218.0,0.753,0.651,107.51,0.64,0.515,"[41.2, 87.3, 167.0]",False,blue,218.0,1.5,landscape,0.0789,127,1,0.045,0.273,20.59,dense / intricate,DSC02931.JPG,"['all_filtered', 'fidel']",263
-DSC01706.JPG,218.0,0.278,0.196,147.68,0.208,0.507,"[36.3, 41.2, 50.2]",False,blue,218.0,1.5,landscape,0.098,155,1,0.406,0.712,25.3,dense / intricate,DSC01706.JPG,['all_filtered'],264
-DSC02723.JPG,218.0,0.137,0.404,172.9,0.148,0.434,"[89.7, 94.4, 103.7]",False,blue,218.0,1.5,landscape,0.1531,278,1,0.008,0.204,35.31,dense / intricate,DSC02723.JPG,"['all_filtered', 'fidel']",265
-P1040280.JPG,220.0,0.318,0.075,178.53,0.278,0.528,"[13.1, 15.7, 19.5]",False,blue,220.0,1.333,landscape,0.0072,10,0,0.0,0.0,1.72,minimal / smooth,P1040280.JPG,['all_filtered'],266
-DSC01344.JPG,220.0,0.867,0.525,219.51,0.873,0.528,"[18.7, 58.6, 134.8]",False,blue,220.0,1.5,landscape,0.0484,3,1,0.005,0.281,5.14,moderate / structured,DSC01344.JPG,"['all_filtered', 'fidel']",267
-DSC00791.JPG,220.0,0.212,0.498,123.42,0.463,0.578,"[100.6, 109.1, 127.0]",False,blue,220.0,1.5,landscape,0.0277,45,0,0.0,0.0,7.27,moderate / structured,DSC00791.JPG,"['all_filtered', 'fidel']",268
-DSC00150.JPG,222.0,0.161,0.651,220.29,0.236,0.652,"[139.4, 147.7, 166.7]",False,blue,222.0,1.5,landscape,0.0016,5,0,0.0,0.0,0.66,minimal / smooth,DSC00150.JPG,['all_filtered'],269
-DSC03055.JPG,222.0,0.376,0.384,186.12,0.261,0.341,"[61.0, 72.1, 98.1]",False,blue,222.0,1.5,landscape,0.0066,4,0,0.0,0.0,1.06,minimal / smooth,DSC03055.JPG,"['all_filtered', 'fidel']",270
-DSC02687.JPG,222.0,0.557,0.318,138.03,0.323,0.589,"[36.5, 49.3, 81.4]",False,blue,222.0,1.5,landscape,0.0313,9,0,0.0,0.0,4.03,minimal / smooth,DSC02687.JPG,['all_filtered'],271
-DSC00694.JPG,222.0,0.169,0.675,222.92,0.165,0.659,"[143.8, 152.2, 172.4]",False,blue,222.0,1.5,landscape,0.0156,30,1,0.377,0.939,4.56,minimal / smooth,DSC00694.JPG,"['all_filtered', 'fidel', 'selection']",272
-DSC00779.JPG,222.0,0.486,0.502,217.64,0.238,0.551,"[66.3, 85.0, 128.0]",False,blue,222.0,1.5,landscape,0.0253,27,0,0.0,0.0,5.23,moderate / structured,DSC00779.JPG,['all_filtered'],273
-DSC01873.JPG,224.0,0.145,0.624,221.55,0.155,0.596,"[136.7, 142.9, 159.3]",False,blue,224.0,0.667,portrait,0.0108,5,0,0.0,0.0,1.58,minimal / smooth,DSC01873.JPG,"['all_filtered', 'fidel']",274
-DSC02267.JPG,224.0,0.302,0.235,150.97,0.204,0.571,"[42.4, 47.1, 60.7]",False,blue,224.0,1.5,landscape,0.0337,62,0,0.0,0.0,9.57,moderate / structured,DSC02267.JPG,['all_filtered'],275
-DSC00428.JPG,226.0,0.251,0.063,163.75,0.24,0.506,"[12.8, 13.3, 16.2]",False,blue,226.0,1.5,landscape,0.0108,12,0,0.0,0.0,2.28,minimal / smooth,DSC00428.JPG,['all_filtered'],276
-DSC01118.JPG,228.0,0.251,0.078,147.66,0.2,0.465,"[15.7, 16.7, 20.5]",False,blue,228.0,1.5,landscape,0.01,5,0,0.0,0.0,1.5,minimal / smooth,DSC01118.JPG,['all_filtered'],277
-DSC00625.JPG,228.0,0.557,0.035,182.71,0.567,0.341,"[4.1, 5.6, 9.3]",False,blue,228.0,1.5,landscape,0.048,54,0,0.0,0.0,10.2,moderate / structured,DSC00625.JPG,"['all_filtered', 'fidel']",278
-DSC00589.JPG,230.0,0.4,0.059,185.01,0.258,0.571,"[9.7, 10.9, 15.1]",False,blue,230.0,1.5,landscape,0.0202,23,0,0.0,0.0,4.32,minimal / smooth,DSC00589.JPG,['all_filtered'],279
-P1040284.JPG,234.0,0.31,0.114,115.93,0.308,0.497,"[20.2, 21.2, 29.1]",False,blue,234.0,1.333,landscape,0.0098,3,0,0.0,0.0,1.28,minimal / smooth,P1040284.JPG,['all_filtered'],280
-img951.jpg,238.0,0.251,0.502,243.29,0.319,0.484,"[96.9, 97.8, 128.5]",False,blue,238.0,0.566,portrait,0.0574,48,2,0.367,0.582,10.54,moderate / structured,img951.jpg,['all_filtered'],281
-img938.jpg,240.0,0.604,0.525,242.08,0.589,0.54,"[53.4, 54.9, 134.8]",False,blue,240.0,1.765,landscape,0.002,2,0,0.0,0.0,0.4,minimal / smooth,img938.jpg,['all_filtered'],282
-DSC00473.JPG,240.0,0.251,0.016,177.83,0.353,0.35,"[3.3, 3.5, 4.7]",False,blue,240.0,1.5,landscape,0.0039,2,0,0.0,0.0,0.59,minimal / smooth,DSC00473.JPG,"['all_filtered', 'fidel', 'selection']",283
-DSC02258.JPG,240.0,0.141,0.192,151.18,0.391,0.496,"[43.0, 42.1, 49.9]",False,blue,240.0,0.667,portrait,0.0035,4,0,0.0,0.0,0.75,minimal / smooth,DSC02258.JPG,"['all_filtered', 'fidel']",284
-DSC01196.JPG,240.0,0.376,0.031,195.34,0.374,0.473,"[5.3, 5.2, 8.4]",False,blue,240.0,1.5,landscape,0.0108,9,0,0.0,0.0,1.98,minimal / smooth,DSC01196.JPG,"['all_filtered', 'fidel', 'fidel']",285
-DSC03060.JPG,240.0,0.122,0.196,166.01,0.259,0.434,"[44.9, 44.0, 50.3]",False,blue,240.0,1.5,landscape,0.0243,31,1,0.882,0.983,5.53,moderate / structured,DSC03060.JPG,['all_filtered'],286
-DSC02645.JPG,240.0,0.141,0.278,112.3,0.306,0.45,"[61.3, 61.6, 71.4]",False,blue,240.0,1.5,landscape,0.0367,80,0,0.0,0.0,11.67,moderate / structured,DSC02645.JPG,['all_filtered'],287
-DSC00330.JPG,240.0,0.196,0.141,216.3,0.229,0.501,"[29.0, 29.3, 36.7]",False,blue,240.0,1.5,landscape,0.061,79,0,0.0,0.0,14.0,moderate / structured,DSC00330.JPG,['all_filtered'],288
-DSC00187.JPG,240.0,0.184,0.149,217.64,0.309,0.577,"[31.5, 31.9, 38.8]",False,blue,240.0,1.5,landscape,0.0586,103,0,0.0,0.0,16.16,dense / intricate,DSC00187.JPG,"['all_filtered', 'fidel']",289
-img948.jpg,244.0,0.427,0.349,254.33,0.408,0.364,"[54.4, 51.6, 90.0]",False,blue,244.0,1.88,landscape,0.0055,4,0,0.0,0.0,0.95,minimal / smooth,img948.jpg,['all_filtered'],290
-P1040499.JPG,246.0,0.302,0.129,215.25,0.23,0.255,"[24.9, 23.4, 33.3]",False,blue,246.0,1.333,landscape,0.0299,50,0,0.0,0.0,7.99,moderate / structured,P1040499.JPG,"['all_filtered', 'fidel']",291
-P1030753.JPG,252.0,0.263,0.075,178.91,0.357,0.296,"[15.7, 14.8, 19.1]",False,blue,252.0,1.333,landscape,0.0183,19,0,0.0,0.0,3.73,minimal / smooth,P1030753.JPG,"['all_filtered', 'fidel', 'fidel']",292
-img943.jpg,258.0,0.255,0.29,242.12,0.246,0.314,"[61.8, 55.6, 74.3]",False,blue,258.0,1.749,landscape,0.0142,25,0,0.0,0.0,3.92,minimal / smooth,img943.jpg,['all_filtered'],293
-P1040285.JPG,260.0,0.502,0.047,141.67,0.278,0.506,"[8.0, 6.7, 12.2]",False,purple,260.0,1.333,landscape,0.0103,4,0,0.0,0.0,1.43,minimal / smooth,P1040285.JPG,['all_filtered'],294
-DSC01021.JPG,260.0,0.141,0.082,196.64,0.351,0.511,"[19.2, 18.6, 21.0]",False,purple,260.0,1.5,landscape,0.0569,102,0,0.0,0.0,15.89,dense / intricate,DSC01021.JPG,['all_filtered'],295
-DSC00539.JPG,264.0,0.384,0.051,157.17,0.374,0.228,"[10.0, 8.2, 13.5]",False,purple,264.0,1.5,landscape,0.0038,1,0,0.0,0.0,0.48,minimal / smooth,DSC00539.JPG,['all_filtered'],296
-DSC00960.JPG,264.0,0.192,0.102,187.28,0.238,0.392,"[23.9, 21.1, 26.7]",False,purple,264.0,1.5,landscape,0.1051,121,1,0.195,0.682,22.61,dense / intricate,DSC00960.JPG,['all_filtered'],297
-img955.jpg,268.0,0.471,0.376,251.42,0.346,0.555,"[72.9, 51.8, 96.6]",False,purple,268.0,1.764,landscape,0.0491,64,1,0.081,0.554,11.31,moderate / structured,img955.jpg,['all_filtered'],298
-P1040429.JPG,270.0,0.153,0.051,196.7,0.244,0.275,"[12.7, 11.2, 13.7]",False,purple,270.0,1.333,landscape,0.0226,35,0,0.0,0.0,5.76,moderate / structured,P1040429.JPG,['all_filtered'],299
-img954.jpg,274.0,0.141,0.247,225.25,0.301,0.346,"[59.2, 54.4, 63.2]",False,purple,274.0,0.565,portrait,0.017,9,2,0.126,0.593,2.6,minimal / smooth,img954.jpg,['all_filtered'],300
-DSC01143.JPG,280.0,0.502,0.047,232.22,0.679,0.189,"[10.2, 6.2, 12.7]",False,purple,280.0,1.5,landscape,0.0211,55,1,0.59,0.922,7.61,moderate / structured,DSC01143.JPG,['all_filtered'],301
-img953.jpg,284.0,0.318,0.282,262.79,0.301,0.34,"[66.5, 49.8, 72.2]",False,purple,284.0,1.848,landscape,0.038,54,0,0.0,0.0,9.2,moderate / structured,img953.jpg,['all_filtered'],302
-P1040432.JPG,286.0,0.251,0.063,199.93,0.23,0.263,"[15.3, 12.3, 16.0]",False,purple,286.0,1.333,landscape,0.0267,44,1,0.181,0.869,7.07,moderate / structured,P1040432.JPG,"['all_filtered', 'fidel']",303
-P1040644.JPG,290.0,0.302,0.078,160.02,0.264,0.303,"[19.3, 14.7, 20.6]",False,purple,290.0,1.333,landscape,0.0348,43,0,0.0,0.0,7.78,moderate / structured,P1040644.JPG,['all_filtered'],304
-DSC00130.JPG,290.0,0.392,0.11,247.52,0.493,0.434,"[26.7, 17.0, 28.3]",False,purple,290.0,1.5,landscape,0.0371,58,1,0.042,0.184,9.51,moderate / structured,DSC00130.JPG,"['all_filtered', 'fidel']",305
-P1040288.JPG,300.0,0.667,0.012,220.71,0.609,0.076,"[3.1, 1.2, 3.8]",False,purple,300.0,1.333,landscape,0.0017,1,0,0.0,0.0,0.27,minimal / smooth,P1040288.JPG,"['all_filtered', 'fidel']",306
-P1040022.JPG,300.0,0.443,0.035,201.87,0.518,0.152,"[9.5, 5.8, 9.2]",False,purple,300.0,1.333,landscape,0.0159,22,0,0.0,0.0,3.79,minimal / smooth,P1040022.JPG,['all_filtered'],307
-DSC02827.JPG,300.0,0.141,0.027,93.97,0.207,0.422,"[7.7, 6.4, 7.7]",False,purple,300.0,1.5,landscape,0.0413,53,0,0.0,0.0,9.43,moderate / structured,DSC02827.JPG,"['all_filtered', 'fidel', 'selection']",308
-P1040011.JPG,308.0,0.278,0.098,156.63,0.231,0.279,"[25.0, 18.9, 24.0]",False,purple,308.0,1.333,landscape,0.0318,35,0,0.0,0.0,6.68,moderate / structured,P1040011.JPG,"['all_filtered', 'fidel']",309
-P1040554.JPG,308.0,0.192,0.165,253.9,0.335,0.33,"[42.8, 34.4, 41.1]",False,purple,308.0,1.333,landscape,0.0415,88,0,0.0,0.0,12.95,moderate / structured,P1040554.JPG,['all_filtered'],310
-P1040491.JPG,310.0,0.302,0.259,273.03,0.331,0.247,"[66.9, 46.8, 63.9]",False,purple,310.0,1.333,landscape,0.0,0,0,0.0,0.0,0.0,minimal / smooth,P1040491.JPG,"['all_filtered', 'fidel']",311
-P1040596.JPG,312.0,0.384,0.051,234.7,0.315,0.165,"[13.1, 8.9, 12.3]",False,purple,312.0,0.75,portrait,0.025,35,0,0.0,0.0,6.0,moderate / structured,P1040596.JPG,['all_filtered'],312
-P1040625.JPG,312.0,0.416,0.047,236.83,0.479,0.163,"[12.1, 7.3, 11.7]",False,purple,312.0,1.333,landscape,0.0247,44,0,0.0,0.0,6.87,moderate / structured,P1040625.JPG,['all_filtered'],313
-P1040279.JPG,320.0,0.149,0.078,121.07,0.144,0.547,"[20.6, 17.8, 19.3]",False,purple,320.0,1.333,landscape,0.0145,28,0,0.0,0.0,4.25,minimal / smooth,P1040279.JPG,['all_filtered'],314
-P1040640.JPG,330.0,0.333,0.047,92.89,0.487,0.436,"[12.2, 8.6, 10.7]",False,purple,330.0,1.333,landscape,0.0257,32,0,0.0,0.0,5.78,moderate / structured,P1040640.JPG,['all_filtered'],315
-DSC02532.JPG,330.0,0.298,0.106,111.76,0.298,0.461,"[27.8, 19.6, 23.4]",False,purple,330.0,1.5,landscape,0.071,106,1,0.463,0.946,17.7,dense / intricate,DSC02532.JPG,"['all_filtered', 'fidel']",316
-DSC02534.JPG,330.0,0.173,0.09,113.74,0.241,0.387,"[23.5, 19.8, 21.4]",False,purple,330.0,1.5,landscape,0.0691,108,0,0.0,0.0,17.71,dense / intricate,DSC02534.JPG,"['all_filtered', 'fidel']",317
-P1030737.JPG,336.0,0.243,0.161,198.72,0.126,0.453,"[41.1, 31.8, 35.0]",False,purple,336.0,1.333,landscape,0.0299,52,0,0.0,0.0,8.19,moderate / structured,P1030737.JPG,"['all_filtered', 'fidel']",318
-P1040126.JPG,338.0,0.443,0.886,322.73,0.471,0.848,"[227.0, 126.3, 161.7]",False,purple,338.0,1.333,landscape,0.0197,22,0,0.0,0.0,4.17,minimal / smooth,P1040126.JPG,"['all_filtered', 'fidel']",319
-DSC00545.JPG,340.0,0.125,0.094,76.63,0.313,0.561,"[24.6, 21.5, 22.5]",False,red,340.0,1.5,landscape,0.0084,5,0,0.0,0.0,1.34,minimal / smooth,DSC00545.JPG,['all_filtered'],320
-DSC02740.JPG,340.0,0.318,0.075,142.25,0.194,0.347,"[20.0, 13.9, 15.1]",False,red,340.0,1.5,landscape,0.0352,40,0,0.0,0.0,7.52,moderate / structured,DSC02740.JPG,"['all_filtered', 'fidel']",321
-P1040430.JPG,346.0,0.161,0.098,135.29,0.342,0.251,"[25.3, 21.3, 22.4]",False,red,346.0,1.333,landscape,0.0167,18,0,0.0,0.0,3.47,minimal / smooth,P1040430.JPG,['all_filtered'],322
-P1040548.JPG,346.0,0.525,0.165,239.91,0.503,0.482,"[42.3, 20.5, 25.7]",False,red,346.0,1.333,landscape,0.063,95,0,0.0,0.0,15.8,dense / intricate,P1040548.JPG,['all_filtered'],323
-P1040781.JPG,348.0,0.502,0.039,174.2,0.52,0.221,"[10.8, 5.8, 7.0]",False,red,348.0,1.333,landscape,0.0357,56,0,0.0,0.0,9.17,moderate / structured,P1040781.JPG,['all_filtered'],324
-P1040658.JPG,350.0,0.667,0.035,197.13,0.796,0.235,"[9.0, 3.0, 4.1]",False,red,350.0,1.333,landscape,0.0,0,0,0.0,0.0,0.0,minimal / smooth,P1040658.JPG,['all_filtered'],325
-DSC00538.JPG,352.0,0.471,0.067,91.26,0.525,0.458,"[17.1, 9.6, 10.3]",False,red,352.0,1.5,landscape,0.0038,1,0,0.0,0.0,0.48,minimal / smooth,DSC00538.JPG,['all_filtered'],326
-P1040225.JPG,354.0,0.475,0.075,155.02,0.444,0.337,"[19.4, 10.9, 11.8]",False,red,354.0,1.333,landscape,0.0262,34,0,0.0,0.0,6.02,moderate / structured,P1040225.JPG,"['all_filtered', 'fidel']",327
-DSC00348.JPG,354.0,0.788,0.318,238.38,0.603,0.443,"[81.4, 17.6, 23.7]",False,red,354.0,1.5,landscape,0.0567,104,0,0.0,0.0,16.07,dense / intricate,DSC00348.JPG,['all_filtered'],328
+DSC02572.JPG,210.0,0.208,0.894,151.94,0.35,0.559,"[181.4, 205.9, 228.8]",False,blue,210.0,1.5,landscape,0.0747,144,1,0.587,0.981,21.87,dense / intricate,DSC02572.JPG,['filtered'],236
+DSC00298.JPG,210.0,0.192,0.941,196.44,0.243,0.621,"[194.1, 217.7, 240.1]",False,blue,210.0,1.5,landscape,0.0908,180,0,0.0,0.0,27.08,dense / intricate,DSC00298.JPG,['filtered'],237
+DSC01354.JPG,212.0,0.408,0.557,214.91,0.405,0.544,"[84.9, 111.2, 142.7]",False,blue,212.0,1.5,landscape,0.0011,1,0,0.0,0.0,0.21,minimal / smooth,DSC01354.JPG,['filtered'],238
+DSC02599.JPG,212.0,0.263,0.792,181.04,0.38,0.68,"[149.1, 174.3, 202.6]",False,blue,212.0,1.5,landscape,0.0066,5,0,0.0,0.0,1.16,minimal / smooth,DSC02599.JPG,['filtered'],239
+DSC03063.JPG,212.0,0.49,0.353,130.79,0.366,0.41,"[46.1, 66.1, 90.6]",False,blue,212.0,1.5,landscape,0.0216,36,0,0.0,0.0,5.76,moderate / structured,DSC03063.JPG,['filtered'],240
+DSC02605.JPG,212.0,0.169,0.843,209.49,0.276,0.516,"[179.9, 196.8, 215.9]",False,blue,212.0,1.5,landscape,0.0338,41,2,0.476,0.94,7.48,moderate / structured,DSC02605.JPG,['filtered'],241
+DSC00939.JPG,212.0,0.549,0.624,159.85,0.419,0.587,"[72.8, 112.6, 159.3]",False,blue,212.0,1.5,landscape,0.0392,51,0,0.0,0.0,9.02,moderate / structured,DSC00939.JPG,"['filtered', 'fidel']",242
+P1040062.JPG,212.0,0.494,0.886,169.09,0.442,0.691,"[114.1, 167.7, 226.7]",False,blue,212.0,1.333,landscape,0.0399,54,0,0.0,0.0,9.39,moderate / structured,P1040062.JPG,['filtered'],243
+P1040366.JPG,212.0,0.29,0.702,148.02,0.202,0.665,"[127.1, 152.3, 179.4]",False,blue,212.0,1.333,landscape,0.0372,68,0,0.0,0.0,10.52,moderate / structured,P1040366.JPG,['filtered'],244
+DSC02517.JPG,212.0,0.153,0.816,215.67,0.319,0.616,"[176.2, 192.0, 208.2]",False,blue,212.0,1.5,landscape,0.0456,96,1,0.003,0.089,14.16,moderate / structured,DSC02517.JPG,['filtered'],245
+DSC00170.JPG,212.0,0.38,0.847,174.88,0.301,0.521,"[134.4, 173.9, 216.2]",False,blue,212.0,1.5,landscape,0.0712,118,1,0.387,0.887,18.92,dense / intricate,DSC00170.JPG,['filtered'],246
+DSC00647.JPG,212.0,0.275,0.71,211.78,0.383,0.526,"[131.1, 155.8, 181.4]",False,blue,212.0,1.5,landscape,0.1777,336,1,0.489,0.894,37.77,dense / intricate,DSC00647.JPG,['filtered'],247
+DSC00790.JPG,214.0,0.498,0.784,177.74,0.436,0.699,"[100.3, 142.5, 200.9]",False,blue,214.0,1.5,landscape,0.0116,9,0,0.0,0.0,2.06,minimal / smooth,DSC00790.JPG,"['filtered', 'fidel']",248
+DSC02573.JPG,214.0,0.224,0.698,214.5,0.353,0.547,"[138.4, 156.1, 178.4]",False,blue,214.0,1.5,landscape,0.037,25,1,0.153,0.666,6.2,moderate / structured,DSC02573.JPG,"['filtered', 'fidel', 'fidel']",249
+DSC02350.JPG,214.0,0.569,0.808,186.1,0.509,0.595,"[89.6, 139.4, 206.3]",False,blue,214.0,1.5,landscape,0.0276,44,0,0.0,0.0,7.16,moderate / structured,DSC02350.JPG,"['filtered', 'fidel']",250
+P1040060.JPG,214.0,0.369,0.824,143.69,0.495,0.696,"[133.7, 166.8, 210.5]",False,blue,214.0,1.333,landscape,0.0581,91,1,0.003,0.083,14.91,moderate / structured,P1040060.JPG,['filtered'],251
+DSC00153.JPG,214.0,0.675,0.769,167.05,0.476,0.682,"[64.2, 123.4, 196.3]",False,blue,214.0,1.5,landscape,0.058,94,0,0.0,0.0,15.2,dense / intricate,DSC00153.JPG,['filtered'],252
+DSC02577.JPG,214.0,0.173,0.773,172.08,0.252,0.572,"[164.0, 178.5, 197.1]",False,blue,214.0,1.5,landscape,0.0671,93,0,0.0,0.0,16.01,dense / intricate,DSC02577.JPG,"['filtered', 'fidel']",253
+DSC02705.JPG,216.0,0.392,0.271,155.67,0.201,0.575,"[42.6, 53.1, 69.1]",False,blue,216.0,1.5,landscape,0.006,7,0,0.0,0.0,1.3,minimal / smooth,DSC02705.JPG,"['filtered', 'fidel']",254
+DSC01351.JPG,216.0,0.349,0.471,145.73,0.299,0.531,"[78.7, 95.6, 120.7]",False,blue,216.0,0.667,portrait,0.0134,11,0,0.0,0.0,2.44,minimal / smooth,DSC01351.JPG,['filtered'],255
+DSC01343.JPG,216.0,0.855,0.651,213.57,0.703,0.738,"[24.0, 79.9, 166.5]",False,blue,216.0,1.5,landscape,0.0507,8,3,0.039,0.355,5.87,moderate / structured,DSC01343.JPG,"['filtered', 'fidel']",256
+DSC00627.JPG,216.0,0.596,0.561,205.73,0.421,0.495,"[58.5, 91.2, 143.2]",False,blue,216.0,1.5,landscape,0.0288,38,0,0.0,0.0,6.68,moderate / structured,DSC00627.JPG,['filtered'],257
+DSC00265.JPG,216.0,0.686,0.698,202.3,0.432,0.612,"[56.5, 103.5, 178.1]",False,blue,216.0,1.5,landscape,0.0337,37,1,0.728,0.969,7.07,moderate / structured,DSC00265.JPG,"['filtered', 'fidel']",258
+DSC03107.JPG,216.0,0.396,0.733,138.83,0.362,0.587,"[113.4, 143.3, 187.1]",False,blue,216.0,1.5,landscape,0.0376,47,3,0.205,0.754,8.46,moderate / structured,DSC03107.JPG,['filtered'],259
+DSC02638.JPG,216.0,0.125,0.749,182.77,0.172,0.611,"[167.8, 177.7, 191.5]",False,blue,216.0,1.5,landscape,0.0662,99,0,0.0,0.0,16.52,dense / intricate,DSC02638.JPG,"['filtered', 'fidel']",260
+DSC03049.JPG,218.0,0.286,0.729,160.15,0.399,0.534,"[133.9, 154.0, 186.2]",False,blue,218.0,1.5,landscape,0.0396,55,1,0.098,0.682,9.46,moderate / structured,DSC03049.JPG,"['filtered', 'fidel']",261
+DSC03197.JPG,218.0,0.404,0.663,184.97,0.302,0.577,"[101.3, 126.2, 169.6]",False,blue,218.0,1.5,landscape,0.0557,100,0,0.0,0.0,15.57,dense / intricate,DSC03197.JPG,['filtered'],262
+DSC02931.JPG,218.0,0.753,0.651,107.51,0.64,0.515,"[41.2, 87.3, 167.0]",False,blue,218.0,1.5,landscape,0.0789,127,1,0.045,0.273,20.59,dense / intricate,DSC02931.JPG,"['filtered', 'fidel']",263
+DSC01706.JPG,218.0,0.278,0.196,147.68,0.208,0.507,"[36.3, 41.2, 50.2]",False,blue,218.0,1.5,landscape,0.098,155,1,0.406,0.712,25.3,dense / intricate,DSC01706.JPG,['filtered'],264
+DSC02723.JPG,218.0,0.137,0.404,172.9,0.148,0.434,"[89.7, 94.4, 103.7]",False,blue,218.0,1.5,landscape,0.1531,278,1,0.008,0.204,35.31,dense / intricate,DSC02723.JPG,"['filtered', 'fidel']",265
+P1040280.JPG,220.0,0.318,0.075,178.53,0.278,0.528,"[13.1, 15.7, 19.5]",False,blue,220.0,1.333,landscape,0.0072,10,0,0.0,0.0,1.72,minimal / smooth,P1040280.JPG,['filtered'],266
+DSC01344.JPG,220.0,0.867,0.525,219.51,0.873,0.528,"[18.7, 58.6, 134.8]",False,blue,220.0,1.5,landscape,0.0484,3,1,0.005,0.281,5.14,moderate / structured,DSC01344.JPG,"['filtered', 'fidel']",267
+DSC00791.JPG,220.0,0.212,0.498,123.42,0.463,0.578,"[100.6, 109.1, 127.0]",False,blue,220.0,1.5,landscape,0.0277,45,0,0.0,0.0,7.27,moderate / structured,DSC00791.JPG,"['filtered', 'fidel']",268
+DSC00150.JPG,222.0,0.161,0.651,220.29,0.236,0.652,"[139.4, 147.7, 166.7]",False,blue,222.0,1.5,landscape,0.0016,5,0,0.0,0.0,0.66,minimal / smooth,DSC00150.JPG,['filtered'],269
+DSC03055.JPG,222.0,0.376,0.384,186.12,0.261,0.341,"[61.0, 72.1, 98.1]",False,blue,222.0,1.5,landscape,0.0066,4,0,0.0,0.0,1.06,minimal / smooth,DSC03055.JPG,"['filtered', 'fidel']",270
+DSC02687.JPG,222.0,0.557,0.318,138.03,0.323,0.589,"[36.5, 49.3, 81.4]",False,blue,222.0,1.5,landscape,0.0313,9,0,0.0,0.0,4.03,minimal / smooth,DSC02687.JPG,['filtered'],271
+DSC00694.JPG,222.0,0.169,0.675,222.92,0.165,0.659,"[143.8, 152.2, 172.4]",False,blue,222.0,1.5,landscape,0.0156,30,1,0.377,0.939,4.56,minimal / smooth,DSC00694.JPG,"['filtered', 'fidel', 'selection']",272
+DSC00779.JPG,222.0,0.486,0.502,217.64,0.238,0.551,"[66.3, 85.0, 128.0]",False,blue,222.0,1.5,landscape,0.0253,27,0,0.0,0.0,5.23,moderate / structured,DSC00779.JPG,['filtered'],273
+DSC01873.JPG,224.0,0.145,0.624,221.55,0.155,0.596,"[136.7, 142.9, 159.3]",False,blue,224.0,0.667,portrait,0.0108,5,0,0.0,0.0,1.58,minimal / smooth,DSC01873.JPG,"['filtered', 'fidel']",274
+DSC02267.JPG,224.0,0.302,0.235,150.97,0.204,0.571,"[42.4, 47.1, 60.7]",False,blue,224.0,1.5,landscape,0.0337,62,0,0.0,0.0,9.57,moderate / structured,DSC02267.JPG,['filtered'],275
+DSC00428.JPG,226.0,0.251,0.063,163.75,0.24,0.506,"[12.8, 13.3, 16.2]",False,blue,226.0,1.5,landscape,0.0108,12,0,0.0,0.0,2.28,minimal / smooth,DSC00428.JPG,['filtered'],276
+DSC01118.JPG,228.0,0.251,0.078,147.66,0.2,0.465,"[15.7, 16.7, 20.5]",False,blue,228.0,1.5,landscape,0.01,5,0,0.0,0.0,1.5,minimal / smooth,DSC01118.JPG,['filtered'],277
+DSC00625.JPG,228.0,0.557,0.035,182.71,0.567,0.341,"[4.1, 5.6, 9.3]",False,blue,228.0,1.5,landscape,0.048,54,0,0.0,0.0,10.2,moderate / structured,DSC00625.JPG,"['filtered', 'fidel']",278
+DSC00589.JPG,230.0,0.4,0.059,185.01,0.258,0.571,"[9.7, 10.9, 15.1]",False,blue,230.0,1.5,landscape,0.0202,23,0,0.0,0.0,4.32,minimal / smooth,DSC00589.JPG,['filtered'],279
+P1040284.JPG,234.0,0.31,0.114,115.93,0.308,0.497,"[20.2, 21.2, 29.1]",False,blue,234.0,1.333,landscape,0.0098,3,0,0.0,0.0,1.28,minimal / smooth,P1040284.JPG,['filtered'],280
+img951.jpg,238.0,0.251,0.502,243.29,0.319,0.484,"[96.9, 97.8, 128.5]",False,blue,238.0,0.566,portrait,0.0574,48,2,0.367,0.582,10.54,moderate / structured,img951.jpg,['filtered'],281
+img938.jpg,240.0,0.604,0.525,242.08,0.589,0.54,"[53.4, 54.9, 134.8]",False,blue,240.0,1.765,landscape,0.002,2,0,0.0,0.0,0.4,minimal / smooth,img938.jpg,['filtered'],282
+DSC00473.JPG,240.0,0.251,0.016,177.83,0.353,0.35,"[3.3, 3.5, 4.7]",False,blue,240.0,1.5,landscape,0.0039,2,0,0.0,0.0,0.59,minimal / smooth,DSC00473.JPG,"['filtered', 'fidel', 'selection']",283
+DSC02258.JPG,240.0,0.141,0.192,151.18,0.391,0.496,"[43.0, 42.1, 49.9]",False,blue,240.0,0.667,portrait,0.0035,4,0,0.0,0.0,0.75,minimal / smooth,DSC02258.JPG,"['filtered', 'fidel']",284
+DSC01196.JPG,240.0,0.376,0.031,195.34,0.374,0.473,"[5.3, 5.2, 8.4]",False,blue,240.0,1.5,landscape,0.0108,9,0,0.0,0.0,1.98,minimal / smooth,DSC01196.JPG,"['filtered', 'fidel', 'fidel']",285
+DSC03060.JPG,240.0,0.122,0.196,166.01,0.259,0.434,"[44.9, 44.0, 50.3]",False,blue,240.0,1.5,landscape,0.0243,31,1,0.882,0.983,5.53,moderate / structured,DSC03060.JPG,['filtered'],286
+DSC02645.JPG,240.0,0.141,0.278,112.3,0.306,0.45,"[61.3, 61.6, 71.4]",False,blue,240.0,1.5,landscape,0.0367,80,0,0.0,0.0,11.67,moderate / structured,DSC02645.JPG,['filtered'],287
+DSC00330.JPG,240.0,0.196,0.141,216.3,0.229,0.501,"[29.0, 29.3, 36.7]",False,blue,240.0,1.5,landscape,0.061,79,0,0.0,0.0,14.0,moderate / structured,DSC00330.JPG,['filtered'],288
+DSC00187.JPG,240.0,0.184,0.149,217.64,0.309,0.577,"[31.5, 31.9, 38.8]",False,blue,240.0,1.5,landscape,0.0586,103,0,0.0,0.0,16.16,dense / intricate,DSC00187.JPG,"['filtered', 'fidel']",289
+img948.jpg,244.0,0.427,0.349,254.33,0.408,0.364,"[54.4, 51.6, 90.0]",False,blue,244.0,1.88,landscape,0.0055,4,0,0.0,0.0,0.95,minimal / smooth,img948.jpg,['filtered'],290
+P1040499.JPG,246.0,0.302,0.129,215.25,0.23,0.255,"[24.9, 23.4, 33.3]",False,blue,246.0,1.333,landscape,0.0299,50,0,0.0,0.0,7.99,moderate / structured,P1040499.JPG,"['filtered', 'fidel']",291
+P1030753.JPG,252.0,0.263,0.075,178.91,0.357,0.296,"[15.7, 14.8, 19.1]",False,blue,252.0,1.333,landscape,0.0183,19,0,0.0,0.0,3.73,minimal / smooth,P1030753.JPG,"['filtered', 'fidel', 'fidel']",292
+img943.jpg,258.0,0.255,0.29,242.12,0.246,0.314,"[61.8, 55.6, 74.3]",False,blue,258.0,1.749,landscape,0.0142,25,0,0.0,0.0,3.92,minimal / smooth,img943.jpg,['filtered'],293
+P1040285.JPG,260.0,0.502,0.047,141.67,0.278,0.506,"[8.0, 6.7, 12.2]",False,purple,260.0,1.333,landscape,0.0103,4,0,0.0,0.0,1.43,minimal / smooth,P1040285.JPG,['filtered'],294
+DSC01021.JPG,260.0,0.141,0.082,196.64,0.351,0.511,"[19.2, 18.6, 21.0]",False,purple,260.0,1.5,landscape,0.0569,102,0,0.0,0.0,15.89,dense / intricate,DSC01021.JPG,['filtered'],295
+DSC00539.JPG,264.0,0.384,0.051,157.17,0.374,0.228,"[10.0, 8.2, 13.5]",False,purple,264.0,1.5,landscape,0.0038,1,0,0.0,0.0,0.48,minimal / smooth,DSC00539.JPG,['filtered'],296
+DSC00960.JPG,264.0,0.192,0.102,187.28,0.238,0.392,"[23.9, 21.1, 26.7]",False,purple,264.0,1.5,landscape,0.1051,121,1,0.195,0.682,22.61,dense / intricate,DSC00960.JPG,['filtered'],297
+img955.jpg,268.0,0.471,0.376,251.42,0.346,0.555,"[72.9, 51.8, 96.6]",False,purple,268.0,1.764,landscape,0.0491,64,1,0.081,0.554,11.31,moderate / structured,img955.jpg,['filtered'],298
+P1040429.JPG,270.0,0.153,0.051,196.7,0.244,0.275,"[12.7, 11.2, 13.7]",False,purple,270.0,1.333,landscape,0.0226,35,0,0.0,0.0,5.76,moderate / structured,P1040429.JPG,['filtered'],299
+img954.jpg,274.0,0.141,0.247,225.25,0.301,0.346,"[59.2, 54.4, 63.2]",False,purple,274.0,0.565,portrait,0.017,9,2,0.126,0.593,2.6,minimal / smooth,img954.jpg,['filtered'],300
+DSC01143.JPG,280.0,0.502,0.047,232.22,0.679,0.189,"[10.2, 6.2, 12.7]",False,purple,280.0,1.5,landscape,0.0211,55,1,0.59,0.922,7.61,moderate / structured,DSC01143.JPG,['filtered'],301
+img953.jpg,284.0,0.318,0.282,262.79,0.301,0.34,"[66.5, 49.8, 72.2]",False,purple,284.0,1.848,landscape,0.038,54,0,0.0,0.0,9.2,moderate / structured,img953.jpg,['filtered'],302
+P1040432.JPG,286.0,0.251,0.063,199.93,0.23,0.263,"[15.3, 12.3, 16.0]",False,purple,286.0,1.333,landscape,0.0267,44,1,0.181,0.869,7.07,moderate / structured,P1040432.JPG,"['filtered', 'fidel']",303
+P1040644.JPG,290.0,0.302,0.078,160.02,0.264,0.303,"[19.3, 14.7, 20.6]",False,purple,290.0,1.333,landscape,0.0348,43,0,0.0,0.0,7.78,moderate / structured,P1040644.JPG,['filtered'],304
+DSC00130.JPG,290.0,0.392,0.11,247.52,0.493,0.434,"[26.7, 17.0, 28.3]",False,purple,290.0,1.5,landscape,0.0371,58,1,0.042,0.184,9.51,moderate / structured,DSC00130.JPG,"['filtered', 'fidel']",305
+P1040288.JPG,300.0,0.667,0.012,220.71,0.609,0.076,"[3.1, 1.2, 3.8]",False,purple,300.0,1.333,landscape,0.0017,1,0,0.0,0.0,0.27,minimal / smooth,P1040288.JPG,"['filtered', 'fidel']",306
+P1040022.JPG,300.0,0.443,0.035,201.87,0.518,0.152,"[9.5, 5.8, 9.2]",False,purple,300.0,1.333,landscape,0.0159,22,0,0.0,0.0,3.79,minimal / smooth,P1040022.JPG,['filtered'],307
+DSC02827.JPG,300.0,0.141,0.027,93.97,0.207,0.422,"[7.7, 6.4, 7.7]",False,purple,300.0,1.5,landscape,0.0413,53,0,0.0,0.0,9.43,moderate / structured,DSC02827.JPG,"['filtered', 'fidel', 'selection']",308
+P1040011.JPG,308.0,0.278,0.098,156.63,0.231,0.279,"[25.0, 18.9, 24.0]",False,purple,308.0,1.333,landscape,0.0318,35,0,0.0,0.0,6.68,moderate / structured,P1040011.JPG,"['filtered', 'fidel']",309
+P1040554.JPG,308.0,0.192,0.165,253.9,0.335,0.33,"[42.8, 34.4, 41.1]",False,purple,308.0,1.333,landscape,0.0415,88,0,0.0,0.0,12.95,moderate / structured,P1040554.JPG,['filtered'],310
+P1040491.JPG,310.0,0.302,0.259,273.03,0.331,0.247,"[66.9, 46.8, 63.9]",False,purple,310.0,1.333,landscape,0.0,0,0,0.0,0.0,0.0,minimal / smooth,P1040491.JPG,"['filtered', 'fidel']",311
+P1040596.JPG,312.0,0.384,0.051,234.7,0.315,0.165,"[13.1, 8.9, 12.3]",False,purple,312.0,0.75,portrait,0.025,35,0,0.0,0.0,6.0,moderate / structured,P1040596.JPG,['filtered'],312
+P1040625.JPG,312.0,0.416,0.047,236.83,0.479,0.163,"[12.1, 7.3, 11.7]",False,purple,312.0,1.333,landscape,0.0247,44,0,0.0,0.0,6.87,moderate / structured,P1040625.JPG,['filtered'],313
+P1040279.JPG,320.0,0.149,0.078,121.07,0.144,0.547,"[20.6, 17.8, 19.3]",False,purple,320.0,1.333,landscape,0.0145,28,0,0.0,0.0,4.25,minimal / smooth,P1040279.JPG,['filtered'],314
+P1040640.JPG,330.0,0.333,0.047,92.89,0.487,0.436,"[12.2, 8.6, 10.7]",False,purple,330.0,1.333,landscape,0.0257,32,0,0.0,0.0,5.78,moderate / structured,P1040640.JPG,['filtered'],315
+DSC02532.JPG,330.0,0.298,0.106,111.76,0.298,0.461,"[27.8, 19.6, 23.4]",False,purple,330.0,1.5,landscape,0.071,106,1,0.463,0.946,17.7,dense / intricate,DSC02532.JPG,"['filtered', 'fidel']",316
+DSC02534.JPG,330.0,0.173,0.09,113.74,0.241,0.387,"[23.5, 19.8, 21.4]",False,purple,330.0,1.5,landscape,0.0691,108,0,0.0,0.0,17.71,dense / intricate,DSC02534.JPG,"['filtered', 'fidel']",317
+P1030737.JPG,336.0,0.243,0.161,198.72,0.126,0.453,"[41.1, 31.8, 35.0]",False,purple,336.0,1.333,landscape,0.0299,52,0,0.0,0.0,8.19,moderate / structured,P1030737.JPG,"['filtered', 'fidel']",318
+P1040126.JPG,338.0,0.443,0.886,322.73,0.471,0.848,"[227.0, 126.3, 161.7]",False,purple,338.0,1.333,landscape,0.0197,22,0,0.0,0.0,4.17,minimal / smooth,P1040126.JPG,"['filtered', 'fidel']",319
+DSC00545.JPG,340.0,0.125,0.094,76.63,0.313,0.561,"[24.6, 21.5, 22.5]",False,red,340.0,1.5,landscape,0.0084,5,0,0.0,0.0,1.34,minimal / smooth,DSC00545.JPG,['filtered'],320
+DSC02740.JPG,340.0,0.318,0.075,142.25,0.194,0.347,"[20.0, 13.9, 15.1]",False,red,340.0,1.5,landscape,0.0352,40,0,0.0,0.0,7.52,moderate / structured,DSC02740.JPG,"['filtered', 'fidel']",321
+P1040430.JPG,346.0,0.161,0.098,135.29,0.342,0.251,"[25.3, 21.3, 22.4]",False,red,346.0,1.333,landscape,0.0167,18,0,0.0,0.0,3.47,minimal / smooth,P1040430.JPG,['filtered'],322
+P1040548.JPG,346.0,0.525,0.165,239.91,0.503,0.482,"[42.3, 20.5, 25.7]",False,red,346.0,1.333,landscape,0.063,95,0,0.0,0.0,15.8,dense / intricate,P1040548.JPG,['filtered'],323
+P1040781.JPG,348.0,0.502,0.039,174.2,0.52,0.221,"[10.8, 5.8, 7.0]",False,red,348.0,1.333,landscape,0.0357,56,0,0.0,0.0,9.17,moderate / structured,P1040781.JPG,['filtered'],324
+P1040658.JPG,350.0,0.667,0.035,197.13,0.796,0.235,"[9.0, 3.0, 4.1]",False,red,350.0,1.333,landscape,0.0,0,0,0.0,0.0,0.0,minimal / smooth,P1040658.JPG,['filtered'],325
+DSC00538.JPG,352.0,0.471,0.067,91.26,0.525,0.458,"[17.1, 9.6, 10.3]",False,red,352.0,1.5,landscape,0.0038,1,0,0.0,0.0,0.48,minimal / smooth,DSC00538.JPG,['filtered'],326
+P1040225.JPG,354.0,0.475,0.075,155.02,0.444,0.337,"[19.4, 10.9, 11.8]",False,red,354.0,1.333,landscape,0.0262,34,0,0.0,0.0,6.02,moderate / structured,P1040225.JPG,"['filtered', 'fidel']",327
+DSC00348.JPG,354.0,0.788,0.318,238.38,0.603,0.443,"[81.4, 17.6, 23.7]",False,red,354.0,1.5,landscape,0.0567,104,0,0.0,0.0,16.07,dense / intricate,DSC00348.JPG,['filtered'],328
 DSC02748.JPG,0.0,0.0,0.008,59.03,0.148,0.047,"[2.6, 2.2, 2.3]",True,monochrome,1000.01,1.5,landscape,0.0176,45,0,0.0,0.0,6.26,moderate / structured,DSC02748.JPG,['selection'],329
-DSC00049.JPG,240.0,0.251,0.016,78.82,0.072,0.261,"[3.6, 3.7, 4.1]",True,monochrome,1000.02,1.5,landscape,0.0215,14,2,0.242,0.552,3.55,minimal / smooth,DSC00049.JPG,"['all_filtered', 'fidel', 'selection']",330
-P1040286.JPG,240.0,0.102,0.039,120.84,0.254,0.304,"[9.7, 9.7, 10.7]",True,monochrome,1000.04,1.333,landscape,0.004,2,0,0.0,0.0,0.6,minimal / smooth,P1040286.JPG,"['all_filtered', 'fidel']",331
-DSC01337.JPG,0.0,0.0,0.047,103.2,0.096,0.204,"[12.9, 12.5, 12.9]",True,monochrome,1000.05,0.667,portrait,0.0119,15,0,0.0,0.0,2.69,minimal / smooth,DSC01337.JPG,"['all_filtered', 'fidel', 'fidel']",332
-DSC00979.JPG,300.0,0.071,0.055,147.88,0.11,0.426,"[14.4, 13.4, 15.0]",True,monochrome,1000.05,0.667,portrait,0.0471,58,1,0.007,0.133,10.51,moderate / structured,DSC00979.JPG,['all_filtered'],333
-P1040804.JPG,240.0,0.063,0.063,171.88,0.115,0.233,"[15.7, 15.1, 16.1]",True,monochrome,1000.06,1.333,landscape,0.0708,118,1,0.018,0.322,18.88,dense / intricate,P1040804.JPG,['all_filtered'],334
-P1040251.JPG,90.0,0.106,0.075,112.1,0.099,0.468,"[18.1, 19.5, 17.4]",True,monochrome,1000.07,1.333,landscape,0.009,14,0,0.0,0.0,2.3,minimal / smooth,P1040251.JPG,"['all_filtered', 'fidel', 'fidel']",335
-P1030926.JPG,330.0,0.118,0.067,112.43,0.376,0.282,"[18.0, 16.0, 16.8]",True,monochrome,1000.07,1.333,landscape,0.0142,52,0,0.0,0.0,6.62,moderate / structured,P1030926.JPG,['all_filtered'],336
-P1040428.JPG,330.0,0.086,0.09,146.8,0.275,0.297,"[23.7, 21.2, 22.8]",True,monochrome,1000.09,1.333,landscape,0.0083,12,0,0.0,0.0,2.03,minimal / smooth,P1040428.JPG,"['all_filtered', 'fidel']",337
-P1040278.JPG,0.0,0.082,0.094,133.33,0.14,0.464,"[24.1, 22.3, 22.7]",True,monochrome,1000.09,1.333,landscape,0.0281,66,0,0.0,0.0,9.41,moderate / structured,P1040278.JPG,['all_filtered'],338
-P1030914.JPG,270.0,0.078,0.098,186.03,0.25,0.228,"[24.3, 23.7, 25.8]",True,monochrome,1000.1,1.333,landscape,0.0066,9,0,0.0,0.0,1.56,minimal / smooth,P1030914.JPG,"['all_filtered', 'fidel']",339
-DSC02883.JPG,60.0,0.078,0.149,138.01,0.437,0.511,"[38.5, 38.3, 35.4]",True,monochrome,1000.15,1.5,landscape,0.0301,42,0,0.0,0.0,7.21,moderate / structured,DSC02883.JPG,"['all_filtered', 'fidel', 'fidel']",340
-DSC01694.JPG,30.0,0.051,0.153,149.79,0.09,0.552,"[39.6, 38.5, 37.9]",True,monochrome,1000.15,1.5,landscape,0.0374,60,0,0.0,0.0,9.74,moderate / structured,DSC01694.JPG,['all_filtered'],341
-DSC03064.JPG,46.0,0.094,0.165,102.92,0.206,0.449,"[42.6, 41.2, 38.1]",True,monochrome,1000.16,1.5,landscape,0.1041,174,0,0.0,0.0,27.81,dense / intricate,DSC03064.JPG,['all_filtered'],342
-DSC02265.JPG,270.0,0.043,0.184,144.23,0.103,0.581,"[46.8, 45.5, 47.7]",True,monochrome,1000.18,1.5,landscape,0.0612,106,0,0.0,0.0,16.72,dense / intricate,DSC02265.JPG,['all_filtered'],343
-DSC00098.JPG,200.0,0.063,0.184,127.8,0.082,0.541,"[44.6, 46.1, 47.8]",True,monochrome,1000.18,1.5,landscape,0.1011,150,1,0.022,0.34,25.11,dense / intricate,DSC00098.JPG,['all_filtered'],344
-DSC02271.JPG,330.0,0.039,0.2,110.28,0.149,0.46,"[51.8, 49.8, 50.1]",True,monochrome,1000.2,1.5,landscape,0.0347,68,0,0.0,0.0,10.27,moderate / structured,DSC02271.JPG,"['all_filtered', 'selection']",345
-DSC03085.JPG,330.0,0.039,0.204,107.28,0.308,0.485,"[52.7, 50.6, 51.8]",True,monochrome,1000.2,0.667,portrait,0.0546,99,0,0.0,0.0,15.36,dense / intricate,DSC03085.JPG,['all_filtered'],346
-P1040331.JPG,240.0,0.09,0.216,149.09,0.204,0.583,"[50.4, 50.9, 55.7]",True,monochrome,1000.22,1.333,landscape,0.0674,88,0,0.0,0.0,15.54,dense / intricate,P1040331.JPG,['all_filtered'],347
-DSC00368.JPG,312.0,0.082,0.235,92.25,0.323,0.562,"[60.7, 55.4, 59.0]",True,monochrome,1000.24,1.5,landscape,0.0087,4,0,0.0,0.0,1.27,minimal / smooth,DSC00368.JPG,['all_filtered'],348
-DSC00753.JPG,76.0,0.055,0.286,78.64,0.08,0.288,"[72.8, 73.8, 69.2]",True,monochrome,1000.29,0.667,portrait,0.0001,1,0,0.0,0.0,0.11,minimal / smooth,DSC00753.JPG,"['all_filtered', 'fidel']",349
-P1040235.JPG,48.0,0.067,0.29,111.0,0.18,0.521,"[74.3, 73.6, 69.8]",True,monochrome,1000.29,1.333,landscape,0.0745,152,0,0.0,0.0,22.65,dense / intricate,P1040235.JPG,['all_filtered'],350
-DSC00697.JPG,112.0,0.09,0.31,111.65,0.082,0.643,"[73.1, 79.8, 72.7]",True,monochrome,1000.31,1.5,landscape,0.0143,15,0,0.0,0.0,2.93,minimal / smooth,DSC00697.JPG,"['all_filtered', 'fidel']",351
-DSC03127.JPG,40.0,0.075,0.31,86.61,0.199,0.471,"[79.7, 77.0, 73.6]",True,monochrome,1000.31,1.5,landscape,0.095,150,0,0.0,0.0,24.5,dense / intricate,DSC03127.JPG,"['all_filtered', 'fidel']",352
-DSC02870.JPG,0.0,0.0,0.314,189.3,0.092,0.309,"[81.0, 80.0, 81.0]",True,monochrome,1000.31,1.5,landscape,0.1156,196,0,0.0,0.0,31.16,dense / intricate,DSC02870.JPG,"['all_filtered', 'fidel', 'selection']",353
-DSC00266.JPG,300.0,0.024,0.31,202.86,0.087,0.443,"[79.6, 77.4, 79.8]",True,monochrome,1000.31,1.5,landscape,0.1198,208,2,0.377,0.662,31.98,dense / intricate,DSC00266.JPG,"['all_filtered', 'fidel', 'selection']",354
-DSC02304.JPG,8.0,0.18,0.345,51.11,0.098,0.665,"[88.4, 74.3, 72.8]",True,monochrome,1000.35,1.5,landscape,0.023,43,0,0.0,0.0,6.6,moderate / structured,DSC02304.JPG,['all_filtered'],355
-DSC00987.JPG,340.0,0.035,0.349,137.9,0.182,0.381,"[89.3, 86.0, 87.6]",True,monochrome,1000.35,0.667,portrait,0.0503,69,1,0.082,0.548,11.93,moderate / structured,DSC00987.JPG,"['all_filtered', 'fidel']",356
-DSC00077.JPG,106.0,0.086,0.365,180.1,0.097,0.499,"[87.9, 93.1, 85.3]",True,monochrome,1000.36,1.5,landscape,0.0418,89,0,0.0,0.0,13.08,moderate / structured,DSC00077.JPG,['all_filtered'],357
-DSC00516.JPG,6.0,0.102,0.392,68.32,0.175,0.351,"[100.6, 91.5, 90.2]",True,monochrome,1000.39,0.667,portrait,0.0036,1,0,0.0,0.0,0.46,minimal / smooth,DSC00516.JPG,"['all_filtered', 'fidel']",358
-DSC02893.JPG,272.0,0.11,0.4,138.72,0.288,0.38,"[97.6, 91.3, 102.9]",True,monochrome,1000.4,0.667,portrait,0.0294,45,0,0.0,0.0,7.44,moderate / structured,DSC02893.JPG,"['all_filtered', 'fidel', 'fidel']",359
-DSC03271.JPG,150.0,0.09,0.427,107.91,0.169,0.446,"[99.1, 109.9, 104.5]",True,monochrome,1000.43,1.5,landscape,0.0626,84,0,0.0,0.0,14.66,moderate / structured,DSC03271.JPG,['all_filtered'],360
-DSC03056.JPG,158.0,0.098,0.435,140.09,0.177,0.403,"[100.9, 111.7, 107.5]",True,monochrome,1000.44,1.5,landscape,0.0216,45,1,0.193,0.577,6.66,moderate / structured,DSC03056.JPG,"['all_filtered', 'fidel']",361
-P1040224.JPG,210.0,0.02,0.435,113.15,0.289,0.531,"[109.7, 110.8, 111.1]",True,monochrome,1000.44,0.75,portrait,0.0623,103,0,0.0,0.0,16.53,dense / intricate,P1040224.JPG,"['all_filtered', 'fidel']",362
-DSC01710.JPG,34.0,0.078,0.439,97.55,0.208,0.482,"[112.6, 108.8, 103.4]",True,monochrome,1000.44,1.5,landscape,0.0617,119,0,0.0,0.0,18.07,dense / intricate,DSC01710.JPG,"['all_filtered', 'fidel']",363
-DSC02768.JPG,352.0,0.071,0.451,180.78,0.159,0.456,"[115.4, 107.9, 108.7]",True,monochrome,1000.45,1.5,landscape,0.1144,113,4,0.008,0.227,22.74,dense / intricate,DSC02768.JPG,"['all_filtered', 'fidel']",364
-DSC00994.JPG,24.0,0.043,0.451,145.55,0.23,0.425,"[115.3, 112.8, 110.0]",True,monochrome,1000.45,1.5,landscape,0.1173,154,4,0.256,0.5,27.13,dense / intricate,DSC00994.JPG,"['all_filtered', 'fidel']",365
-P1030777.JPG,240.0,0.016,0.475,170.91,0.182,0.399,"[119.9, 119.2, 121.9]",True,monochrome,1000.47,1.333,landscape,0.0327,39,0,0.0,0.0,7.17,moderate / structured,P1030777.JPG,['all_filtered'],366
-DSC02289.JPG,0.0,0.031,0.482,150.63,0.153,0.527,"[123.8, 119.5, 119.4]",True,monochrome,1000.48,1.5,landscape,0.0427,75,0,0.0,0.0,11.77,moderate / structured,DSC02289.JPG,"['all_filtered', 'fidel']",367
-P1040237.JPG,8.0,0.067,0.482,141.25,0.249,0.508,"[123.5, 116.2, 115.3]",True,monochrome,1000.48,1.333,landscape,0.3143,575,6,0.003,0.197,51.43,dense / intricate,P1040237.JPG,['all_filtered'],368
-P1040341.JPG,170.0,0.102,0.498,156.87,0.225,0.589,"[114.2, 127.6, 125.4]",True,monochrome,1000.5,1.333,landscape,0.0798,139,0,0.0,0.0,21.88,dense / intricate,P1040341.JPG,['all_filtered'],369
-DSC00519.JPG,0.0,0.047,0.514,128.43,0.142,0.397,"[131.7, 125.7, 125.5]",True,monochrome,1000.51,0.667,portrait,0.004,3,0,0.0,0.0,0.7,minimal / smooth,DSC00519.JPG,"['all_filtered', 'fidel']",370
-DSC03262.JPG,134.0,0.071,0.506,143.85,0.1,0.507,"[120.3, 129.3, 122.5]",True,monochrome,1000.51,1.5,landscape,0.0224,23,0,0.0,0.0,4.54,minimal / smooth,DSC03262.JPG,['all_filtered'],371
-DSC03241.JPG,16.0,0.063,0.514,94.33,0.151,0.516,"[131.2, 125.7, 123.5]",True,monochrome,1000.51,1.5,landscape,0.0637,92,0,0.0,0.0,15.57,dense / intricate,DSC03241.JPG,"['all_filtered', 'fidel']",372
-P1040356.JPG,144.0,0.075,0.514,101.8,0.188,0.573,"[121.2, 131.9, 125.5]",True,monochrome,1000.51,1.333,landscape,0.0734,141,0,0.0,0.0,21.44,dense / intricate,P1040356.JPG,"['all_filtered', 'fidel']",373
-DSC03146.JPG,186.0,0.082,0.518,185.18,0.096,0.532,"[121.9, 131.3, 132.3]",True,monochrome,1000.52,1.5,landscape,0.114,246,0,0.0,0.0,31.4,dense / intricate,DSC03146.JPG,"['all_filtered', 'fidel']",374
-DSC02327.JPG,40.0,0.024,0.529,103.04,0.08,0.548,"[135.3, 134.6, 132.8]",True,monochrome,1000.53,1.5,landscape,0.0399,50,2,0.562,0.84,8.99,moderate / structured,DSC02327.JPG,"['all_filtered', 'fidel', 'selection']",375
-DSC00118.JPG,20.0,0.024,0.533,67.26,0.121,0.483,"[136.7, 134.7, 133.6]",True,monochrome,1000.53,1.5,landscape,0.0452,66,0,0.0,0.0,11.12,moderate / structured,DSC00118.JPG,"['all_filtered', 'fidel']",376
-DSC02380.JPG,262.0,0.078,0.537,214.23,0.16,0.464,"[130.8, 126.2, 137.9]",True,monochrome,1000.54,1.5,landscape,0.0467,51,0,0.0,0.0,9.77,moderate / structured,DSC02380.JPG,"['all_filtered', 'fidel']",377
-DSC00181.JPG,258.0,0.075,0.537,246.24,0.079,0.531,"[130.0, 127.5, 137.0]",True,monochrome,1000.54,1.5,landscape,0.133,215,0,0.0,0.0,33.3,dense / intricate,DSC00181.JPG,['all_filtered'],378
-P1030980.JPG,142.0,0.059,0.545,140.73,0.127,0.487,"[131.2, 139.7, 134.6]",True,monochrome,1000.55,1.333,landscape,0.0078,4,0,0.0,0.0,1.18,minimal / smooth,P1030980.JPG,['all_filtered'],379
-DSC03280.JPG,40.0,0.02,0.549,120.82,0.082,0.483,"[140.1, 139.9, 137.1]",True,monochrome,1000.55,1.5,landscape,0.0199,21,0,0.0,0.0,4.09,minimal / smooth,DSC03280.JPG,"['all_filtered', 'fidel']",380
-P1040342.JPG,102.0,0.051,0.553,107.46,0.243,0.556,"[136.9, 141.9, 134.1]",True,monochrome,1000.55,1.333,landscape,0.087,153,0,0.0,0.0,24.0,dense / intricate,P1040342.JPG,['all_filtered'],381
-DSC01131.JPG,320.0,0.02,0.557,221.81,0.216,0.46,"[142.9, 139.7, 141.7]",True,monochrome,1000.56,1.5,landscape,0.0163,17,0,0.0,0.0,3.33,minimal / smooth,DSC01131.JPG,['all_filtered'],382
-P1040340.JPG,160.0,0.063,0.557,147.24,0.073,0.58,"[133.5, 142.7, 139.6]",True,monochrome,1000.56,1.333,landscape,0.0397,24,2,0.5,0.898,6.37,moderate / structured,P1040340.JPG,['all_filtered'],383
-P1040007.JPG,210.0,0.055,0.557,168.86,0.341,0.535,"[134.7, 138.6, 142.6]",True,monochrome,1000.56,1.333,landscape,0.0496,44,0,0.0,0.0,9.36,moderate / structured,P1040007.JPG,['all_filtered'],384
-DSC01180.JPG,344.0,0.106,0.561,105.09,0.23,0.694,"[143.9, 128.7, 132.5]",True,monochrome,1000.56,1.5,landscape,0.0724,105,1,0.004,0.203,17.74,dense / intricate,DSC01180.JPG,['all_filtered'],385
-P1040009.JPG,150.0,0.071,0.569,145.49,0.493,0.555,"[135.4, 145.6, 140.9]",True,monochrome,1000.57,1.333,landscape,0.045,24,0,0.0,0.0,6.9,moderate / structured,P1040009.JPG,['all_filtered'],386
-P1040336.JPG,102.0,0.11,0.569,101.04,0.194,0.602,"[134.9, 145.4, 129.9]",True,monochrome,1000.57,1.333,landscape,0.1307,239,1,0.059,0.522,33.07,dense / intricate,P1040336.JPG,['all_filtered'],387
-P1040358.JPG,176.0,0.114,0.584,169.48,0.137,0.626,"[132.9, 149.1, 148.4]",True,monochrome,1000.58,1.333,landscape,0.0201,22,0,0.0,0.0,4.21,minimal / smooth,P1040358.JPG,['all_filtered'],388
-DSC03269.JPG,216.0,0.035,0.576,137.95,0.148,0.568,"[142.1, 144.9, 147.8]",True,monochrome,1000.58,1.5,landscape,0.0211,26,0,0.0,0.0,4.71,minimal / smooth,DSC03269.JPG,['all_filtered'],389
-P1040393.JPG,80.0,0.039,0.592,127.96,0.292,0.57,"[149.5, 151.9, 145.7]",True,monochrome,1000.59,1.333,landscape,0.1108,203,0,0.0,0.0,31.08,dense / intricate,P1040393.JPG,['all_filtered'],390
-DSC02384.JPG,26.0,0.09,0.596,36.22,0.095,0.589,"[152.3, 144.0, 138.6]",True,monochrome,1000.6,1.5,landscape,0.0118,20,1,0.476,0.911,3.18,minimal / smooth,DSC02384.JPG,"['all_filtered', 'fidel']",391
-P1030781.JPG,120.0,0.02,0.604,63.68,0.349,0.456,"[151.4, 154.0, 151.4]",True,monochrome,1000.6,1.333,landscape,0.0195,22,0,0.0,0.0,4.15,minimal / smooth,P1030781.JPG,['all_filtered'],392
+DSC00049.JPG,240.0,0.251,0.016,78.82,0.072,0.261,"[3.6, 3.7, 4.1]",True,monochrome,1000.02,1.5,landscape,0.0215,14,2,0.242,0.552,3.55,minimal / smooth,DSC00049.JPG,"['filtered', 'fidel', 'selection']",330
+P1040286.JPG,240.0,0.102,0.039,120.84,0.254,0.304,"[9.7, 9.7, 10.7]",True,monochrome,1000.04,1.333,landscape,0.004,2,0,0.0,0.0,0.6,minimal / smooth,P1040286.JPG,"['filtered', 'fidel']",331
+DSC01337.JPG,0.0,0.0,0.047,103.2,0.096,0.204,"[12.9, 12.5, 12.9]",True,monochrome,1000.05,0.667,portrait,0.0119,15,0,0.0,0.0,2.69,minimal / smooth,DSC01337.JPG,"['filtered', 'fidel', 'fidel']",332
+DSC00979.JPG,300.0,0.071,0.055,147.88,0.11,0.426,"[14.4, 13.4, 15.0]",True,monochrome,1000.05,0.667,portrait,0.0471,58,1,0.007,0.133,10.51,moderate / structured,DSC00979.JPG,['filtered'],333
+P1040804.JPG,240.0,0.063,0.063,171.88,0.115,0.233,"[15.7, 15.1, 16.1]",True,monochrome,1000.06,1.333,landscape,0.0708,118,1,0.018,0.322,18.88,dense / intricate,P1040804.JPG,['filtered'],334
+P1040251.JPG,90.0,0.106,0.075,112.1,0.099,0.468,"[18.1, 19.5, 17.4]",True,monochrome,1000.07,1.333,landscape,0.009,14,0,0.0,0.0,2.3,minimal / smooth,P1040251.JPG,"['filtered', 'fidel', 'fidel']",335
+P1030926.JPG,330.0,0.118,0.067,112.43,0.376,0.282,"[18.0, 16.0, 16.8]",True,monochrome,1000.07,1.333,landscape,0.0142,52,0,0.0,0.0,6.62,moderate / structured,P1030926.JPG,['filtered'],336
+P1040428.JPG,330.0,0.086,0.09,146.8,0.275,0.297,"[23.7, 21.2, 22.8]",True,monochrome,1000.09,1.333,landscape,0.0083,12,0,0.0,0.0,2.03,minimal / smooth,P1040428.JPG,"['filtered', 'fidel']",337
+P1040278.JPG,0.0,0.082,0.094,133.33,0.14,0.464,"[24.1, 22.3, 22.7]",True,monochrome,1000.09,1.333,landscape,0.0281,66,0,0.0,0.0,9.41,moderate / structured,P1040278.JPG,['filtered'],338
+P1030914.JPG,270.0,0.078,0.098,186.03,0.25,0.228,"[24.3, 23.7, 25.8]",True,monochrome,1000.1,1.333,landscape,0.0066,9,0,0.0,0.0,1.56,minimal / smooth,P1030914.JPG,"['filtered', 'fidel']",339
+DSC02883.JPG,60.0,0.078,0.149,138.01,0.437,0.511,"[38.5, 38.3, 35.4]",True,monochrome,1000.15,1.5,landscape,0.0301,42,0,0.0,0.0,7.21,moderate / structured,DSC02883.JPG,"['filtered', 'fidel', 'fidel']",340
+DSC01694.JPG,30.0,0.051,0.153,149.79,0.09,0.552,"[39.6, 38.5, 37.9]",True,monochrome,1000.15,1.5,landscape,0.0374,60,0,0.0,0.0,9.74,moderate / structured,DSC01694.JPG,['filtered'],341
+DSC03064.JPG,46.0,0.094,0.165,102.92,0.206,0.449,"[42.6, 41.2, 38.1]",True,monochrome,1000.16,1.5,landscape,0.1041,174,0,0.0,0.0,27.81,dense / intricate,DSC03064.JPG,['filtered'],342
+DSC02265.JPG,270.0,0.043,0.184,144.23,0.103,0.581,"[46.8, 45.5, 47.7]",True,monochrome,1000.18,1.5,landscape,0.0612,106,0,0.0,0.0,16.72,dense / intricate,DSC02265.JPG,['filtered'],343
+DSC00098.JPG,200.0,0.063,0.184,127.8,0.082,0.541,"[44.6, 46.1, 47.8]",True,monochrome,1000.18,1.5,landscape,0.1011,150,1,0.022,0.34,25.11,dense / intricate,DSC00098.JPG,['filtered'],344
+DSC02271.JPG,330.0,0.039,0.2,110.28,0.149,0.46,"[51.8, 49.8, 50.1]",True,monochrome,1000.2,1.5,landscape,0.0347,68,0,0.0,0.0,10.27,moderate / structured,DSC02271.JPG,"['filtered', 'selection']",345
+DSC03085.JPG,330.0,0.039,0.204,107.28,0.308,0.485,"[52.7, 50.6, 51.8]",True,monochrome,1000.2,0.667,portrait,0.0546,99,0,0.0,0.0,15.36,dense / intricate,DSC03085.JPG,['filtered'],346
+P1040331.JPG,240.0,0.09,0.216,149.09,0.204,0.583,"[50.4, 50.9, 55.7]",True,monochrome,1000.22,1.333,landscape,0.0674,88,0,0.0,0.0,15.54,dense / intricate,P1040331.JPG,['filtered'],347
+DSC00368.JPG,312.0,0.082,0.235,92.25,0.323,0.562,"[60.7, 55.4, 59.0]",True,monochrome,1000.24,1.5,landscape,0.0087,4,0,0.0,0.0,1.27,minimal / smooth,DSC00368.JPG,['filtered'],348
+DSC00753.JPG,76.0,0.055,0.286,78.64,0.08,0.288,"[72.8, 73.8, 69.2]",True,monochrome,1000.29,0.667,portrait,0.0001,1,0,0.0,0.0,0.11,minimal / smooth,DSC00753.JPG,"['filtered', 'fidel']",349
+P1040235.JPG,48.0,0.067,0.29,111.0,0.18,0.521,"[74.3, 73.6, 69.8]",True,monochrome,1000.29,1.333,landscape,0.0745,152,0,0.0,0.0,22.65,dense / intricate,P1040235.JPG,['filtered'],350
+DSC00697.JPG,112.0,0.09,0.31,111.65,0.082,0.643,"[73.1, 79.8, 72.7]",True,monochrome,1000.31,1.5,landscape,0.0143,15,0,0.0,0.0,2.93,minimal / smooth,DSC00697.JPG,"['filtered', 'fidel']",351
+DSC03127.JPG,40.0,0.075,0.31,86.61,0.199,0.471,"[79.7, 77.0, 73.6]",True,monochrome,1000.31,1.5,landscape,0.095,150,0,0.0,0.0,24.5,dense / intricate,DSC03127.JPG,"['filtered', 'fidel']",352
+DSC02870.JPG,0.0,0.0,0.314,189.3,0.092,0.309,"[81.0, 80.0, 81.0]",True,monochrome,1000.31,1.5,landscape,0.1156,196,0,0.0,0.0,31.16,dense / intricate,DSC02870.JPG,"['filtered', 'fidel', 'selection']",353
+DSC00266.JPG,300.0,0.024,0.31,202.86,0.087,0.443,"[79.6, 77.4, 79.8]",True,monochrome,1000.31,1.5,landscape,0.1198,208,2,0.377,0.662,31.98,dense / intricate,DSC00266.JPG,"['filtered', 'fidel', 'selection']",354
+DSC02304.JPG,8.0,0.18,0.345,51.11,0.098,0.665,"[88.4, 74.3, 72.8]",True,monochrome,1000.35,1.5,landscape,0.023,43,0,0.0,0.0,6.6,moderate / structured,DSC02304.JPG,['filtered'],355
+DSC00987.JPG,340.0,0.035,0.349,137.9,0.182,0.381,"[89.3, 86.0, 87.6]",True,monochrome,1000.35,0.667,portrait,0.0503,69,1,0.082,0.548,11.93,moderate / structured,DSC00987.JPG,"['filtered', 'fidel']",356
+DSC00077.JPG,106.0,0.086,0.365,180.1,0.097,0.499,"[87.9, 93.1, 85.3]",True,monochrome,1000.36,1.5,landscape,0.0418,89,0,0.0,0.0,13.08,moderate / structured,DSC00077.JPG,['filtered'],357
+DSC00516.JPG,6.0,0.102,0.392,68.32,0.175,0.351,"[100.6, 91.5, 90.2]",True,monochrome,1000.39,0.667,portrait,0.0036,1,0,0.0,0.0,0.46,minimal / smooth,DSC00516.JPG,"['filtered', 'fidel']",358
+DSC02893.JPG,272.0,0.11,0.4,138.72,0.288,0.38,"[97.6, 91.3, 102.9]",True,monochrome,1000.4,0.667,portrait,0.0294,45,0,0.0,0.0,7.44,moderate / structured,DSC02893.JPG,"['filtered', 'fidel', 'fidel']",359
+DSC03271.JPG,150.0,0.09,0.427,107.91,0.169,0.446,"[99.1, 109.9, 104.5]",True,monochrome,1000.43,1.5,landscape,0.0626,84,0,0.0,0.0,14.66,moderate / structured,DSC03271.JPG,['filtered'],360
+DSC03056.JPG,158.0,0.098,0.435,140.09,0.177,0.403,"[100.9, 111.7, 107.5]",True,monochrome,1000.44,1.5,landscape,0.0216,45,1,0.193,0.577,6.66,moderate / structured,DSC03056.JPG,"['filtered', 'fidel']",361
+P1040224.JPG,210.0,0.02,0.435,113.15,0.289,0.531,"[109.7, 110.8, 111.1]",True,monochrome,1000.44,0.75,portrait,0.0623,103,0,0.0,0.0,16.53,dense / intricate,P1040224.JPG,"['filtered', 'fidel']",362
+DSC01710.JPG,34.0,0.078,0.439,97.55,0.208,0.482,"[112.6, 108.8, 103.4]",True,monochrome,1000.44,1.5,landscape,0.0617,119,0,0.0,0.0,18.07,dense / intricate,DSC01710.JPG,"['filtered', 'fidel']",363
+DSC02768.JPG,352.0,0.071,0.451,180.78,0.159,0.456,"[115.4, 107.9, 108.7]",True,monochrome,1000.45,1.5,landscape,0.1144,113,4,0.008,0.227,22.74,dense / intricate,DSC02768.JPG,"['filtered', 'fidel']",364
+DSC00994.JPG,24.0,0.043,0.451,145.55,0.23,0.425,"[115.3, 112.8, 110.0]",True,monochrome,1000.45,1.5,landscape,0.1173,154,4,0.256,0.5,27.13,dense / intricate,DSC00994.JPG,"['filtered', 'fidel']",365
+P1030777.JPG,240.0,0.016,0.475,170.91,0.182,0.399,"[119.9, 119.2, 121.9]",True,monochrome,1000.47,1.333,landscape,0.0327,39,0,0.0,0.0,7.17,moderate / structured,P1030777.JPG,['filtered'],366
+DSC02289.JPG,0.0,0.031,0.482,150.63,0.153,0.527,"[123.8, 119.5, 119.4]",True,monochrome,1000.48,1.5,landscape,0.0427,75,0,0.0,0.0,11.77,moderate / structured,DSC02289.JPG,"['filtered', 'fidel']",367
+P1040237.JPG,8.0,0.067,0.482,141.25,0.249,0.508,"[123.5, 116.2, 115.3]",True,monochrome,1000.48,1.333,landscape,0.3143,575,6,0.003,0.197,51.43,dense / intricate,P1040237.JPG,['filtered'],368
+P1040341.JPG,170.0,0.102,0.498,156.87,0.225,0.589,"[114.2, 127.6, 125.4]",True,monochrome,1000.5,1.333,landscape,0.0798,139,0,0.0,0.0,21.88,dense / intricate,P1040341.JPG,['filtered'],369
+DSC00519.JPG,0.0,0.047,0.514,128.43,0.142,0.397,"[131.7, 125.7, 125.5]",True,monochrome,1000.51,0.667,portrait,0.004,3,0,0.0,0.0,0.7,minimal / smooth,DSC00519.JPG,"['filtered', 'fidel']",370
+DSC03262.JPG,134.0,0.071,0.506,143.85,0.1,0.507,"[120.3, 129.3, 122.5]",True,monochrome,1000.51,1.5,landscape,0.0224,23,0,0.0,0.0,4.54,minimal / smooth,DSC03262.JPG,['filtered'],371
+DSC03241.JPG,16.0,0.063,0.514,94.33,0.151,0.516,"[131.2, 125.7, 123.5]",True,monochrome,1000.51,1.5,landscape,0.0637,92,0,0.0,0.0,15.57,dense / intricate,DSC03241.JPG,"['filtered', 'fidel']",372
+P1040356.JPG,144.0,0.075,0.514,101.8,0.188,0.573,"[121.2, 131.9, 125.5]",True,monochrome,1000.51,1.333,landscape,0.0734,141,0,0.0,0.0,21.44,dense / intricate,P1040356.JPG,"['filtered', 'fidel']",373
+DSC03146.JPG,186.0,0.082,0.518,185.18,0.096,0.532,"[121.9, 131.3, 132.3]",True,monochrome,1000.52,1.5,landscape,0.114,246,0,0.0,0.0,31.4,dense / intricate,DSC03146.JPG,"['filtered', 'fidel']",374
+DSC02327.JPG,40.0,0.024,0.529,103.04,0.08,0.548,"[135.3, 134.6, 132.8]",True,monochrome,1000.53,1.5,landscape,0.0399,50,2,0.562,0.84,8.99,moderate / structured,DSC02327.JPG,"['filtered', 'fidel', 'selection']",375
+DSC00118.JPG,20.0,0.024,0.533,67.26,0.121,0.483,"[136.7, 134.7, 133.6]",True,monochrome,1000.53,1.5,landscape,0.0452,66,0,0.0,0.0,11.12,moderate / structured,DSC00118.JPG,"['filtered', 'fidel']",376
+DSC02380.JPG,262.0,0.078,0.537,214.23,0.16,0.464,"[130.8, 126.2, 137.9]",True,monochrome,1000.54,1.5,landscape,0.0467,51,0,0.0,0.0,9.77,moderate / structured,DSC02380.JPG,"['filtered', 'fidel']",377
+DSC00181.JPG,258.0,0.075,0.537,246.24,0.079,0.531,"[130.0, 127.5, 137.0]",True,monochrome,1000.54,1.5,landscape,0.133,215,0,0.0,0.0,33.3,dense / intricate,DSC00181.JPG,['filtered'],378
+P1030980.JPG,142.0,0.059,0.545,140.73,0.127,0.487,"[131.2, 139.7, 134.6]",True,monochrome,1000.55,1.333,landscape,0.0078,4,0,0.0,0.0,1.18,minimal / smooth,P1030980.JPG,['filtered'],379
+DSC03280.JPG,40.0,0.02,0.549,120.82,0.082,0.483,"[140.1, 139.9, 137.1]",True,monochrome,1000.55,1.5,landscape,0.0199,21,0,0.0,0.0,4.09,minimal / smooth,DSC03280.JPG,"['filtered', 'fidel']",380
+P1040342.JPG,102.0,0.051,0.553,107.46,0.243,0.556,"[136.9, 141.9, 134.1]",True,monochrome,1000.55,1.333,landscape,0.087,153,0,0.0,0.0,24.0,dense / intricate,P1040342.JPG,['filtered'],381
+DSC01131.JPG,320.0,0.02,0.557,221.81,0.216,0.46,"[142.9, 139.7, 141.7]",True,monochrome,1000.56,1.5,landscape,0.0163,17,0,0.0,0.0,3.33,minimal / smooth,DSC01131.JPG,['filtered'],382
+P1040340.JPG,160.0,0.063,0.557,147.24,0.073,0.58,"[133.5, 142.7, 139.6]",True,monochrome,1000.56,1.333,landscape,0.0397,24,2,0.5,0.898,6.37,moderate / structured,P1040340.JPG,['filtered'],383
+P1040007.JPG,210.0,0.055,0.557,168.86,0.341,0.535,"[134.7, 138.6, 142.6]",True,monochrome,1000.56,1.333,landscape,0.0496,44,0,0.0,0.0,9.36,moderate / structured,P1040007.JPG,['filtered'],384
+DSC01180.JPG,344.0,0.106,0.561,105.09,0.23,0.694,"[143.9, 128.7, 132.5]",True,monochrome,1000.56,1.5,landscape,0.0724,105,1,0.004,0.203,17.74,dense / intricate,DSC01180.JPG,['filtered'],385
+P1040009.JPG,150.0,0.071,0.569,145.49,0.493,0.555,"[135.4, 145.6, 140.9]",True,monochrome,1000.57,1.333,landscape,0.045,24,0,0.0,0.0,6.9,moderate / structured,P1040009.JPG,['filtered'],386
+P1040336.JPG,102.0,0.11,0.569,101.04,0.194,0.602,"[134.9, 145.4, 129.9]",True,monochrome,1000.57,1.333,landscape,0.1307,239,1,0.059,0.522,33.07,dense / intricate,P1040336.JPG,['filtered'],387
+P1040358.JPG,176.0,0.114,0.584,169.48,0.137,0.626,"[132.9, 149.1, 148.4]",True,monochrome,1000.58,1.333,landscape,0.0201,22,0,0.0,0.0,4.21,minimal / smooth,P1040358.JPG,['filtered'],388
+DSC03269.JPG,216.0,0.035,0.576,137.95,0.148,0.568,"[142.1, 144.9, 147.8]",True,monochrome,1000.58,1.5,landscape,0.0211,26,0,0.0,0.0,4.71,minimal / smooth,DSC03269.JPG,['filtered'],389
+P1040393.JPG,80.0,0.039,0.592,127.96,0.292,0.57,"[149.5, 151.9, 145.7]",True,monochrome,1000.59,1.333,landscape,0.1108,203,0,0.0,0.0,31.08,dense / intricate,P1040393.JPG,['filtered'],390
+DSC02384.JPG,26.0,0.09,0.596,36.22,0.095,0.589,"[152.3, 144.0, 138.6]",True,monochrome,1000.6,1.5,landscape,0.0118,20,1,0.476,0.911,3.18,minimal / smooth,DSC02384.JPG,"['filtered', 'fidel']",391
+P1030781.JPG,120.0,0.02,0.604,63.68,0.349,0.456,"[151.4, 154.0, 151.4]",True,monochrome,1000.6,1.333,landscape,0.0195,22,0,0.0,0.0,4.15,minimal / smooth,P1030781.JPG,['filtered'],392
 DSC02160.JPG,180.0,0.008,0.596,108.02,0.046,0.521,"[152.0, 153.0, 152.2]",True,monochrome,1000.6,1.5,landscape,0.0226,33,0,0.0,0.0,5.56,moderate / structured,DSC02160.JPG,['selection'],393
-P1040125.JPG,194.0,0.059,0.6,162.77,0.212,0.625,"[144.4, 151.4, 153.8]",True,monochrome,1000.6,1.333,landscape,0.053,59,0,0.0,0.0,11.2,moderate / structured,P1040125.JPG,['all_filtered'],394
-DSC00561.JPG,30.0,0.012,0.608,117.27,0.324,0.469,"[155.6, 154.5, 153.7]",True,monochrome,1000.61,1.5,landscape,0.0075,6,0,0.0,0.0,1.35,minimal / smooth,DSC00561.JPG,"['all_filtered', 'fidel']",395
-P1040375.JPG,192.0,0.09,0.608,167.89,0.163,0.605,"[141.1, 152.6, 155.9]",True,monochrome,1000.61,1.333,landscape,0.0317,41,0,0.0,0.0,7.27,moderate / structured,P1040375.JPG,['all_filtered'],396
-DSC03062.JPG,22.0,0.09,0.612,84.37,0.156,0.508,"[156.8, 147.5, 142.0]",True,monochrome,1000.61,1.5,landscape,0.0516,85,0,0.0,0.0,13.66,moderate / structured,DSC03062.JPG,['all_filtered'],397
-DSC00093.JPG,20.0,0.114,0.612,24.09,0.154,0.528,"[156.3, 144.8, 138.8]",True,monochrome,1000.61,1.5,landscape,0.061,88,1,0.019,0.099,14.9,moderate / structured,DSC00093.JPG,"['all_filtered', 'fidel']",398
-P1040486.JPG,194.0,0.114,0.612,121.03,0.206,0.559,"[138.9, 152.7, 156.4]",True,monochrome,1000.61,1.333,landscape,0.0598,104,0,0.0,0.0,16.38,dense / intricate,P1040486.JPG,['all_filtered'],399
-P1040181.JPG,72.0,0.031,0.612,111.93,0.247,0.53,"[155.9, 157.0, 151.4]",True,monochrome,1000.61,1.333,landscape,0.0539,116,1,0.212,0.814,16.99,dense / intricate,P1040181.JPG,"['all_filtered', 'fidel']",400
-P1040480.JPG,120.0,0.02,0.62,112.17,0.201,0.556,"[155.9, 158.5, 155.1]",True,monochrome,1000.62,1.333,landscape,0.0628,45,3,0.679,0.981,10.78,moderate / structured,P1040480.JPG,['all_filtered'],401
-DSC03160.JPG,320.0,0.039,0.627,94.19,0.458,0.432,"[160.2, 154.6, 158.8]",True,monochrome,1000.63,1.5,landscape,0.0351,87,0,0.0,0.0,12.21,moderate / structured,DSC03160.JPG,"['all_filtered', 'fidel']",402
-DSC02465.JPG,276.0,0.031,0.627,177.38,0.242,0.541,"[158.4, 155.1, 160.4]",True,monochrome,1000.63,1.5,landscape,0.0531,95,0,0.0,0.0,14.81,moderate / structured,DSC02465.JPG,['all_filtered'],403
-DSC00030.JPG,30.0,0.086,0.639,96.78,0.141,0.504,"[163.7, 156.8, 149.3]",True,monochrome,1000.64,1.5,landscape,0.0123,13,0,0.0,0.0,2.53,minimal / smooth,DSC00030.JPG,['all_filtered'],404
-DSC00036.JPG,218.0,0.106,0.635,146.3,0.108,0.51,"[145.9, 151.5, 162.6]",True,monochrome,1000.64,1.5,landscape,0.0274,41,0,0.0,0.0,6.84,moderate / structured,DSC00036.JPG,"['all_filtered', 'fidel']",405
-DSC02773.JPG,330.0,0.024,0.639,207.65,0.16,0.489,"[163.9, 159.8, 162.0]",True,monochrome,1000.64,1.5,landscape,0.0858,136,1,0.006,0.218,22.18,dense / intricate,DSC02773.JPG,"['all_filtered', 'fidel']",406
-DSC02789.JPG,312.0,0.031,0.651,183.27,0.129,0.471,"[166.9, 161.9, 165.2]",True,monochrome,1000.65,1.5,landscape,0.0509,102,0,0.0,0.0,15.29,dense / intricate,DSC02789.JPG,['all_filtered'],407
-DSC02901.JPG,20.0,0.071,0.667,37.9,0.256,0.478,"[170.9, 162.4, 158.2]",True,monochrome,1000.67,1.5,landscape,0.0294,10,0,0.0,0.0,3.94,minimal / smooth,DSC02901.JPG,"['all_filtered', 'fidel']",408
-DSC00089.JPG,30.0,0.035,0.682,67.21,0.043,0.626,"[174.1, 171.2, 168.1]",True,monochrome,1000.68,1.5,landscape,0.0155,13,1,0.369,0.924,2.85,minimal / smooth,DSC00089.JPG,['all_filtered'],409
-DSC02286.JPG,80.0,0.035,0.678,78.76,0.291,0.559,"[171.5, 173.2, 167.7]",True,monochrome,1000.68,0.667,portrait,0.0377,60,0,0.0,0.0,9.77,moderate / structured,DSC02286.JPG,['all_filtered'],410
-P1040447.JPG,76.0,0.11,0.682,102.12,0.212,0.674,"[169.1, 174.8, 155.9]",True,monochrome,1000.68,1.333,landscape,0.0495,116,0,0.0,0.0,16.55,dense / intricate,P1040447.JPG,['all_filtered'],411
-DSC03065.JPG,24.0,0.114,0.678,83.32,0.173,0.493,"[173.4, 161.5, 153.7]",True,monochrome,1000.68,1.5,landscape,0.0905,143,0,0.0,0.0,23.35,dense / intricate,DSC03065.JPG,['all_filtered'],412
-P1030899.JPG,240.0,0.063,0.686,190.44,0.213,0.562,"[164.4, 164.6, 175.1]",True,monochrome,1000.69,1.333,landscape,0.0112,12,0,0.0,0.0,2.33,minimal / smooth,P1030899.JPG,['all_filtered'],413
-P1040547.JPG,214.0,0.102,0.694,173.14,0.119,0.6,"[159.2, 168.0, 177.2]",True,monochrome,1000.69,0.75,portrait,0.027,15,1,0.183,0.841,4.2,minimal / smooth,P1040547.JPG,['all_filtered'],414
-DSC01840.JPG,300.0,0.024,0.686,177.61,0.114,0.557,"[175.5, 171.5, 175.5]",True,monochrome,1000.69,1.5,landscape,0.0172,27,1,0.569,0.862,4.42,minimal / smooth,DSC01840.JPG,"['all_filtered', 'fidel']",415
-DSC02163.JPG,150.0,0.024,0.686,155.7,0.047,0.587,"[172.0, 175.2, 173.6]",True,monochrome,1000.69,1.5,landscape,0.0215,31,0,0.0,0.0,5.25,moderate / structured,DSC02163.JPG,['all_filtered'],416
-DSC02677.JPG,22.0,0.09,0.702,22.01,0.095,0.691,"[179.5, 169.6, 163.7]",True,monochrome,1000.7,1.5,landscape,0.0128,20,0,0.0,0.0,3.28,minimal / smooth,DSC02677.JPG,"['all_filtered', 'fidel']",417
-DSC00075.JPG,208.0,0.118,0.702,216.55,0.118,0.566,"[158.7, 169.8, 179.9]",True,monochrome,1000.7,1.5,landscape,0.0197,28,0,0.0,0.0,4.77,minimal / smooth,DSC00075.JPG,"['all_filtered', 'fidel']",418
-DSC02279.JPG,86.0,0.039,0.698,69.44,0.385,0.594,"[175.8, 178.0, 171.9]",True,monochrome,1000.7,1.5,landscape,0.0293,42,0,0.0,0.0,7.13,moderate / structured,DSC02279.JPG,['all_filtered'],419
-DSC03286.JPG,16.0,0.082,0.706,121.72,0.195,0.537,"[180.4, 169.6, 165.1]",True,monochrome,1000.71,1.5,landscape,0.0398,49,0,0.0,0.0,8.88,moderate / structured,DSC03286.JPG,['all_filtered'],420
-P1040476.JPG,80.0,0.031,0.722,117.11,0.162,0.478,"[182.7, 184.7, 178.7]",True,monochrome,1000.72,1.333,landscape,0.0205,52,1,0.214,0.621,7.25,moderate / structured,P1040476.JPG,['all_filtered'],421
-DSC03162.JPG,254.0,0.047,0.722,158.77,0.278,0.628,"[177.2, 175.8, 184.8]",True,monochrome,1000.72,1.5,landscape,0.0689,146,0,0.0,0.0,21.49,dense / intricate,DSC03162.JPG,['all_filtered'],422
-DSC00645.JPG,32.0,0.118,0.733,80.6,0.147,0.547,"[187.1, 177.7, 165.8]",True,monochrome,1000.73,1.5,landscape,0.0248,46,0,0.0,0.0,7.08,moderate / structured,DSC00645.JPG,"['all_filtered', 'fidel']",423
-DSC03163.JPG,248.0,0.039,0.729,136.52,0.212,0.615,"[180.6, 179.2, 186.9]",True,monochrome,1000.73,1.5,landscape,0.0709,100,0,0.0,0.0,17.09,dense / intricate,DSC03163.JPG,"['all_filtered', 'fidel']",424
-P1040343.JPG,162.0,0.071,0.725,123.03,0.226,0.649,"[172.1, 185.8, 181.4]",True,monochrome,1000.73,1.333,landscape,0.0853,118,1,0.147,0.888,20.33,dense / intricate,P1040343.JPG,['all_filtered'],425
-P1040546.JPG,196.0,0.02,0.737,169.15,0.15,0.535,"[184.1, 187.1, 188.1]",True,monochrome,1000.74,1.333,landscape,0.0406,68,0,0.0,0.0,10.86,moderate / structured,P1040546.JPG,['all_filtered'],426
-P1040040.JPG,188.0,0.078,0.741,129.34,0.133,0.673,"[174.9, 187.4, 189.8]",True,monochrome,1000.74,1.333,landscape,0.0689,130,0,0.0,0.0,19.89,dense / intricate,P1040040.JPG,"['all_filtered', 'fidel']",427
-DSC00427.JPG,180.0,0.063,0.749,186.16,0.313,0.545,"[179.6, 191.8, 191.5]",True,monochrome,1000.75,1.5,landscape,0.0074,6,0,0.0,0.0,1.34,minimal / smooth,DSC00427.JPG,['all_filtered'],428
-DSC02895.JPG,12.0,0.051,0.745,122.96,0.121,0.539,"[190.0, 182.5, 181.0]",True,monochrome,1000.75,1.5,landscape,0.0219,31,0,0.0,0.0,5.29,moderate / structured,DSC02895.JPG,"['all_filtered', 'fidel']",429
-DSC00969.JPG,30.0,0.02,0.749,94.3,0.112,0.458,"[191.4, 189.1, 187.8]",True,monochrome,1000.75,1.5,landscape,0.0459,48,0,0.0,0.0,9.39,moderate / structured,DSC00969.JPG,['all_filtered'],430
-P1040385.JPG,170.0,0.031,0.745,138.13,0.273,0.551,"[184.6, 190.9, 189.0]",True,monochrome,1000.75,1.333,landscape,0.0746,92,0,0.0,0.0,16.66,dense / intricate,P1040385.JPG,['all_filtered'],431
-P1040034.JPG,206.0,0.11,0.757,139.63,0.101,0.64,"[172.2, 184.5, 193.2]",True,monochrome,1000.76,1.333,landscape,0.0304,48,0,0.0,0.0,7.84,moderate / structured,P1040034.JPG,['all_filtered'],432
-DSC00975.JPG,30.0,0.02,0.765,117.55,0.102,0.503,"[195.1, 193.2, 192.0]",True,monochrome,1000.76,1.5,landscape,0.0572,64,1,0.144,0.528,12.12,moderate / structured,DSC00975.JPG,"['all_filtered', 'fidel', 'selection']",433
-DSC02658.JPG,112.0,0.039,0.769,98.29,0.127,0.522,"[189.0, 196.2, 188.2]",True,monochrome,1000.77,1.5,landscape,0.0345,59,0,0.0,0.0,9.35,moderate / structured,DSC02658.JPG,"['all_filtered', 'fidel', 'mini', 'selection']",434
-DSC03186.JPG,276.0,0.027,0.769,195.07,0.201,0.547,"[194.1, 191.7, 196.4]",True,monochrome,1000.77,1.5,landscape,0.0641,94,0,0.0,0.0,15.81,dense / intricate,DSC03186.JPG,"['all_filtered', 'fidel']",435
-DSC00580.JPG,66.0,0.055,0.776,127.8,0.176,0.559,"[197.6, 198.2, 188.0]",True,monochrome,1000.78,1.5,landscape,0.0105,5,0,0.0,0.0,1.55,minimal / smooth,DSC00580.JPG,"['all_filtered', 'selection']",436
-DSC03258.JPG,300.0,0.012,0.776,150.51,0.2,0.533,"[198.3, 196.1, 198.1]",True,monochrome,1000.78,1.5,landscape,0.0304,48,0,0.0,0.0,7.84,moderate / structured,DSC03258.JPG,['all_filtered'],437
-DSC02948.JPG,10.0,0.031,0.784,135.13,0.156,0.505,"[200.5, 195.3, 194.8]",True,monochrome,1000.78,1.5,landscape,0.124,170,4,0.325,0.633,29.4,dense / intricate,DSC02948.JPG,['all_filtered'],438
-DSC01011.JPG,180.0,0.035,0.788,178.69,0.14,0.611,"[194.7, 201.6, 201.2]",True,monochrome,1000.79,1.5,landscape,0.0155,21,0,0.0,0.0,3.65,minimal / smooth,DSC01011.JPG,"['all_filtered', 'fidel', 'selection']",439
-P1040015.JPG,76.0,0.02,0.788,115.86,0.237,0.555,"[200.5, 201.4, 197.2]",True,monochrome,1000.79,1.333,landscape,0.0347,76,0,0.0,0.0,11.07,moderate / structured,P1040015.JPG,['all_filtered'],440
+P1040125.JPG,194.0,0.059,0.6,162.77,0.212,0.625,"[144.4, 151.4, 153.8]",True,monochrome,1000.6,1.333,landscape,0.053,59,0,0.0,0.0,11.2,moderate / structured,P1040125.JPG,['filtered'],394
+DSC00561.JPG,30.0,0.012,0.608,117.27,0.324,0.469,"[155.6, 154.5, 153.7]",True,monochrome,1000.61,1.5,landscape,0.0075,6,0,0.0,0.0,1.35,minimal / smooth,DSC00561.JPG,"['filtered', 'fidel']",395
+P1040375.JPG,192.0,0.09,0.608,167.89,0.163,0.605,"[141.1, 152.6, 155.9]",True,monochrome,1000.61,1.333,landscape,0.0317,41,0,0.0,0.0,7.27,moderate / structured,P1040375.JPG,['filtered'],396
+DSC03062.JPG,22.0,0.09,0.612,84.37,0.156,0.508,"[156.8, 147.5, 142.0]",True,monochrome,1000.61,1.5,landscape,0.0516,85,0,0.0,0.0,13.66,moderate / structured,DSC03062.JPG,['filtered'],397
+DSC00093.JPG,20.0,0.114,0.612,24.09,0.154,0.528,"[156.3, 144.8, 138.8]",True,monochrome,1000.61,1.5,landscape,0.061,88,1,0.019,0.099,14.9,moderate / structured,DSC00093.JPG,"['filtered', 'fidel']",398
+P1040486.JPG,194.0,0.114,0.612,121.03,0.206,0.559,"[138.9, 152.7, 156.4]",True,monochrome,1000.61,1.333,landscape,0.0598,104,0,0.0,0.0,16.38,dense / intricate,P1040486.JPG,['filtered'],399
+P1040181.JPG,72.0,0.031,0.612,111.93,0.247,0.53,"[155.9, 157.0, 151.4]",True,monochrome,1000.61,1.333,landscape,0.0539,116,1,0.212,0.814,16.99,dense / intricate,P1040181.JPG,"['filtered', 'fidel']",400
+P1040480.JPG,120.0,0.02,0.62,112.17,0.201,0.556,"[155.9, 158.5, 155.1]",True,monochrome,1000.62,1.333,landscape,0.0628,45,3,0.679,0.981,10.78,moderate / structured,P1040480.JPG,['filtered'],401
+DSC03160.JPG,320.0,0.039,0.627,94.19,0.458,0.432,"[160.2, 154.6, 158.8]",True,monochrome,1000.63,1.5,landscape,0.0351,87,0,0.0,0.0,12.21,moderate / structured,DSC03160.JPG,"['filtered', 'fidel']",402
+DSC02465.JPG,276.0,0.031,0.627,177.38,0.242,0.541,"[158.4, 155.1, 160.4]",True,monochrome,1000.63,1.5,landscape,0.0531,95,0,0.0,0.0,14.81,moderate / structured,DSC02465.JPG,['filtered'],403
+DSC00030.JPG,30.0,0.086,0.639,96.78,0.141,0.504,"[163.7, 156.8, 149.3]",True,monochrome,1000.64,1.5,landscape,0.0123,13,0,0.0,0.0,2.53,minimal / smooth,DSC00030.JPG,['filtered'],404
+DSC00036.JPG,218.0,0.106,0.635,146.3,0.108,0.51,"[145.9, 151.5, 162.6]",True,monochrome,1000.64,1.5,landscape,0.0274,41,0,0.0,0.0,6.84,moderate / structured,DSC00036.JPG,"['filtered', 'fidel']",405
+DSC02773.JPG,330.0,0.024,0.639,207.65,0.16,0.489,"[163.9, 159.8, 162.0]",True,monochrome,1000.64,1.5,landscape,0.0858,136,1,0.006,0.218,22.18,dense / intricate,DSC02773.JPG,"['filtered', 'fidel']",406
+DSC02789.JPG,312.0,0.031,0.651,183.27,0.129,0.471,"[166.9, 161.9, 165.2]",True,monochrome,1000.65,1.5,landscape,0.0509,102,0,0.0,0.0,15.29,dense / intricate,DSC02789.JPG,['filtered'],407
+DSC02901.JPG,20.0,0.071,0.667,37.9,0.256,0.478,"[170.9, 162.4, 158.2]",True,monochrome,1000.67,1.5,landscape,0.0294,10,0,0.0,0.0,3.94,minimal / smooth,DSC02901.JPG,"['filtered', 'fidel']",408
+DSC00089.JPG,30.0,0.035,0.682,67.21,0.043,0.626,"[174.1, 171.2, 168.1]",True,monochrome,1000.68,1.5,landscape,0.0155,13,1,0.369,0.924,2.85,minimal / smooth,DSC00089.JPG,['filtered'],409
+DSC02286.JPG,80.0,0.035,0.678,78.76,0.291,0.559,"[171.5, 173.2, 167.7]",True,monochrome,1000.68,0.667,portrait,0.0377,60,0,0.0,0.0,9.77,moderate / structured,DSC02286.JPG,['filtered'],410
+P1040447.JPG,76.0,0.11,0.682,102.12,0.212,0.674,"[169.1, 174.8, 155.9]",True,monochrome,1000.68,1.333,landscape,0.0495,116,0,0.0,0.0,16.55,dense / intricate,P1040447.JPG,['filtered'],411
+DSC03065.JPG,24.0,0.114,0.678,83.32,0.173,0.493,"[173.4, 161.5, 153.7]",True,monochrome,1000.68,1.5,landscape,0.0905,143,0,0.0,0.0,23.35,dense / intricate,DSC03065.JPG,['filtered'],412
+P1030899.JPG,240.0,0.063,0.686,190.44,0.213,0.562,"[164.4, 164.6, 175.1]",True,monochrome,1000.69,1.333,landscape,0.0112,12,0,0.0,0.0,2.33,minimal / smooth,P1030899.JPG,['filtered'],413
+P1040547.JPG,214.0,0.102,0.694,173.14,0.119,0.6,"[159.2, 168.0, 177.2]",True,monochrome,1000.69,0.75,portrait,0.027,15,1,0.183,0.841,4.2,minimal / smooth,P1040547.JPG,['filtered'],414
+DSC01840.JPG,300.0,0.024,0.686,177.61,0.114,0.557,"[175.5, 171.5, 175.5]",True,monochrome,1000.69,1.5,landscape,0.0172,27,1,0.569,0.862,4.42,minimal / smooth,DSC01840.JPG,"['filtered', 'fidel']",415
+DSC02163.JPG,150.0,0.024,0.686,155.7,0.047,0.587,"[172.0, 175.2, 173.6]",True,monochrome,1000.69,1.5,landscape,0.0215,31,0,0.0,0.0,5.25,moderate / structured,DSC02163.JPG,['filtered'],416
+DSC02677.JPG,22.0,0.09,0.702,22.01,0.095,0.691,"[179.5, 169.6, 163.7]",True,monochrome,1000.7,1.5,landscape,0.0128,20,0,0.0,0.0,3.28,minimal / smooth,DSC02677.JPG,"['filtered', 'fidel']",417
+DSC00075.JPG,208.0,0.118,0.702,216.55,0.118,0.566,"[158.7, 169.8, 179.9]",True,monochrome,1000.7,1.5,landscape,0.0197,28,0,0.0,0.0,4.77,minimal / smooth,DSC00075.JPG,"['filtered', 'fidel']",418
+DSC02279.JPG,86.0,0.039,0.698,69.44,0.385,0.594,"[175.8, 178.0, 171.9]",True,monochrome,1000.7,1.5,landscape,0.0293,42,0,0.0,0.0,7.13,moderate / structured,DSC02279.JPG,['filtered'],419
+DSC03286.JPG,16.0,0.082,0.706,121.72,0.195,0.537,"[180.4, 169.6, 165.1]",True,monochrome,1000.71,1.5,landscape,0.0398,49,0,0.0,0.0,8.88,moderate / structured,DSC03286.JPG,['filtered'],420
+P1040476.JPG,80.0,0.031,0.722,117.11,0.162,0.478,"[182.7, 184.7, 178.7]",True,monochrome,1000.72,1.333,landscape,0.0205,52,1,0.214,0.621,7.25,moderate / structured,P1040476.JPG,['filtered'],421
+DSC03162.JPG,254.0,0.047,0.722,158.77,0.278,0.628,"[177.2, 175.8, 184.8]",True,monochrome,1000.72,1.5,landscape,0.0689,146,0,0.0,0.0,21.49,dense / intricate,DSC03162.JPG,['filtered'],422
+DSC00645.JPG,32.0,0.118,0.733,80.6,0.147,0.547,"[187.1, 177.7, 165.8]",True,monochrome,1000.73,1.5,landscape,0.0248,46,0,0.0,0.0,7.08,moderate / structured,DSC00645.JPG,"['filtered', 'fidel']",423
+DSC03163.JPG,248.0,0.039,0.729,136.52,0.212,0.615,"[180.6, 179.2, 186.9]",True,monochrome,1000.73,1.5,landscape,0.0709,100,0,0.0,0.0,17.09,dense / intricate,DSC03163.JPG,"['filtered', 'fidel']",424
+P1040343.JPG,162.0,0.071,0.725,123.03,0.226,0.649,"[172.1, 185.8, 181.4]",True,monochrome,1000.73,1.333,landscape,0.0853,118,1,0.147,0.888,20.33,dense / intricate,P1040343.JPG,['filtered'],425
+P1040546.JPG,196.0,0.02,0.737,169.15,0.15,0.535,"[184.1, 187.1, 188.1]",True,monochrome,1000.74,1.333,landscape,0.0406,68,0,0.0,0.0,10.86,moderate / structured,P1040546.JPG,['filtered'],426
+P1040040.JPG,188.0,0.078,0.741,129.34,0.133,0.673,"[174.9, 187.4, 189.8]",True,monochrome,1000.74,1.333,landscape,0.0689,130,0,0.0,0.0,19.89,dense / intricate,P1040040.JPG,"['filtered', 'fidel']",427
+DSC00427.JPG,180.0,0.063,0.749,186.16,0.313,0.545,"[179.6, 191.8, 191.5]",True,monochrome,1000.75,1.5,landscape,0.0074,6,0,0.0,0.0,1.34,minimal / smooth,DSC00427.JPG,['filtered'],428
+DSC02895.JPG,12.0,0.051,0.745,122.96,0.121,0.539,"[190.0, 182.5, 181.0]",True,monochrome,1000.75,1.5,landscape,0.0219,31,0,0.0,0.0,5.29,moderate / structured,DSC02895.JPG,"['filtered', 'fidel']",429
+DSC00969.JPG,30.0,0.02,0.749,94.3,0.112,0.458,"[191.4, 189.1, 187.8]",True,monochrome,1000.75,1.5,landscape,0.0459,48,0,0.0,0.0,9.39,moderate / structured,DSC00969.JPG,['filtered'],430
+P1040385.JPG,170.0,0.031,0.745,138.13,0.273,0.551,"[184.6, 190.9, 189.0]",True,monochrome,1000.75,1.333,landscape,0.0746,92,0,0.0,0.0,16.66,dense / intricate,P1040385.JPG,['filtered'],431
+P1040034.JPG,206.0,0.11,0.757,139.63,0.101,0.64,"[172.2, 184.5, 193.2]",True,monochrome,1000.76,1.333,landscape,0.0304,48,0,0.0,0.0,7.84,moderate / structured,P1040034.JPG,['filtered'],432
+DSC00975.JPG,30.0,0.02,0.765,117.55,0.102,0.503,"[195.1, 193.2, 192.0]",True,monochrome,1000.76,1.5,landscape,0.0572,64,1,0.144,0.528,12.12,moderate / structured,DSC00975.JPG,"['filtered', 'fidel', 'selection']",433
+DSC02658.JPG,112.0,0.039,0.769,98.29,0.127,0.522,"[189.0, 196.2, 188.2]",True,monochrome,1000.77,1.5,landscape,0.0345,59,0,0.0,0.0,9.35,moderate / structured,DSC02658.JPG,"['filtered', 'fidel', 'mini', 'selection']",434
+DSC03186.JPG,276.0,0.027,0.769,195.07,0.201,0.547,"[194.1, 191.7, 196.4]",True,monochrome,1000.77,1.5,landscape,0.0641,94,0,0.0,0.0,15.81,dense / intricate,DSC03186.JPG,"['filtered', 'fidel']",435
+DSC00580.JPG,66.0,0.055,0.776,127.8,0.176,0.559,"[197.6, 198.2, 188.0]",True,monochrome,1000.78,1.5,landscape,0.0105,5,0,0.0,0.0,1.55,minimal / smooth,DSC00580.JPG,"['filtered', 'selection']",436
+DSC03258.JPG,300.0,0.012,0.776,150.51,0.2,0.533,"[198.3, 196.1, 198.1]",True,monochrome,1000.78,1.5,landscape,0.0304,48,0,0.0,0.0,7.84,moderate / structured,DSC03258.JPG,['filtered'],437
+DSC02948.JPG,10.0,0.031,0.784,135.13,0.156,0.505,"[200.5, 195.3, 194.8]",True,monochrome,1000.78,1.5,landscape,0.124,170,4,0.325,0.633,29.4,dense / intricate,DSC02948.JPG,['filtered'],438
+DSC01011.JPG,180.0,0.035,0.788,178.69,0.14,0.611,"[194.7, 201.6, 201.2]",True,monochrome,1000.79,1.5,landscape,0.0155,21,0,0.0,0.0,3.65,minimal / smooth,DSC01011.JPG,"['filtered', 'fidel', 'selection']",439
+P1040015.JPG,76.0,0.02,0.788,115.86,0.237,0.555,"[200.5, 201.4, 197.2]",True,monochrome,1000.79,1.333,landscape,0.0347,76,0,0.0,0.0,11.07,moderate / structured,P1040015.JPG,['filtered'],440
 DSC02703.JPG,60.0,0.035,0.792,91.59,0.114,0.551,"[202.1, 202.2, 195.0]",True,monochrome,1000.79,1.5,landscape,0.0571,91,1,0.006,0.085,14.81,moderate / structured,DSC02703.JPG,['selection'],441
-DSC00578.JPG,180.0,0.043,0.8,175.38,0.277,0.63,"[195.1, 204.1, 204.7]",True,monochrome,1000.8,1.5,landscape,0.0184,24,0,0.0,0.0,4.24,minimal / smooth,DSC00578.JPG,['all_filtered'],442
-DSC03175.JPG,222.0,0.063,0.8,167.98,0.302,0.63,"[191.9, 195.0, 204.5]",True,monochrome,1000.8,1.5,landscape,0.0385,48,0,0.0,0.0,8.65,moderate / structured,DSC03175.JPG,"['all_filtered', 'fidel']",443
-DSC02702.JPG,60.0,0.035,0.8,81.29,0.093,0.627,"[204.1, 204.4, 197.5]",True,monochrome,1000.8,1.5,landscape,0.0507,93,1,0.008,0.089,14.37,moderate / structured,DSC02702.JPG,"['all_filtered', 'fidel']",444
-DSC03204.JPG,270.0,0.02,0.808,198.02,0.138,0.542,"[204.2, 202.4, 206.1]",True,monochrome,1000.81,1.5,landscape,0.0293,44,0,0.0,0.0,7.33,moderate / structured,DSC03204.JPG,['all_filtered'],445
-DSC02701.JPG,60.0,0.027,0.808,71.63,0.088,0.667,"[206.2, 206.8, 200.5]",True,monochrome,1000.81,1.5,landscape,0.0492,43,1,0.318,0.856,9.22,moderate / structured,DSC02701.JPG,"['all_filtered', 'fidel']",446
-P1030950.JPG,136.0,0.051,0.824,154.77,0.197,0.666,"[200.0, 210.5, 202.8]",True,monochrome,1000.82,1.333,landscape,0.0366,83,0,0.0,0.0,11.96,moderate / structured,P1030950.JPG,['all_filtered'],447
-DSC02266.JPG,36.0,0.114,0.824,117.94,0.143,0.591,"[210.7, 201.0, 186.1]",True,monochrome,1000.82,1.5,landscape,0.0498,87,0,0.0,0.0,13.68,moderate / structured,DSC02266.JPG,['all_filtered'],448
-P1040545.JPG,200.0,0.086,0.816,151.75,0.223,0.547,"[190.3, 202.6, 208.5]",True,monochrome,1000.82,1.333,landscape,0.0816,150,0,0.0,0.0,23.16,dense / intricate,P1040545.JPG,['all_filtered'],449
-DSC00229.JPG,224.0,0.118,0.827,205.36,0.224,0.577,"[186.2, 193.6, 211.0]",True,monochrome,1000.83,1.5,landscape,0.018,24,0,0.0,0.0,4.2,minimal / smooth,DSC00229.JPG,['all_filtered'],450
-DSC03184.JPG,300.0,0.016,0.831,209.57,0.155,0.554,"[212.3, 209.8, 212.5]",True,monochrome,1000.83,1.5,landscape,0.0431,76,0,0.0,0.0,11.91,moderate / structured,DSC03184.JPG,"['all_filtered', 'fidel']",451
-DSC00909.JPG,216.0,0.047,0.835,169.55,0.145,0.513,"[203.1, 207.6, 213.8]",True,monochrome,1000.84,1.5,landscape,0.0126,17,0,0.0,0.0,2.96,minimal / smooth,DSC00909.JPG,"['all_filtered', 'fidel']",452
-DSC03199.JPG,240.0,0.031,0.839,184.21,0.166,0.588,"[207.6, 208.0, 214.3]",True,monochrome,1000.84,1.5,landscape,0.0156,26,0,0.0,0.0,4.16,minimal / smooth,DSC03199.JPG,['all_filtered'],453
-DSC02819.JPG,280.0,0.027,0.835,141.02,0.2,0.546,"[211.9, 207.4, 213.1]",True,monochrome,1000.84,1.5,landscape,0.0451,43,0,0.0,0.0,8.81,moderate / structured,DSC02819.JPG,"['all_filtered', 'fidel', 'selection']",454
-DSC00432.JPG,192.0,0.086,0.847,188.71,0.307,0.587,"[197.7, 212.5, 216.6]",True,monochrome,1000.85,1.5,landscape,0.0068,9,0,0.0,0.0,1.58,minimal / smooth,DSC00432.JPG,['all_filtered'],455
-DSC03052.JPG,114.0,0.043,0.847,124.28,0.164,0.741,"[208.6, 216.4, 207.9]",True,monochrome,1000.85,1.5,landscape,0.008,9,0,0.0,0.0,1.7,minimal / smooth,DSC03052.JPG,"['all_filtered', 'fidel', 'fidel']",456
-P1040363.JPG,64.0,0.059,0.847,87.95,0.162,0.539,"[215.0, 216.1, 203.9]",True,monochrome,1000.85,1.333,landscape,0.0868,165,0,0.0,0.0,25.18,dense / intricate,P1040363.JPG,"['all_filtered', 'fidel']",457
-DSC00911.JPG,252.0,0.024,0.859,154.6,0.183,0.516,"[215.8, 214.3, 219.6]",True,monochrome,1000.86,1.5,landscape,0.0073,5,0,0.0,0.0,1.23,minimal / smooth,DSC00911.JPG,"['all_filtered', 'fidel', 'selection']",458
-DSC00227.JPG,220.0,0.102,0.863,205.63,0.205,0.609,"[198.3, 205.2, 221.0]",True,monochrome,1000.86,1.5,landscape,0.0163,17,0,0.0,0.0,3.33,minimal / smooth,DSC00227.JPG,"['all_filtered', 'fidel', 'mini', 'selection']",459
-P1040371.JPG,120.0,0.039,0.859,150.35,0.096,0.552,"[210.4, 219.2, 210.7]",True,monochrome,1000.86,1.333,landscape,0.0291,54,0,0.0,0.0,8.32,moderate / structured,P1040371.JPG,['all_filtered'],460
-DSC02270.JPG,40.0,0.067,0.863,145.43,0.19,0.582,"[220.3, 215.0, 205.6]",True,monochrome,1000.86,1.5,landscape,0.0367,71,0,0.0,0.0,10.77,moderate / structured,DSC02270.JPG,['all_filtered'],461
-DSC03276.JPG,150.0,0.008,0.859,132.14,0.223,0.527,"[217.9, 219.5, 218.7]",True,monochrome,1000.86,1.5,landscape,0.0556,85,2,0.811,0.964,14.06,moderate / structured,DSC03276.JPG,['all_filtered'],462
-DSC02540.JPG,208.0,0.102,0.882,211.8,0.309,0.613,"[202.5, 214.8, 225.2]",True,monochrome,1000.88,1.5,landscape,0.0237,53,0,0.0,0.0,7.67,moderate / structured,DSC02540.JPG,"['all_filtered', 'fidel']",463
-DSC00966.JPG,20.0,0.012,0.878,124.87,0.056,0.533,"[224.8, 222.9, 221.3]",True,monochrome,1000.88,0.667,portrait,0.0475,42,0,0.0,0.0,8.95,moderate / structured,DSC00966.JPG,"['all_filtered', 'fidel']",464
-P1040246.JPG,188.0,0.071,0.878,159.01,0.242,0.519,"[208.6, 222.2, 224.8]",True,monochrome,1000.88,1.333,landscape,0.0449,55,2,0.113,0.462,9.99,moderate / structured,P1040246.JPG,"['all_filtered', 'fidel']",465
-DSC02268.JPG,36.0,0.059,0.878,159.64,0.213,0.562,"[224.1, 219.6, 211.6]",True,monochrome,1000.88,1.5,landscape,0.0382,63,0,0.0,0.0,10.12,moderate / structured,DSC02268.JPG,['all_filtered'],466
-P1040388.JPG,78.0,0.063,0.882,125.9,0.178,0.614,"[221.8, 225.5, 211.2]",True,monochrome,1000.88,1.333,landscape,0.0544,85,0,0.0,0.0,13.94,moderate / structured,P1040388.JPG,['all_filtered'],467
-DSC00198.JPG,218.0,0.118,0.89,204.96,0.199,0.602,"[200.0, 210.0, 227.4]",True,monochrome,1000.89,1.5,landscape,0.036,63,0,0.0,0.0,9.9,moderate / structured,DSC00198.JPG,['all_filtered'],468
-DSC00078.JPG,226.0,0.035,0.886,208.02,0.077,0.684,"[218.4, 220.6, 226.1]",True,monochrome,1000.89,1.5,landscape,0.0473,76,0,0.0,0.0,12.33,moderate / structured,DSC00078.JPG,"['all_filtered', 'fidel']",469
-P1040387.JPG,78.0,0.071,0.89,136.86,0.221,0.591,"[222.8, 227.1, 211.9]",True,monochrome,1000.89,1.333,landscape,0.05,89,0,0.0,0.0,13.9,moderate / structured,P1040387.JPG,['all_filtered'],470
-P1040442.JPG,158.0,0.118,0.91,153.94,0.356,0.646,"[205.0, 232.3, 222.9]",True,monochrome,1000.91,1.333,landscape,0.0512,91,0,0.0,0.0,14.22,moderate / structured,P1040442.JPG,"['all_filtered', 'fidel']",471
-DSC03101.JPG,28.0,0.063,0.91,78.37,0.162,0.549,"[232.4, 224.9, 217.6]",True,monochrome,1000.91,1.5,landscape,0.0559,93,0,0.0,0.0,14.89,moderate / structured,DSC03101.JPG,['all_filtered'],472
-P1040254.JPG,162.0,0.09,0.922,164.69,0.303,0.679,"[214.6, 235.8, 229.4]",True,monochrome,1000.92,1.333,landscape,0.0163,35,0,0.0,0.0,5.13,moderate / structured,P1040254.JPG,['all_filtered'],473
-DSC00071.JPG,216.0,0.043,0.933,216.38,0.124,0.604,"[229.0, 232.9, 238.5]",True,monochrome,1000.93,1.5,landscape,0.044,80,0,0.0,0.0,12.4,moderate / structured,DSC00071.JPG,['all_filtered'],474
-DSC01666.JPG,198.0,0.043,0.937,199.34,0.146,0.633,"[229.2, 236.2, 239.6]",True,monochrome,1000.94,0.667,portrait,0.0444,56,0,0.0,0.0,10.04,moderate / structured,DSC01666.JPG,"['all_filtered', 'fidel']",475
-DSC00152.JPG,214.0,0.106,0.941,174.52,0.294,0.649,"[215.4, 226.2, 240.2]",True,monochrome,1000.94,1.5,landscape,0.0619,140,0,0.0,0.0,20.19,dense / intricate,DSC00152.JPG,"['all_filtered', 'fidel']",476
-P1040200.JPG,120.0,0.008,0.961,94.24,0.235,0.605,"[243.3, 245.4, 243.6]",True,monochrome,1000.96,1.333,landscape,0.021,26,0,0.0,0.0,4.7,minimal / smooth,P1040200.JPG,['all_filtered'],477
-P1040221.JPG,148.0,0.051,0.965,107.65,0.27,0.57,"[233.3, 246.6, 239.8]",True,monochrome,1000.96,1.333,landscape,0.0335,73,0,0.0,0.0,10.65,moderate / structured,P1040221.JPG,['all_filtered'],478
-DSC00074.JPG,226.0,0.016,0.961,199.95,0.102,0.614,"[241.4, 242.8, 245.7]",True,monochrome,1000.96,1.5,landscape,0.0382,70,0,0.0,0.0,10.82,moderate / structured,DSC00074.JPG,['all_filtered'],479
-DSC00192.JPG,208.0,0.094,0.965,187.34,0.26,0.583,"[223.9, 235.1, 246.2]",True,monochrome,1000.96,1.5,landscape,0.0573,91,0,0.0,0.0,14.83,moderate / structured,DSC00192.JPG,"['all_filtered', 'fidel']",480
-DSC02777.JPG,204.0,0.114,0.965,204.91,0.266,0.569,"[218.2, 235.8, 246.4]",True,monochrome,1000.96,1.5,landscape,0.0705,122,0,0.0,0.0,19.25,dense / intricate,DSC02777.JPG,"['all_filtered', 'fidel', 'selection']",481
+DSC00578.JPG,180.0,0.043,0.8,175.38,0.277,0.63,"[195.1, 204.1, 204.7]",True,monochrome,1000.8,1.5,landscape,0.0184,24,0,0.0,0.0,4.24,minimal / smooth,DSC00578.JPG,['filtered'],442
+DSC03175.JPG,222.0,0.063,0.8,167.98,0.302,0.63,"[191.9, 195.0, 204.5]",True,monochrome,1000.8,1.5,landscape,0.0385,48,0,0.0,0.0,8.65,moderate / structured,DSC03175.JPG,"['filtered', 'fidel']",443
+DSC02702.JPG,60.0,0.035,0.8,81.29,0.093,0.627,"[204.1, 204.4, 197.5]",True,monochrome,1000.8,1.5,landscape,0.0507,93,1,0.008,0.089,14.37,moderate / structured,DSC02702.JPG,"['filtered', 'fidel']",444
+DSC03204.JPG,270.0,0.02,0.808,198.02,0.138,0.542,"[204.2, 202.4, 206.1]",True,monochrome,1000.81,1.5,landscape,0.0293,44,0,0.0,0.0,7.33,moderate / structured,DSC03204.JPG,['filtered'],445
+DSC02701.JPG,60.0,0.027,0.808,71.63,0.088,0.667,"[206.2, 206.8, 200.5]",True,monochrome,1000.81,1.5,landscape,0.0492,43,1,0.318,0.856,9.22,moderate / structured,DSC02701.JPG,"['filtered', 'fidel']",446
+P1030950.JPG,136.0,0.051,0.824,154.77,0.197,0.666,"[200.0, 210.5, 202.8]",True,monochrome,1000.82,1.333,landscape,0.0366,83,0,0.0,0.0,11.96,moderate / structured,P1030950.JPG,['filtered'],447
+DSC02266.JPG,36.0,0.114,0.824,117.94,0.143,0.591,"[210.7, 201.0, 186.1]",True,monochrome,1000.82,1.5,landscape,0.0498,87,0,0.0,0.0,13.68,moderate / structured,DSC02266.JPG,['filtered'],448
+P1040545.JPG,200.0,0.086,0.816,151.75,0.223,0.547,"[190.3, 202.6, 208.5]",True,monochrome,1000.82,1.333,landscape,0.0816,150,0,0.0,0.0,23.16,dense / intricate,P1040545.JPG,['filtered'],449
+DSC00229.JPG,224.0,0.118,0.827,205.36,0.224,0.577,"[186.2, 193.6, 211.0]",True,monochrome,1000.83,1.5,landscape,0.018,24,0,0.0,0.0,4.2,minimal / smooth,DSC00229.JPG,['filtered'],450
+DSC03184.JPG,300.0,0.016,0.831,209.57,0.155,0.554,"[212.3, 209.8, 212.5]",True,monochrome,1000.83,1.5,landscape,0.0431,76,0,0.0,0.0,11.91,moderate / structured,DSC03184.JPG,"['filtered', 'fidel']",451
+DSC00909.JPG,216.0,0.047,0.835,169.55,0.145,0.513,"[203.1, 207.6, 213.8]",True,monochrome,1000.84,1.5,landscape,0.0126,17,0,0.0,0.0,2.96,minimal / smooth,DSC00909.JPG,"['filtered', 'fidel']",452
+DSC03199.JPG,240.0,0.031,0.839,184.21,0.166,0.588,"[207.6, 208.0, 214.3]",True,monochrome,1000.84,1.5,landscape,0.0156,26,0,0.0,0.0,4.16,minimal / smooth,DSC03199.JPG,['filtered'],453
+DSC02819.JPG,280.0,0.027,0.835,141.02,0.2,0.546,"[211.9, 207.4, 213.1]",True,monochrome,1000.84,1.5,landscape,0.0451,43,0,0.0,0.0,8.81,moderate / structured,DSC02819.JPG,"['filtered', 'fidel', 'selection']",454
+DSC00432.JPG,192.0,0.086,0.847,188.71,0.307,0.587,"[197.7, 212.5, 216.6]",True,monochrome,1000.85,1.5,landscape,0.0068,9,0,0.0,0.0,1.58,minimal / smooth,DSC00432.JPG,['filtered'],455
+DSC03052.JPG,114.0,0.043,0.847,124.28,0.164,0.741,"[208.6, 216.4, 207.9]",True,monochrome,1000.85,1.5,landscape,0.008,9,0,0.0,0.0,1.7,minimal / smooth,DSC03052.JPG,"['filtered', 'fidel', 'fidel']",456
+P1040363.JPG,64.0,0.059,0.847,87.95,0.162,0.539,"[215.0, 216.1, 203.9]",True,monochrome,1000.85,1.333,landscape,0.0868,165,0,0.0,0.0,25.18,dense / intricate,P1040363.JPG,"['filtered', 'fidel']",457
+DSC00911.JPG,252.0,0.024,0.859,154.6,0.183,0.516,"[215.8, 214.3, 219.6]",True,monochrome,1000.86,1.5,landscape,0.0073,5,0,0.0,0.0,1.23,minimal / smooth,DSC00911.JPG,"['filtered', 'fidel', 'selection']",458
+DSC00227.JPG,220.0,0.102,0.863,205.63,0.205,0.609,"[198.3, 205.2, 221.0]",True,monochrome,1000.86,1.5,landscape,0.0163,17,0,0.0,0.0,3.33,minimal / smooth,DSC00227.JPG,"['filtered', 'fidel', 'mini', 'selection']",459
+P1040371.JPG,120.0,0.039,0.859,150.35,0.096,0.552,"[210.4, 219.2, 210.7]",True,monochrome,1000.86,1.333,landscape,0.0291,54,0,0.0,0.0,8.32,moderate / structured,P1040371.JPG,['filtered'],460
+DSC02270.JPG,40.0,0.067,0.863,145.43,0.19,0.582,"[220.3, 215.0, 205.6]",True,monochrome,1000.86,1.5,landscape,0.0367,71,0,0.0,0.0,10.77,moderate / structured,DSC02270.JPG,['filtered'],461
+DSC03276.JPG,150.0,0.008,0.859,132.14,0.223,0.527,"[217.9, 219.5, 218.7]",True,monochrome,1000.86,1.5,landscape,0.0556,85,2,0.811,0.964,14.06,moderate / structured,DSC03276.JPG,['filtered'],462
+DSC02540.JPG,208.0,0.102,0.882,211.8,0.309,0.613,"[202.5, 214.8, 225.2]",True,monochrome,1000.88,1.5,landscape,0.0237,53,0,0.0,0.0,7.67,moderate / structured,DSC02540.JPG,"['filtered', 'fidel']",463
+DSC00966.JPG,20.0,0.012,0.878,124.87,0.056,0.533,"[224.8, 222.9, 221.3]",True,monochrome,1000.88,0.667,portrait,0.0475,42,0,0.0,0.0,8.95,moderate / structured,DSC00966.JPG,"['filtered', 'fidel']",464
+P1040246.JPG,188.0,0.071,0.878,159.01,0.242,0.519,"[208.6, 222.2, 224.8]",True,monochrome,1000.88,1.333,landscape,0.0449,55,2,0.113,0.462,9.99,moderate / structured,P1040246.JPG,"['filtered', 'fidel']",465
+DSC02268.JPG,36.0,0.059,0.878,159.64,0.213,0.562,"[224.1, 219.6, 211.6]",True,monochrome,1000.88,1.5,landscape,0.0382,63,0,0.0,0.0,10.12,moderate / structured,DSC02268.JPG,['filtered'],466
+P1040388.JPG,78.0,0.063,0.882,125.9,0.178,0.614,"[221.8, 225.5, 211.2]",True,monochrome,1000.88,1.333,landscape,0.0544,85,0,0.0,0.0,13.94,moderate / structured,P1040388.JPG,['filtered'],467
+DSC00198.JPG,218.0,0.118,0.89,204.96,0.199,0.602,"[200.0, 210.0, 227.4]",True,monochrome,1000.89,1.5,landscape,0.036,63,0,0.0,0.0,9.9,moderate / structured,DSC00198.JPG,['filtered'],468
+DSC00078.JPG,226.0,0.035,0.886,208.02,0.077,0.684,"[218.4, 220.6, 226.1]",True,monochrome,1000.89,1.5,landscape,0.0473,76,0,0.0,0.0,12.33,moderate / structured,DSC00078.JPG,"['filtered', 'fidel']",469
+P1040387.JPG,78.0,0.071,0.89,136.86,0.221,0.591,"[222.8, 227.1, 211.9]",True,monochrome,1000.89,1.333,landscape,0.05,89,0,0.0,0.0,13.9,moderate / structured,P1040387.JPG,['filtered'],470
+P1040442.JPG,158.0,0.118,0.91,153.94,0.356,0.646,"[205.0, 232.3, 222.9]",True,monochrome,1000.91,1.333,landscape,0.0512,91,0,0.0,0.0,14.22,moderate / structured,P1040442.JPG,"['filtered', 'fidel']",471
+DSC03101.JPG,28.0,0.063,0.91,78.37,0.162,0.549,"[232.4, 224.9, 217.6]",True,monochrome,1000.91,1.5,landscape,0.0559,93,0,0.0,0.0,14.89,moderate / structured,DSC03101.JPG,['filtered'],472
+P1040254.JPG,162.0,0.09,0.922,164.69,0.303,0.679,"[214.6, 235.8, 229.4]",True,monochrome,1000.92,1.333,landscape,0.0163,35,0,0.0,0.0,5.13,moderate / structured,P1040254.JPG,['filtered'],473
+DSC00071.JPG,216.0,0.043,0.933,216.38,0.124,0.604,"[229.0, 232.9, 238.5]",True,monochrome,1000.93,1.5,landscape,0.044,80,0,0.0,0.0,12.4,moderate / structured,DSC00071.JPG,['filtered'],474
+DSC01666.JPG,198.0,0.043,0.937,199.34,0.146,0.633,"[229.2, 236.2, 239.6]",True,monochrome,1000.94,0.667,portrait,0.0444,56,0,0.0,0.0,10.04,moderate / structured,DSC01666.JPG,"['filtered', 'fidel']",475
+DSC00152.JPG,214.0,0.106,0.941,174.52,0.294,0.649,"[215.4, 226.2, 240.2]",True,monochrome,1000.94,1.5,landscape,0.0619,140,0,0.0,0.0,20.19,dense / intricate,DSC00152.JPG,"['filtered', 'fidel']",476
+P1040200.JPG,120.0,0.008,0.961,94.24,0.235,0.605,"[243.3, 245.4, 243.6]",True,monochrome,1000.96,1.333,landscape,0.021,26,0,0.0,0.0,4.7,minimal / smooth,P1040200.JPG,['filtered'],477
+P1040221.JPG,148.0,0.051,0.965,107.65,0.27,0.57,"[233.3, 246.6, 239.8]",True,monochrome,1000.96,1.333,landscape,0.0335,73,0,0.0,0.0,10.65,moderate / structured,P1040221.JPG,['filtered'],478
+DSC00074.JPG,226.0,0.016,0.961,199.95,0.102,0.614,"[241.4, 242.8, 245.7]",True,monochrome,1000.96,1.5,landscape,0.0382,70,0,0.0,0.0,10.82,moderate / structured,DSC00074.JPG,['filtered'],479
+DSC00192.JPG,208.0,0.094,0.965,187.34,0.26,0.583,"[223.9, 235.1, 246.2]",True,monochrome,1000.96,1.5,landscape,0.0573,91,0,0.0,0.0,14.83,moderate / structured,DSC00192.JPG,"['filtered', 'fidel']",480
+DSC02777.JPG,204.0,0.114,0.965,204.91,0.266,0.569,"[218.2, 235.8, 246.4]",True,monochrome,1000.96,1.5,landscape,0.0705,122,0,0.0,0.0,19.25,dense / intricate,DSC02777.JPG,"['filtered', 'fidel', 'selection']",481
