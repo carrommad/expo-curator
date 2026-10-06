@@ -890,7 +890,7 @@ async function saveCurrentLookAsPreset() {
     if (res.ok) {
       await populateCustomPresetsMenu();
       if (select) select.value = presetKey;
-      alert(`Current look saved as "${presetName}" in presets/color_presets.json!`);
+      alert(`Current look saved as "${presetName}" in images/presets/color_presets.json!`);
     } else {
       alert("Failed saving preset to disk.");
     }

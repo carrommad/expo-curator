@@ -13,6 +13,9 @@ images/*
 !images/catalogs/
 images/catalogs/*
 !images/catalogs/*.json
+!images/presets/
+images/presets/*
+!images/presets/*.json
 images_backup/
 output/book_sequence/
 output/saved_booklet_canvases/

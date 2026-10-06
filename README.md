@@ -42,7 +42,7 @@ Inside the Color Curves studio (`🎨 Color / Curves`):
 - **Live 4-in-1 Histogram**: Shows master Luma + RGB channel distributions. The curve updates smoothly in real time as spline anchor points or sliders move.
 - **Gaussian Smoothing**: Eliminates comb/sawtooth bin teeth artifacts.
 - **Custom Presets**:
-  - Saved looks are stored in [`presets/color_presets.json`](file:///c:/Users/cromero/Desktop/expo/presets/color_presets.json).
+  - Saved looks are stored in [`images/presets/color_presets.json`](file:///c:/Users/cromero/Desktop/expo/images/presets/color_presets.json).
   - Select your desired preset from the `Preset:` dropdown and click `▶ Apply`.
   - Click `💾 Save Preset` to capture your current curves and sliders to disk under a custom name.
   - Click `↩️ Reset Auto` to return curves and sliders to neutral original.
@@ -70,9 +70,10 @@ Open **`http://localhost:8085/`** in your browser.
 ```text
 expo/
 ├── Import.bat               # One-click external drive photo importer
-├── presets/
-│   └── color_presets.json   # Color curves & auto-correction presets
 ├── images/
+│   ├── presets/
+│   │   └── color_presets.json   # Color curves & auto-correction presets
+│   ├── catalogs/            # Album metadata catalogs
 │   ├── processed/           # Standard local exhibition photos
 │   └── thumbnails/          # Lightweight ~50KB thumbnails of external collections
 ├── output/

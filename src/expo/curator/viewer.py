@@ -57,7 +57,11 @@ def find_image_path_on_disk(filename: str, catalog: list[dict] | None = None) ->
     if thumb_path.exists() and thumb_path.is_file():
         return thumb_path
 
-    # 2. Local album folders
+    # 2. Local album folders (Repo & Desktop)
+    desktop_exhibition = Path.home() / "Desktop" / "exhibition_guru" / filename
+    if desktop_exhibition.exists() and desktop_exhibition.is_file():
+        return desktop_exhibition
+
     exhibition_path = BASE_DIR / "images" / "exhibition_guru" / filename
     if exhibition_path.exists() and exhibition_path.is_file():
         return exhibition_path
@@ -83,7 +87,8 @@ SAVED_CANVASES_CSV_PATH = BASE_DIR / "output" / "saved_canvases.csv"
 SAVED_WALLS_JSON_PATH = BASE_DIR / "output" / "saved_exhibition_walls.json"
 SAVED_WALLS_CSV_PATH = BASE_DIR / "output" / "saved_exhibition_walls.csv"
 BOOKLET_METADATA_PATH = BASE_DIR / "output" / "booklet_content.json"
-COLOR_PRESETS_PATH = BASE_DIR / "presets" / "color_presets.json"
+COLOR_PRESETS_PATH = BASE_DIR / "images" / "presets" / "color_presets.json"
+LEGACY_COLOR_PRESETS_PATH = BASE_DIR / "presets" / "color_presets.json"
 
 
 def sync_saved_walls_to_csv(walls_list: list[dict]) -> None:
@@ -285,8 +290,9 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Access-Control-Allow-Origin", "*")
             self.end_headers()
-            if COLOR_PRESETS_PATH.exists():
-                with open(COLOR_PRESETS_PATH, "rb") as f:
+            target_preset = COLOR_PRESETS_PATH if COLOR_PRESETS_PATH.exists() else (LEGACY_COLOR_PRESETS_PATH if LEGACY_COLOR_PRESETS_PATH.exists() else None)
+            if target_preset and target_preset.exists():
+                with open(target_preset, "rb") as f:
                     self.wfile.write(f.read())
             else:
                 self.wfile.write(b"{}")
