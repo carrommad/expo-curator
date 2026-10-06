@@ -1,15 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
   <title>Expo Image Curation & Exhibition Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Cinzel:wght@500;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261006m" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
+
 <body>
   <div class="app-layout">
     <!-- Header -->
@@ -30,23 +35,23 @@
 
     <!-- Navigation Tabs -->
     <nav class="nav-tabs">
-      <button class="tab-btn active" id="tabBookletBtn" onclick="switchTab('booklet')">
-        📖 2-Page Canvas Studio (Booklet)
-      </button>
-      <button class="tab-btn" id="tabSavedCanvasesBtn" onclick="switchTab('savedCanvases')">
-        🖼️ Saved Canvases (<span id="tabSavedCanvasesCount">0</span>)
-      </button>
-      <button class="tab-btn" id="tabMuseumBtn" onclick="switchTab('museum')">
-        🏛️ Museum & Sets (3 / 5 Photos)
+      <button class="tab-btn active" id="tabMuseumBtn" onclick="switchTab('museum')">
+        🏛️ Photo Sets
       </button>
       <button class="tab-btn" id="tabSavedBtn" onclick="switchTab('saved')">
-        ⭐ Saved Exhibition Sets (<span id="tabSavedCount">0</span>)
+        ⭐ Saved Photo Sets (<span id="tabSavedCount">0</span>)
+      </button>
+      <button class="tab-btn" id="tabBookletBtn" onclick="switchTab('booklet')">
+        📖 Booklet & Canvases
+      </button>
+      <button class="tab-btn" id="tabSavedCanvasesBtn" onclick="switchTab('savedCanvases')">
+        📑 Saved Canvases (<span id="tabSavedCanvasesCount">0</span>)
       </button>
       <button class="tab-btn" id="tabAnalyticsBtn" onclick="switchTab('analytics')">
-        📊 Visual Analytics & Charts
+        📊 Image Analytics
       </button>
       <button class="tab-btn" id="tabGalleryBtn" onclick="switchTab('gallery')">
-        🖼️ Catalog Gallery
+        🖼️ Photo Gallery (<span id="tabGalleryCount">0</span>)
       </button>
     </nav>
 
@@ -54,13 +59,45 @@
     <main class="content-container">
 
       <!-- SECTION 1: 2-PAGE CANVAS STUDIO -->
-      <section id="viewBooklet" class="view-panel active">
-        <!-- Canvas Studio Toolbar -->
-        <div class="panel-toolbar">
-          <div class="controls-left">
-            <button class="btn btn-primary" onclick="addNewBlankCanvas()">
+      <section id="viewBooklet" class="view-panel">
+        <!-- Canvas Studio Toolbar (2-Line Layout) -->
+        <div class="panel-toolbar" style="flex-direction:column;align-items:stretch;gap:0.75rem;">
+          <!-- Line 1: Generate Full Set (far left) + Add Canvas -->
+          <div style="display:flex;justify-content:flex-start;align-items:center;gap:0.75rem;">
+            <button class="btn btn-primary" onclick="generateNewFullBookletSet()">
+              ✨ Generate New Full Set
+            </button>
+            <button class="btn" style="background:linear-gradient(135deg, #10b981, #059669);color:#fff;box-shadow:0 2px 10px rgba(16,185,129,0.3);" onclick="addNewBlankCanvas()">
               ➕ Add New 2-Page Canvas
             </button>
+          </div>
+
+          <!-- Line 2: All formatting and curation dropdowns -->
+          <div style="display:flex;justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+            <div class="filter-dropdown">
+              <label for="filterColorTones">Populate by Hue:</label>
+              <select id="filterColorTones" onchange="generateCanvasesFromHue(this.value)">
+                <option value="all">Color Flow (Full Spectrum)</option>
+                <option value="red">Red Harmony</option>
+                <option value="orange">Orange Harmony</option>
+                <option value="yellow">Yellow Harmony</option>
+                <option value="green">Green Harmony</option>
+                <option value="blue">Blue Harmony</option>
+                <option value="purple">Purple Harmony</option>
+                <option value="monochrome">Monochrome Tonal</option>
+              </select>
+            </div>
+            <div class="filter-dropdown">
+              <label for="bookletSpreadSize">Booklet Format:</label>
+              <select id="bookletSpreadSize" onchange="applyGlobalBookletFormat(this.value)">
+                <option value="landscape_a4">A4 Landscape (29.7 × 21 cm)</option>
+                <option value="portrait_a4">A4 Portrait (21 × 29.7 cm)</option>
+                <option value="square_30">Square 30 × 30 cm</option>
+                <option value="square_20">Square 20 × 20 cm</option>
+                <option value="editorial_16_7" selected>Editorial Spread (16:7)</option>
+                <option value="us_letter">US Letter (11 × 8.5 in)</option>
+              </select>
+            </div>
             <div class="filter-dropdown">
               <label for="bookletFontTitle">Editorial Font:</label>
               <select id="bookletFontTitle" onchange="updateGlobalBookletFont()">
@@ -82,24 +119,6 @@
                 <option value="soft">Soft Rounded (24px)</option>
               </select>
             </div>
-            <div class="filter-dropdown">
-              <label for="filterColorTones">Populate by Hue:</label>
-              <select id="filterColorTones" onchange="generateCanvasesFromHue(this.value)">
-                <option value="all">Color Flow (Full Spectrum)</option>
-                <option value="red">Red Harmony</option>
-                <option value="orange">Orange Harmony</option>
-                <option value="yellow">Yellow Harmony</option>
-                <option value="green">Green Harmony</option>
-                <option value="blue">Blue Harmony</option>
-                <option value="purple">Purple Harmony</option>
-                <option value="monochrome">Monochrome Tonal</option>
-              </select>
-            </div>
-          </div>
-          <div class="controls-right">
-            <button class="btn btn-ghost" onclick="exportBookletManifest()">
-              📑 Export Production Manifest (JSON)
-            </button>
           </div>
         </div>
 
@@ -115,11 +134,11 @@
             <span style="font-size:0.85rem;color:var(--text-muted);" id="savedCanvasesSubtext">0 canvases stored</span>
           </div>
           <div class="controls-right">
-            <button class="btn btn-primary" onclick="exportSavedCanvasesFolders()">
-              📂 Export Saved Canvases to Folders
+            <button class="btn btn-primary" onclick="openSavedCanvasesFolder()">
+              📂 Open Containing Folder
             </button>
-            <button class="btn btn-ghost" onclick="exportSavedCanvasesJson()">
-              💾 Download Manifest (JSON)
+            <button class="btn btn-ghost" onclick="viewSavedCanvasesMetadata()">
+              📋 View Metadata
             </button>
           </div>
         </div>
@@ -128,11 +147,21 @@
       </section>
 
       <!-- SECTION 3: MUSEUM & SETS -->
-      <section id="viewMuseum" class="view-panel">
-        <div class="panel-toolbar">
-          <div class="controls-left">
+      <section id="viewMuseum" class="view-panel active">
+        <!-- Photo Sets Toolbar (2-Line Layout) -->
+        <div class="panel-toolbar" style="flex-direction:column;align-items:stretch;gap:0.75rem;">
+          <!-- Line 1: Generate Full Set on the far left -->
+          <div style="display:flex;justify-content:flex-start;align-items:center;">
+            <button class="btn btn-primary" id="regenFullBtn" onclick="generateSets()">
+              ✨ Generate New Full Set
+            </button>
+          </div>
+
+          <!-- Line 2: All size, strategy, tag, and sub-label filters -->
+          <div style="display:flex;justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:0.75rem;">
             <div class="btn-group">
-              <button class="btn btn-secondary active" id="mode3Btn" onclick="setGroupSize(3)">3-Photo Triptychs</button>
+              <button class="btn btn-secondary active" id="mode3Btn" onclick="setGroupSize(3)">3-Photo
+                Triptychs</button>
               <button class="btn btn-secondary" id="mode5Btn" onclick="setGroupSize(5)">5-Photo Sets</button>
             </div>
             <div class="filter-dropdown">
@@ -149,16 +178,42 @@
               <label for="setFilterTag">Tag Filter:</label>
               <select id="setFilterTag" onchange="generateSets()">
                 <option value="all">All Photos (481)</option>
-                <option value="selection">Selection Only</option>
-                <option value="fidel">Fidel Only</option>
-                <option value="mini">Mini Only</option>
+                <option value="exhibition_guru">Exhibition Guru</option>
+                <option value="selection">Selection</option>
+                <option value="fidel">Fidel</option>
+                <option value="mini">Mini</option>
               </select>
             </div>
-          </div>
-          <div class="controls-right">
-            <button class="btn btn-primary" id="regenFullBtn" onclick="generateSets()">
-              ✨ Generate New Full Set
-            </button>
+            <div class="filter-dropdown">
+              <label for="setFilterSubLabel">Sub-label Filter:</label>
+              <select id="setFilterSubLabel" onchange="generateSets()">
+                <option value="all">All Sub-labels</option>
+                <optgroup label="Shape">
+                  <option value="vertical">Vertical</option>
+                  <option value="portrait">Portrait</option>
+                  <option value="square">Square</option>
+                  <option value="landscape">Landscape</option>
+                  <option value="panoramic">Panoramic</option>
+                </optgroup>
+                <optgroup label="Color / Palette">
+                  <option value="monochrome">Monochrome</option>
+                  <option value="red">Red</option>
+                  <option value="orange">Orange</option>
+                  <option value="yellow">Yellow</option>
+                  <option value="green">Green</option>
+                  <option value="blue">Blue</option>
+                  <option value="purple">Purple</option>
+                </optgroup>
+                <optgroup label="Scene & Subject">
+                  <option value="people">People</option>
+                  <option value="urban">Urban</option>
+                  <option value="architecture">Architecture</option>
+                  <option value="nature">Nature</option>
+                  <option value="lowlight">Lowlight</option>
+                  <option value="abstract">Abstract</option>
+                </optgroup>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -178,11 +233,11 @@
             <span style="font-size:0.85rem;color:var(--text-muted);" id="savedSubtext">0 compositions saved</span>
           </div>
           <div class="controls-right">
-            <button class="btn btn-primary" onclick="exportSavedSetsFolders()">
-              📂 Export Sets to Folders on Disk
+            <button class="btn btn-primary" onclick="openSavedSetsFolder()">
+              📂 Open Containing Folder
             </button>
-            <button class="btn btn-ghost" onclick="exportSavedSetsJson()">
-              💾 Download JSON Manifest
+            <button class="btn btn-ghost" onclick="viewSavedSetsMetadata()">
+              📋 View Metadata
             </button>
           </div>
         </div>
@@ -239,7 +294,17 @@
       <section id="viewGallery" class="view-panel">
         <div class="panel-toolbar">
           <div class="search-input-wrap">
-            <input type="text" id="gallerySearch" placeholder="Search filename, tag, color bucket..." oninput="filterGallery()" />
+            <input type="text" id="gallerySearch" placeholder="Search filename, tag, color bucket..."
+              oninput="filterGallery()" />
+          </div>
+          <div class="filter-dropdown">
+            <select id="galleryTagFilter" onchange="filterGallery()">
+              <option value="all">All Collections</option>
+              <option value="exhibition_guru">Exhibition Guru</option>
+              <option value="fidel">Fidel</option>
+              <option value="selection">Selection</option>
+              <option value="mini">Mini</option>
+            </select>
           </div>
           <div class="filter-dropdown">
             <select id="galleryBucketFilter" onchange="filterGallery()">
@@ -255,7 +320,12 @@
           </div>
           <div class="filter-dropdown">
             <select id="galleryShapeFilter" onchange="filterGallery()">
-              <option value="all">All Shape Classes</option>
+              <option value="all">All Shapes / Classes</option>
+              <option value="vertical">Vertical</option>
+              <option value="portrait">Portrait</option>
+              <option value="square">Square</option>
+              <option value="landscape">Landscape</option>
+              <option value="panoramic">Panoramic</option>
               <option value="minimal / smooth">Minimal / Smooth</option>
               <option value="moderate / structured">Moderate / Structured</option>
               <option value="dense / intricate">Dense / Intricate</option>
@@ -283,50 +353,90 @@
       </div>
     </div>
 
+    <!-- Modal for Metadata JSON Inspector -->
+    <div id="metadataModal" class="modal-backdrop" style="display:none;" onclick="closeMetadataModal(event)">
+      <div class="modal-card" style="max-width:850px;max-height:85vh;display:flex;flex-direction:column;" onclick="event.stopPropagation()">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:1rem;border-bottom:1px solid var(--border-subtle);">
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <h3 id="metadataModalTitle" style="font-size:1.1rem;margin:0;">📋 Metadata Inspector</h3>
+            <span id="metadataModalBadge" style="font-size:0.75rem;background:rgba(255,255,255,0.08);padding:3px 8px;border-radius:4px;color:var(--text-muted);">JSON</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.5rem;">
+            <button class="btn btn-ghost" style="padding:0.35rem 0.75rem;font-size:0.8rem;" onclick="copyMetadataJson()">📋 Copy JSON</button>
+            <button class="btn btn-ghost" style="padding:0.35rem 0.75rem;font-size:0.8rem;" onclick="downloadMetadataJson()">💾 Download</button>
+            <button class="modal-close-btn" style="position:static;font-size:1.6rem;line-height:1;" onclick="closeMetadataModal()">&times;</button>
+          </div>
+        </div>
+        <div style="flex:1;overflow-y:auto;margin-top:1rem;background:#0d0e12;border-radius:var(--radius-sm);border:1px solid var(--border-subtle);padding:1rem;">
+          <pre id="metadataModalCode" style="margin:0;font-family:Consolas,monospace;font-size:0.82rem;line-height:1.5;color:#e5e7eb;white-space:pre-wrap;word-break:break-word;"></pre>
+        </div>
+      </div>
+    </div>
+
     <!-- MODAL: EXHIBITION WALL STUDIO (WHITEBOARD) -->
     <div id="wallModal" class="wall-modal-backdrop" style="display:none;">
       <div class="wall-modal-container">
-        <!-- Top Wall Toolbar -->
+        <!-- Top Wall Toolbar: 2-Row Clean Layout -->
         <div class="wall-toolbar">
-          <div class="wall-toolbar-left">
-            <span class="wall-badge">🏛️ EXHIBITION WALL STUDIO</span>
-            <span id="wallSetName" class="wall-set-name">Set Name</span>
+          <!-- Row 1: Studio Info, Tone, Mode, Actions -->
+          <div class="wall-toolbar-row wall-toolbar-row-top">
+            <div class="wall-toolbar-left">
+              <span class="wall-badge">🏛️ EXHIBITION WALL STUDIO</span>
+              <span id="wallSetName" class="wall-set-name">Set Name</span>
+            </div>
+
+            <div class="wall-toolbar-center">
+              <div class="wall-tool-item">
+                <label>Wall Tone:</label>
+                <input type="color" id="wallBgColor" value="#E8E5DF" onchange="updateWallBg(this.value)" />
+              </div>
+              <div class="wall-color-presets">
+                <button class="color-preset-chip" style="background:#FFFFFF;" title="Pure White"
+                  onclick="updateWallBg('#FFFFFF')"></button>
+                <button class="color-preset-chip" style="background:#F4F1EA;" title="Gallery Warm Limestone"
+                  onclick="updateWallBg('#F4F1EA')"></button>
+                <button class="color-preset-chip" style="background:#E2DFD8;" title="Museum Neutral"
+                  onclick="updateWallBg('#E2DFD8')"></button>
+                <button class="color-preset-chip" style="background:#8C8D8E;" title="Concrete Gray"
+                  onclick="updateWallBg('#8C8D8E')"></button>
+                <button class="color-preset-chip" style="background:#232528;" title="Exhibition Charcoal"
+                  onclick="updateWallBg('#232528')"></button>
+              </div>
+
+              <div class="wall-toolbar-divider"></div>
+
+              <!-- Interaction Mode Toggle: Move Frame vs Crop Photo -->
+              <div class="wall-mode-toggle">
+                <button id="wallModeMoveBtn" class="btn-mode-toggle"
+                  title="Move picture frames across the wall (Shortcut: hold Ctrl)"
+                  onclick="setWallInteractionMode('move')">
+                  <span class="mode-icon">✥</span> Move
+                </button>
+                <button id="wallModeCropBtn" class="btn-mode-toggle active"
+                  title="Pan and crop inside the picture frame" onclick="setWallInteractionMode('crop')">
+                  <span class="mode-icon">✂</span> Crop
+                </button>
+              </div>
+            </div>
+
+            <div class="wall-toolbar-right">
+              <button class="btn btn-ghost" onclick="resetWallArrangement()">
+                🔄 Reset Layout
+              </button>
+              <button class="btn btn-primary" onclick="saveExhibitionWall()">
+                ⭐ Save Wall Config
+              </button>
+              <button class="modal-close-btn" style="position:static;font-size:1.8rem;"
+                onclick="closeWallModal()">&times;</button>
+            </div>
           </div>
 
-          <div class="wall-toolbar-center">
-            <!-- Wall Color Picker & Presets -->
-            <div class="wall-tool-item">
-              <label>Wall Tone:</label>
-              <input type="color" id="wallBgColor" value="#E8E5DF" onchange="updateWallBg(this.value)" />
-            </div>
-            <div class="wall-color-presets">
-              <button class="color-preset-chip" style="background:#FFFFFF;" title="Pure White" onclick="updateWallBg('#FFFFFF')"></button>
-              <button class="color-preset-chip" style="background:#F4F1EA;" title="Gallery Warm Limestone" onclick="updateWallBg('#F4F1EA')"></button>
-              <button class="color-preset-chip" style="background:#E2DFD8;" title="Museum Neutral" onclick="updateWallBg('#E2DFD8')"></button>
-              <button class="color-preset-chip" style="background:#8C8D8E;" title="Concrete Gray" onclick="updateWallBg('#8C8D8E')"></button>
-              <button class="color-preset-chip" style="background:#232528;" title="Exhibition Charcoal" onclick="updateWallBg('#232528')"></button>
-            </div>
-
-            <!-- Divider -->
-            <div class="wall-toolbar-divider"></div>
-
-            <!-- Interaction Mode Toggle: Move Frame vs Crop Photo -->
-            <div class="wall-mode-toggle">
-              <button id="wallModeMoveBtn" class="btn-mode-toggle" title="Move picture frames across the wall (Shortcut: hold Ctrl)" onclick="setWallInteractionMode('move')">
-                <span class="mode-icon">✥</span> Move
-              </button>
-              <button id="wallModeCropBtn" class="btn-mode-toggle active" title="Pan and crop inside the picture frame" onclick="setWallInteractionMode('crop')">
-                <span class="mode-icon">✂</span> Crop
-              </button>
-            </div>
-
-            <!-- Divider -->
-            <div class="wall-toolbar-divider"></div>
-
-            <!-- Selected Image Controls (Dynamic) -->
-            <div id="selectedImageControls" class="wall-selected-controls" style="display:none;">
+          <!-- Row 2: Selected Photo Controls (Sizes, Scale, Shape, Rotate, Color Curves) -->
+          <div class="wall-toolbar-row wall-toolbar-row-bottom">
+            <div id="selectedImageControls" class="wall-selected-controls"
+              style="display:none; width:100%; display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
               <span id="selectedImageLabel" class="selected-img-tag">Photo</span>
-              
+
               <div class="wall-tool-item">
                 <label>Sizes:</label>
                 <select id="selectedImageStandardSize" onchange="applyStandardSizeToSelected(this.value)">
@@ -365,22 +475,13 @@
               </div>
 
               <div class="wall-tool-item">
-                <button class="btn-tool-sm btn-color-curve" title="Adjust RGB curves, color tone, contrast and balance" onclick="openColorCurvesModalForSelected()">🎨 Color / Curves</button>
+                <button class="btn-tool-sm btn-color-curve" title="Adjust RGB curves, color tone, contrast and balance"
+                  onclick="openColorCurvesModalForSelected()">🎨 Color / Curves</button>
               </div>
             </div>
             <div id="noImageSelectedHint" style="font-size:0.8rem;color:var(--text-muted);font-style:italic;">
-              Click any photo to adjust size, shape, or color
+              Click any photo on the exhibition wall to adjust its print size, crop, shape, or color curves
             </div>
-          </div>
-
-          <div class="wall-toolbar-right">
-            <button class="btn btn-ghost" onclick="resetWallArrangement()">
-              🔄 Reset Layout
-            </button>
-            <button class="btn btn-primary" onclick="saveExhibitionWall()">
-              ⭐ Save Wall Config
-            </button>
-            <button class="modal-close-btn" style="position:static;font-size:1.8rem;" onclick="closeWallModal()">&times;</button>
           </div>
         </div>
 
@@ -402,12 +503,12 @@
     <div class="modal-content color-curves-modal-fullscreen">
       <div class="modal-header">
         <div style="display:flex;align-items:center;gap:0.75rem;">
-          <h2 style="margin:0;font-size:1.15rem;display:flex;align-items:center;gap:0.5rem;">🎨 RGB Curves Tone Studio</h2>
-          <span id="colorCurvesPhotoLabel" style="font-size:0.8rem;color:var(--accent-primary);font-weight:700;">PHOTO</span>
+          <h2 style="margin:0;font-size:1.15rem;display:flex;align-items:center;gap:0.5rem;">🎨 RGB Curves Tone Studio
+          </h2>
+          <span id="colorCurvesPhotoLabel"
+            style="font-size:0.8rem;color:var(--accent-primary);font-weight:700;">PHOTO</span>
         </div>
         <div style="display:flex;align-items:center;gap:0.75rem;">
-          <button class="btn btn-ghost" style="padding:4px 10px;font-size:0.8rem;" onclick="resetSelectedPhotoColor()">🔄 Reset Curve to Linear</button>
-          <button class="btn btn-primary" style="padding:4px 14px;font-size:0.8rem;" onclick="closeColorCurvesModal()">Apply & Close</button>
           <button class="modal-close-btn" onclick="closeColorCurvesModal()">&times;</button>
         </div>
       </div>
@@ -425,12 +526,27 @@
 
         <!-- Sidebar: RGB Curve Graph & Adjustments -->
         <div class="curve-controls-sidebar">
+          <!-- Top Action Bar for Curves Sidebar -->
+          <div class="curve-sidebar-topbar">
+            <span
+              style="font-size:0.78rem;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.04em;">Curve
+              Controls</span>
+            <button class="btn btn-primary btn-curve-apply" onclick="closeColorCurvesModal()"
+              title="Apply adjustments and close">
+              ✓ Apply & Close
+            </button>
+          </div>
+
           <!-- Channel Selector -->
           <div class="curves-channel-tabs">
-            <button class="curve-tab-btn active" id="tabCurveMaster" onclick="switchCurveChannel('master')">RGB Master</button>
-            <button class="curve-tab-btn" id="tabCurveRed" style="color:#ef4444;" onclick="switchCurveChannel('red')">Red</button>
-            <button class="curve-tab-btn" id="tabCurveGreen" style="color:#22c55e;" onclick="switchCurveChannel('green')">Green</button>
-            <button class="curve-tab-btn" id="tabCurveBlue" style="color:#3b82f6;" onclick="switchCurveChannel('blue')">Blue</button>
+            <button class="curve-tab-btn active" id="tabCurveMaster" onclick="switchCurveChannel('master')">RGB
+              Master</button>
+            <button class="curve-tab-btn" id="tabCurveRed" style="color:#ef4444;"
+              onclick="switchCurveChannel('red')">Red</button>
+            <button class="curve-tab-btn" id="tabCurveGreen" style="color:#22c55e;"
+              onclick="switchCurveChannel('green')">Green</button>
+            <button class="curve-tab-btn" id="tabCurveBlue" style="color:#3b82f6;"
+              onclick="switchCurveChannel('blue')">Blue</button>
           </div>
 
           <!-- RGB Curve Interactive Canvas -->
@@ -442,48 +558,113 @@
 
           <!-- Handy Reset Buttons Directly Below Graph -->
           <div class="curve-graph-reset-bar">
-            <button class="btn btn-ghost btn-sm-reset" onclick="resetActiveChannelCurve()" title="Reset only the active channel to diagonal">
+            <button class="btn btn-ghost btn-sm-reset" onclick="resetActiveChannelCurve()"
+              title="Reset only the active channel to diagonal">
               🔄 Reset Channel
             </button>
-            <button class="btn btn-ghost btn-sm-reset" onclick="resetAllPhotoColor()" title="Reset all RGB channels and all sliders back to neutral">
+            <button class="btn btn-ghost btn-sm-reset" onclick="resetAllPhotoColor()"
+              title="Reset all RGB channels and all sliders back to neutral">
               ⚠️ Reset All
             </button>
           </div>
 
-          <div style="font-size:0.72rem;color:var(--text-muted);text-align:center;margin:0.25rem 0 0.85rem;line-height:1.3;">
-            <strong style="color:#fff;">Click or drag anywhere on the line</strong> to add points and curve tones smoothly.
+          <!-- Color / Light / Exposure Distribution Histogram -->
+          <div class="histogram-section">
+            <div class="histogram-header">
+              <span class="histogram-title">Exposure & Color Distribution</span>
+              <span id="histogramChannelBadge" class="histogram-badge">RGB / LUMA</span>
+            </div>
+            <div class="histogram-canvas-wrapper">
+              <canvas id="histogramCanvas" width="300" height="90"></canvas>
+              <div class="histogram-zone-labels">
+                <span>Shadows</span>
+                <span>Midtones</span>
+                <span>Highlights</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Auto-Correct RGB & Exposure Studio -->
+          <div class="auto-correct-toolbar">
+            <span class="auto-correct-label">Auto-Correction:</span>
+            <!-- Row 1: Core 3 Presets in balanced 3-column row -->
+            <div class="auto-correct-presets-row">
+              <button class="btn btn-auto" onclick="applyAutoCorrect('tone')"
+                title="Dynamic Range Stretch: aggressive 2% clip with boosted contrast">
+                ✨ Tone
+              </button>
+              <button class="btn btn-auto" onclick="applyAutoCorrect('color')"
+                title="Gray-World Balance: strong 85% color cast neutralizer">
+                🎨 Balance
+              </button>
+              <button class="btn btn-auto" onclick="applyAutoCorrect('punch')"
+                title="Exhibition Contrast: deep shadows and rich filmic highlights">
+                🎬 Film S
+              </button>
+            </div>
+
+            <!-- Row 2: Custom Presets Selector Menu -->
+            <div class="custom-preset-selector-row">
+              <div class="custom-preset-input-wrap">
+                <span class="custom-preset-tag">Preset:</span>
+                <select id="customPresetSelect" class="custom-preset-select" onchange="applySelectedCustomPreset()" title="Select custom preset">
+                  <option value="custom_1">Custom 1</option>
+                  <option value="custom_2">Custom 2</option>
+                  <option value="custom_3">Custom 3</option>
+                </select>
+              </div>
+              <button class="btn btn-auto btn-auto-apply-custom" onclick="applySelectedCustomPreset()" title="Apply selected Custom preset">
+                ▶ Apply
+              </button>
+            </div>
+
+            <!-- Row 3: Save Preset & Reset Auto -->
+            <div class="auto-correct-actions-row">
+              <button class="btn btn-auto btn-auto-save" onclick="saveCurrentLookAsPreset()" title="Save current curves and sliders to disk into selected preset">
+                💾 Save Preset
+              </button>
+              <button class="btn btn-auto btn-auto-reset" onclick="resetAutoCorrection()" title="Revert curves and sliders back to untouched neutral">
+                ↩️ Reset Auto
+              </button>
+            </div>
           </div>
 
           <!-- Live Color & Tone Sliders -->
           <div class="curves-sliders-list">
             <div class="curve-slider-group">
               <div class="slider-header"><label>Brightness</label><span id="valBrightness">100%</span></div>
-              <input type="range" id="sliderBrightness" min="40" max="180" value="100" oninput="onColorSliderChange('brightness', this.value)" />
+              <input type="range" id="sliderBrightness" min="40" max="180" value="100"
+                oninput="onColorSliderChange('brightness', this.value)" />
             </div>
 
             <div class="curve-slider-group">
               <div class="slider-header"><label>Contrast</label><span id="valContrast">100%</span></div>
-              <input type="range" id="sliderContrast" min="40" max="200" value="100" oninput="onColorSliderChange('contrast', this.value)" />
+              <input type="range" id="sliderContrast" min="40" max="200" value="100"
+                oninput="onColorSliderChange('contrast', this.value)" />
             </div>
 
             <div class="curve-slider-group">
               <div class="slider-header"><label>Saturation</label><span id="valSaturation">100%</span></div>
-              <input type="range" id="sliderSaturation" min="0" max="220" value="100" oninput="onColorSliderChange('saturation', this.value)" />
+              <input type="range" id="sliderSaturation" min="0" max="220" value="100"
+                oninput="onColorSliderChange('saturation', this.value)" />
             </div>
 
             <div class="curve-slider-group">
               <div class="slider-header"><label>Warmth (Color Temp)</label><span id="valWarmth">0</span></div>
-              <input type="range" id="sliderWarmth" min="-50" max="50" value="0" oninput="onColorSliderChange('warmth', this.value)" />
+              <input type="range" id="sliderWarmth" min="-50" max="50" value="0"
+                oninput="onColorSliderChange('warmth', this.value)" />
             </div>
 
             <div class="curve-slider-group">
               <div class="slider-header"><label>Tint (Green ↔ Magenta)</label><span id="valTint">0</span></div>
-              <input type="range" id="sliderTint" min="-50" max="50" value="0" oninput="onColorSliderChange('tint', this.value)" />
+              <input type="range" id="sliderTint" min="-50" max="50" value="0"
+                oninput="onColorSliderChange('tint', this.value)" />
             </div>
 
             <div class="curve-slider-group">
               <div class="slider-header"><label>Exposure / Gamma</label><span id="valGamma">1.0</span></div>
-              <input type="range" id="sliderGamma" min="0.5" max="1.8" step="0.05" value="1.0" oninput="onColorSliderChange('gamma', this.value)" />
+              <input type="range" id="sliderGamma" min="0.5" max="1.8" step="0.05" value="1.0"
+                oninput="onColorSliderChange('gamma', this.value)" />
             </div>
           </div>
         </div>
@@ -494,6 +675,16 @@
   <!-- Hidden SVG for real-time hardware feComponentTransfer curve filters -->
   <svg id="wallFiltersSvg" style="display:none;" width="0" height="0"></svg>
 
-  <script src="app.js"></script>
+  <!-- Modular Studio Logic -->
+  <script src="js/state.js?v=20261006o"></script>
+  <script src="js/booklet.js?v=20261006r"></script>
+  <script src="js/saved-canvases.js?v=20261006t"></script>
+  <script src="js/sets.js?v=20261006t"></script>
+  <script src="js/analytics.js?v=20261006l"></script>
+  <script src="js/gallery.js?v=20261006m"></script>
+  <script src="js/wall-studio.js?v=20261006s"></script>
+  <script src="js/color-curves.js?v=20261006l"></script>
+  <script src="app.js?v=20261006l"></script>
 </body>
+
 </html>

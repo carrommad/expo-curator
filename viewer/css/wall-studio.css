@@ -1,0 +1,413 @@
+/* ========================================================
+   EXHIBITION WALL STUDIO (WHITEBOARD)
+   ======================================================== */
+.wall-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 11, 14, 0.92);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.wall-modal-container {
+  width: 96vw;
+  height: 94vh;
+  background: #18191d;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+}
+
+.wall-toolbar {
+  padding: 0.65rem 1.25rem;
+  background: #1f2127;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.wall-toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.wall-toolbar-row-top {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  padding-bottom: 0.35rem;
+}
+
+.wall-toolbar-row-bottom {
+  align-items: center;
+  min-height: 28px;
+}
+
+.wall-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.wall-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--accent-primary);
+  background: rgba(59, 130, 246, 0.12);
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+.wall-set-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-main);
+  white-space: nowrap;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wall-toolbar-center {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-shrink: 0;
+}
+
+.wall-tool-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.wall-tool-item input[type="color"] {
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.wall-color-presets {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.color-preset-chip {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.color-preset-chip:hover {
+  transform: scale(1.15);
+  border-color: #fff;
+}
+
+.wall-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.exhibition-wall-viewport {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #E8E5DF;
+  transition: background-color 0.25s ease;
+  user-select: none;
+  width: 100%;
+  height: 100%;
+}
+
+.wall-guide-measurements {
+  position: absolute;
+  top: 1rem;
+  left: 2rem;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.wall-height-tag {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: rgba(0, 0, 0, 0.4);
+  background: rgba(255, 255, 255, 0.5);
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+.wall-canvas-board {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Freely Positioned Photo Node */
+.wall-photo-node {
+  position: absolute;
+  cursor: move;
+  border-radius: 2px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+  transition: box-shadow 0.2s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.wall-photo-node.is-dragging {
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  z-index: 100 !important;
+}
+
+.wall-photo-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.wall-photo-inner img:not(.wall-draggable-crop) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+/* Hover Controls Bar */
+.wall-node-controls {
+  position: absolute;
+  top: -38px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(20, 22, 28, 0.94);
+  padding: 3px 8px;
+  border-radius: 20px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 50;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+}
+
+.wall-photo-node:hover .wall-node-controls,
+.wall-photo-node.active-control .wall-node-controls {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.wall-node-controls select {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  font-size: 0.7rem;
+  padding: 2px 4px;
+  outline: none;
+}
+
+.wall-node-controls button {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.wall-node-controls button:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.wall-toolbar-divider {
+  width: 1px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.15);
+  margin: 0 0.5rem;
+}
+
+/* Tool Mode Toggle */
+.wall-mode-toggle {
+  display: flex;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.btn-mode-toggle {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 5px 11px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.15s ease;
+}
+
+.btn-mode-toggle:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.btn-mode-toggle.active {
+  background: var(--accent-primary);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
+}
+
+.mode-icon {
+  font-size: 0.95rem;
+}
+
+.wall-selected-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.selected-img-tag {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent-primary);
+  text-transform: uppercase;
+}
+
+.wall-selected-controls select {
+  background: rgba(0, 0, 0, 0.4);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+  font-size: 0.8rem;
+  padding: 3px 6px;
+  outline: none;
+}
+
+.btn-tool-sm {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-size: 0.8rem;
+  padding: 3px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.btn-tool-sm:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: #fff;
+}
+
+/* Corner Resize & Crop Handles */
+.wall-resize-handle {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  background: var(--accent-primary);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  z-index: 40;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  opacity: 0.85;
+  transition: transform 0.1s ease, opacity 0.1s ease;
+}
+
+.wall-resize-handle:hover {
+  transform: scale(1.3);
+  opacity: 1;
+}
+
+.wall-resize-handle.handle-se {
+  right: -6px;
+  bottom: -6px;
+  cursor: se-resize;
+}
+
+.wall-resize-handle.handle-sw {
+  left: -6px;
+  bottom: -6px;
+  cursor: sw-resize;
+}
+
+.wall-resize-handle.handle-ne {
+  right: -6px;
+  top: -6px;
+  cursor: ne-resize;
+}
+
+.wall-resize-handle.handle-nw {
+  left: -6px;
+  top: -6px;
+  cursor: nw-resize;
+}
+
+/* Selected photo highlight ring */
+.wall-photo-node.is-selected {
+  outline: 3px solid var(--accent-primary);
+  outline-offset: 4px;
+  box-shadow: 0 20px 50px rgba(59, 130, 246, 0.35);
+  z-index: 80 !important;
+}
+
+.wall-photo-node img.wall-draggable-crop {
+  display: block;
+  pointer-events: auto;
+  cursor: grab;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.wall-photo-node img.wall-draggable-crop:active {
+  cursor: grabbing;
+}
+
+.wall-mode-move .wall-photo-node img.wall-draggable-crop,
+.wall-ctrl-held .wall-photo-node img.wall-draggable-crop,
+.wall-mode-move .wall-photo-node,
+.wall-ctrl-held .wall-photo-node {
+  cursor: move !important;
+}
+

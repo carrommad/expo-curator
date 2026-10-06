@@ -1,0 +1,400 @@
+/* ========================================================
+   2-PAGE CANVAS STUDIO (Modular Editorial Layouts)
+   ======================================================== */
+.canvases-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 3.5rem;
+  padding: 1rem 0;
+}
+
+.canvas-card {
+  background: #1c1d22;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  max-width: 1240px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Canvas Toolbar */
+.canvas-ctrl-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.85rem 1.5rem;
+  background: #141518;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.canvas-title-edit {
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.3);
+  color: var(--text-main);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 0.2rem 0;
+  outline: none;
+  min-width: 220px;
+}
+
+.canvas-title-edit:focus {
+  border-bottom-color: var(--accent-primary);
+}
+
+.canvas-options-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.canvas-options-group select {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  outline: none;
+}
+
+/* Double-Page Spread Viewport (Locked Aspect Ratio) */
+.spread-viewport {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 520px;
+  aspect-ratio: 16 / 7;
+  position: relative;
+  background-color: #F4F1EA;
+  color: #1f2937;
+  transition: background-color 0.25s ease;
+}
+
+/* Standard Booklet Spread Sizes */
+.format-editorial_16_7 .spread-viewport {
+  aspect-ratio: 16 / 7;
+}
+
+.format-landscape_a4 .spread-viewport {
+  aspect-ratio: 2.828 / 1; /* 2 * (297 / 210) = 2.828 */
+}
+
+.format-portrait_a4 .spread-viewport {
+  aspect-ratio: 1.414 / 1; /* 2 * (210 / 297) = 1.414 */
+}
+
+.format-square_30 .spread-viewport,
+.format-square_20 .spread-viewport {
+  aspect-ratio: 2 / 1; /* 2 square pages side-by-side */
+}
+
+.format-us_letter .spread-viewport {
+  aspect-ratio: 2.588 / 1; /* 2 * (11 / 8.5) */
+}
+
+.spread-viewport.is-dark {
+  color: #f3f4f6;
+}
+
+/* Center book crease seam */
+.spread-viewport::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  background: rgba(0, 0, 0, 0.2);
+  box-shadow: 0 0 16px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.page-half {
+  padding: 3.5rem 3.5rem 4rem 3.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+}
+
+.page-half.left {
+  border-right: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+/* Full Bleed Mode across both pages */
+.spread-viewport.mode-bleed-double {
+  display: block;
+  padding: 0;
+}
+
+.bleed-double-container {
+  width: 100%;
+  height: 540px;
+  position: relative;
+}
+
+.bleed-double-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.bleed-overlay-title {
+  position: absolute;
+  top: 3.5rem;
+  left: 4rem;
+  max-width: 450px;
+  z-index: 5;
+}
+
+.bleed-overlay-title input {
+  background: transparent;
+  border: none;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  outline: none;
+  width: 100%;
+}
+
+/* Editorial Text Modules */
+.editorial-text-block {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 440px;
+  margin-bottom: 1.5rem;
+}
+
+.editorial-title-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid currentColor;
+  opacity: 0.85;
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding-bottom: 0.35rem;
+  color: inherit;
+  outline: none;
+  transition: opacity 0.2s;
+}
+
+.editorial-title-input:focus {
+  opacity: 1;
+  border-bottom-color: var(--accent-primary);
+}
+
+.editorial-desc-input {
+  background: transparent;
+  border: 1px dashed rgba(128, 128, 128, 0.35);
+  padding: 0.65rem;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: inherit;
+  opacity: 0.78;
+  border-radius: 4px;
+  outline: none;
+  resize: vertical;
+  min-height: 85px;
+}
+
+.editorial-desc-input:focus {
+  opacity: 1;
+  border-style: solid;
+  border-color: var(--accent-primary);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* ========================================================
+   GEOMETRIC SHAPE CLIPPING MASKS
+   ======================================================== */
+.masked-img-box {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  transition: box-shadow 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.masked-img-box img.draggable-frame {
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  cursor: grab;
+  transform-origin: center center;
+  will-change: transform;
+  pointer-events: auto;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.masked-img-box img.draggable-frame:active {
+  cursor: grabbing;
+}
+
+.canvas-img-overlay-controls {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  z-index: 25;
+}
+
+.masked-img-box:hover .canvas-img-overlay-controls {
+  opacity: 1;
+}
+
+.canvas-ctrl-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(4px);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  transition: all 0.15s;
+}
+
+.canvas-ctrl-btn:hover {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  transform: scale(1.1);
+}
+
+.canvas-ctrl-btn.btn-del:hover {
+  background: #ef4444;
+  border-color: #ef4444;
+}
+
+/* Shape Cut Variations */
+.mask-rectangle {
+  border-radius: 2px;
+}
+
+.mask-arch {
+  border-radius: 140px 140px 4px 4px !important;
+}
+
+.mask-circle {
+  border-radius: 50% !important;
+  aspect-ratio: 1 / 1 !important;
+  margin: 0 auto;
+}
+
+.mask-oval {
+  border-radius: 50% !important;
+}
+
+.mask-pill {
+  border-radius: 999px !important;
+}
+
+.mask-hexagon {
+  clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+}
+
+.mask-diagonal {
+  clip-path: polygon(0 0, 100% 10%, 100% 100%, 0 90%);
+}
+
+.mask-diamond {
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+}
+
+.mask-soft {
+  border-radius: 24px !important;
+}
+
+/* Grid arrangements */
+.layout-stack-2 {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+  height: 100%;
+}
+
+.layout-stack-2 .masked-img-box {
+  height: 185px;
+}
+
+.layout-grid-4 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  width: 100%;
+}
+
+.layout-grid-4 .masked-img-box {
+  height: 175px;
+}
+
+.layout-grid-5 {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+}
+
+.layout-grid-5-sub {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.layout-grid-5-sub .masked-img-box {
+  height: 130px;
+}
+
+.page-folio {
+  position: absolute;
+  bottom: 1.5rem;
+  font-size: 0.72rem;
+  font-family: var(--font-display);
+  letter-spacing: 0.15em;
+  opacity: 0.55;
+  text-transform: uppercase;
+}
+
+.page-half.left .page-folio { left: 3.5rem; }
+.page-half.right .page-folio { right: 3.5rem; }
+
+/* Sets Grid (Museum) */
+.sets-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
