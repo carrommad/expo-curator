@@ -55,6 +55,19 @@ Inside the Color Curves studio (`🎨 Color / Curves`):
 
 ---
 
+### 5. 3D Exhibition Wall View: Trials & Architectural Findings
+An interactive 3D perspective viewer was explored for the Exhibition Wall Studio with the following specifications:
+- **Target Specifications**: 2.00m × 2.00m physical square wall, observer stationed at 2.00m distance along the perpendicular Z axis, standing eye height of 1.75m, with viewpoint motion strictly constrained to the XY plane.
+- **Implementation Attempts**:
+  1. *CSS 3D Transforms & Perspective* (`perspective: 1200px`, `preserve-3d`, `translate3d` + `rotateX`/`rotateY`): Flexbox container bounds and perspective translation pushed the wall plane off-center and stacked photos along the right edge.
+  2. *Bounding Box Normalization & Scaling*: Bounding-box scaling of 2D canvas pixel coordinates onto a 500px × 500px square plane caused nested cropping frames (`cropX`, `cropY`, `cropZoom`, custom shape masks) to compound transform offsets.
+- **Root Cause & Technical Recommendation**: 
+  - Pure CSS 3D perspective transforms are fragile when combined with dynamic 2D whiteboard coordinate systems, nested sub-element cropping viewports, and SVG curve filters.
+  - The experimental 3D CSS code was reverted back to maintain studio stability.
+  - If 3D exhibition rendering is revisited, it is recommended to implement a dedicated WebGL canvas (e.g., Three.js / regl) where the 2m × 2m wall and photos are rendered as textured quads with a true perspective camera (`fov`, `aspect`, `eye: [x, y, 2.0]`).
+
+---
+
 ## 🚀 Running the Studio Locally
 
 ### Start Web Curator Server:

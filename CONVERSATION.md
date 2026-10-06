@@ -1,7 +1,7 @@
 # Project Start
 > **Target:** c:/Users/cromero/Desktop/expo (branch: simplified-booklet)
 
-- 2026-10-06T21:33:00+02:00: Documented 3D exhibition wall trials, architecture analysis, and WebGL recommendations in docs/3D_EXHIBITION_WALL_TRIALS.md; committed and pushed to simplified-booklet. Status: Done.
+- 2026-10-06T21:34:00+02:00: Documented 3D exhibition wall trials, technical findings, and WebGL recommendations in README.md; removed docs/ and pushed to simplified-booklet. Status: Done.
 
 - 2026-10-06T21:32:00+02:00: Reverted 3D exhibition wall experiment commits (e9f9953, 2f0c389, b577c47) back to clean commit a17cd94 and force-pushed simplified-booklet branch per user request. Status: Done.
 
