@@ -34,25 +34,33 @@
     </header>
 
     <!-- Navigation Tabs -->
-    <nav class="nav-tabs">
-      <button class="tab-btn active" id="tabMuseumBtn" onclick="switchTab('museum')">
-        🏛️ Photo Sets
-      </button>
-      <button class="tab-btn" id="tabSavedBtn" onclick="switchTab('saved')">
-        ⭐ Saved Photo Sets (<span id="tabSavedCount">0</span>)
-      </button>
-      <button class="tab-btn" id="tabBookletBtn" onclick="switchTab('booklet')">
-        📖 Booklet & Canvases
-      </button>
-      <button class="tab-btn" id="tabSavedCanvasesBtn" onclick="switchTab('savedCanvases')">
-        📑 Saved Canvases (<span id="tabSavedCanvasesCount">0</span>)
-      </button>
-      <button class="tab-btn" id="tabAnalyticsBtn" onclick="switchTab('analytics')">
-        📊 Image Analytics
-      </button>
-      <button class="tab-btn" id="tabGalleryBtn" onclick="switchTab('gallery')">
-        🖼️ Photo Gallery (<span id="tabGalleryCount">0</span>)
-      </button>
+    <nav class="nav-tabs" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+      <div class="nav-tab-links" style="display:flex;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+        <button class="tab-btn active" id="tabMuseumBtn" onclick="switchTab('museum')">
+          🏛️ Photo Sets
+        </button>
+        <button class="tab-btn" id="tabSavedBtn" onclick="switchTab('saved')">
+          ⭐ Saved Photo Sets (<span id="tabSavedCount">0</span>)
+        </button>
+        <button class="tab-btn" id="tabBookletBtn" onclick="switchTab('booklet')">
+          📖 Booklet & Canvases
+        </button>
+        <button class="tab-btn" id="tabSavedCanvasesBtn" onclick="switchTab('savedCanvases')">
+          📑 Saved Canvases (<span id="tabSavedCanvasesCount">0</span>)
+        </button>
+        <button class="tab-btn" id="tabAnalyticsBtn" onclick="switchTab('analytics')">
+          📊 Image Analytics
+        </button>
+        <button class="tab-btn" id="tabGalleryBtn" onclick="switchTab('gallery')">
+          🖼️ Photo Gallery (<span id="tabGalleryCount">0</span>)
+        </button>
+      </div>
+
+      <!-- Universal View Mode Switcher on Top Nav Bar (Right) -->
+      <div class="btn-group view-mode-toggles" id="globalNavViewToggles">
+        <button class="btn btn-secondary active" onclick="setGlobalDisplayMode('large')" data-mode="large" title="Large Spread / Full Set View">🔲 Large</button>
+        <button class="btn btn-secondary" onclick="setGlobalDisplayMode('list')" data-mode="list" title="Dense List View">☰ List</button>
+      </div>
     </nav>
 
     <!-- Main Content Views -->
@@ -87,17 +95,17 @@
         </div>
 
         <!-- 2-Page Canvases Stream -->
-        <div class="canvases-stream" id="canvasesContainer"></div>
+        <div class="canvases-stream view-mode-large" id="canvasesContainer"></div>
       </section>
 
       <!-- SECTION 2: SAVED CANVASES REPOSITORY -->
       <section id="viewSavedCanvases" class="view-panel">
-        <div class="panel-toolbar">
+        <div class="panel-toolbar" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
           <div class="controls-left">
             <h3 style="font-size:1.05rem;">Booklet Selected Canvases</h3>
             <span style="font-size:0.85rem;color:var(--text-muted);" id="savedCanvasesSubtext">0 canvases stored</span>
           </div>
-          <div class="controls-right">
+          <div class="controls-right" style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
             <button class="btn btn-primary" onclick="openSavedCanvasesFolder()">
               📂 Open Containing Folder
             </button>
@@ -107,27 +115,26 @@
           </div>
         </div>
 
-        <div id="savedCanvasesContainer" class="canvases-stream"></div>
+        <div id="savedCanvasesContainer" class="canvases-stream view-mode-large"></div>
       </section>
 
       <!-- SECTION 3: MUSEUM & SETS -->
       <section id="viewMuseum" class="view-panel active">
-        <!-- Photo Sets Toolbar (2-Line Layout) -->
-        <div class="panel-toolbar" style="flex-direction:column;align-items:stretch;gap:0.75rem;">
-          <!-- Line 1: Generate Full Set on the far left -->
-          <div style="display:flex;justify-content:flex-start;align-items:center;">
+        <!-- Photo Sets Toolbar (Single Compact Line) -->
+        <div class="panel-toolbar" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+          <!-- Left Side: Generate Button + 3-Photo/5-Photo Switcher -->
+          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:0.75rem;">
             <button class="btn btn-primary" id="regenFullBtn" onclick="generateSets()">
               ✨ Generate New Full Set
             </button>
+            <div class="btn-group photo-size-group">
+              <button class="btn btn-secondary active photo-size-btn" id="mode3Btn" onclick="setGroupSize(3)">3-Photo</button>
+              <button class="btn btn-secondary photo-size-btn" id="mode5Btn" onclick="setGroupSize(5)">5-Photo</button>
+            </div>
           </div>
 
-          <!-- Line 2: All size, strategy, tag, and sub-label filters -->
-          <div style="display:flex;justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:0.75rem;">
-            <div class="btn-group">
-              <button class="btn btn-secondary active" id="mode3Btn" onclick="setGroupSize(3)">3-Photo
-                Triptychs</button>
-              <button class="btn btn-secondary" id="mode5Btn" onclick="setGroupSize(5)">5-Photo Sets</button>
-            </div>
+          <!-- Right Side: Curatorial Strategy, Tag Filter, Label Filter -->
+          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:0.75rem;">
             <div class="filter-dropdown">
               <label for="setHarmony">Curatorial Strategy:</label>
               <select id="setHarmony" onchange="generateSets()">
@@ -186,17 +193,17 @@
           <button class="link-btn" onclick="clearExcluded()">Restore all excluded</button>
         </div>
 
-        <div id="setsContainer" class="sets-grid"></div>
+        <div id="setsContainer" class="sets-grid view-mode-large"></div>
       </section>
 
       <!-- SECTION 4: SAVED SETS -->
       <section id="viewSaved" class="view-panel">
-        <div class="panel-toolbar">
+        <div class="panel-toolbar" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
           <div class="controls-left">
             <h3 style="font-size:1.05rem;">Saved Exhibition Compositions</h3>
             <span style="font-size:0.85rem;color:var(--text-muted);" id="savedSubtext">0 compositions saved</span>
           </div>
-          <div class="controls-right">
+          <div class="controls-right" style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
             <button class="btn btn-primary" onclick="openSavedSetsFolder()">
               📂 Open Containing Folder
             </button>
@@ -206,7 +213,7 @@
           </div>
         </div>
 
-        <div id="savedSetsContainer" class="sets-grid"></div>
+        <div id="savedSetsContainer" class="sets-grid view-mode-large"></div>
       </section>
 
       <!-- SECTION 5: ANALYTICS & CHARTS -->
@@ -690,17 +697,17 @@
   <!-- Hidden SVG for real-time hardware feComponentTransfer curve filters -->
   <svg id="wallFiltersSvg" style="display:none;" width="0" height="0"></svg>
 
-  <link rel="stylesheet" href="css/booklet.css?v=20261006ar">
+  <link rel="stylesheet" href="css/booklet.css?v=20261006bc">
   <!-- Modular Studio Logic -->
-  <script src="js/state.js?v=20261006ar"></script>
-  <script src="js/booklet.js?v=20261006ar"></script>
-  <script src="js/saved-canvases.js?v=20261006ar"></script>
-  <script src="js/sets.js?v=20261006ar"></script>
-  <script src="js/analytics.js?v=20261006ar"></script>
-  <script src="js/gallery.js?v=20261006ar"></script>
-  <script src="js/wall-studio.js?v=20261006ar"></script>
-  <script src="js/color-curves.js?v=20261006ar"></script>
-  <script src="app.js?v=20261006ar"></script>
+  <script src="js/state.js?v=20261006bc"></script>
+  <script src="js/booklet.js?v=20261006bc"></script>
+  <script src="js/saved-canvases.js?v=20261006bc"></script>
+  <script src="js/sets.js?v=20261006bc"></script>
+  <script src="js/analytics.js?v=20261006bc"></script>
+  <script src="js/gallery.js?v=20261006bc"></script>
+  <script src="js/wall-studio.js?v=20261006bc"></script>
+  <script src="js/color-curves.js?v=20261006bc"></script>
+  <script src="app.js?v=20261006bc"></script>
 </body>
 
 </html>

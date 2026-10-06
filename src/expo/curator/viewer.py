@@ -11,12 +11,71 @@ import urllib.parse
 from pathlib import Path
 
 PORT = 8080
-BASE_DIR = Path(__file__).resolve().parent.parent.parent.parent
+BASE_DIR = Path(__file__).resolve().parents[3]
+CATALOGS_DIR = BASE_DIR / "images" / "catalogs"
 VIEWER_DIR = BASE_DIR / "viewer"
-IMAGES_DIR = BASE_DIR / "images" / "exhibition_guru"
-if not IMAGES_DIR.exists():
-    IMAGES_DIR = BASE_DIR / "images" / "processed"
-CATALOG_PATH = BASE_DIR / "images" / "full_catalog.json"
+
+
+def load_aggregated_catalog() -> list[dict]:
+    """Dynamically scan all JSON files in images/catalogs/ and merge them."""
+    if not CATALOGS_DIR.exists():
+        CATALOGS_DIR.mkdir(parents=True, exist_ok=True)
+    
+    merged: dict[str, dict] = {}
+    catalog_files = sorted(list(CATALOGS_DIR.glob("*.json")))
+
+    for cat_file in catalog_files:
+        try:
+            with open(cat_file, "r", encoding="utf-8") as f:
+                items = json.load(f)
+                if isinstance(items, list):
+                    for item in items:
+                        fn = item.get("file_name")
+                        if not fn:
+                            continue
+                        if fn in merged:
+                            # Merge tags
+                            existing_tags = set(merged[fn].get("tags", []))
+                            new_tags = set(item.get("tags", []))
+                            merged[fn]["tags"] = sorted(list(existing_tags.union(new_tags)))
+                        else:
+                            merged[fn] = item
+        except Exception as e:
+            print(f"Error loading catalog {cat_file.name}: {e}")
+
+    # Re-index sequence
+    final_list = list(merged.values())
+    for idx, item in enumerate(final_list):
+        item["book_sequence_index"] = idx + 1
+    return final_list
+
+
+def find_image_path_on_disk(filename: str, catalog: list[dict] | None = None) -> Path | None:
+    """Find image file on disk via thumbnails, local albums, or original external full_path."""
+    # 1. Fast local thumbnail
+    thumb_path = BASE_DIR / "images" / "thumbnails" / filename
+    if thumb_path.exists() and thumb_path.is_file():
+        return thumb_path
+
+    # 2. Local album folders
+    exhibition_path = BASE_DIR / "images" / "exhibition_guru" / filename
+    if exhibition_path.exists() and exhibition_path.is_file():
+        return exhibition_path
+
+    processed_path = BASE_DIR / "images" / "processed" / filename
+    if processed_path.exists() and processed_path.is_file():
+        return processed_path
+
+    # 3. Lookup in active catalog external path
+    if catalog is None:
+        catalog = load_aggregated_catalog()
+    for item in catalog:
+        if item.get("file_name") == filename:
+            fp = item.get("full_path")
+            if fp and Path(fp).exists() and Path(fp).is_file():
+                return Path(fp)
+
+    return None
 SAVED_SETS_JSON_PATH = BASE_DIR / "output" / "saved_sets.json"
 SAVED_SETS_CSV_PATH = BASE_DIR / "output" / "saved_sets.csv"
 SAVED_CANVASES_JSON_PATH = BASE_DIR / "output" / "saved_canvases.json"
@@ -169,11 +228,8 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Access-Control-Allow-Origin", "*")
             self.end_headers()
-            if CATALOG_PATH.exists():
-                with open(CATALOG_PATH, "rb") as f:
-                    self.wfile.write(f.read())
-            else:
-                self.wfile.write(b"[]")
+            aggregated = load_aggregated_catalog()
+            self.wfile.write(json.dumps(aggregated, ensure_ascii=False).encode("utf-8"))
             return
 
         if path == "/api/saved_sets":
@@ -238,14 +294,18 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
 
         if path.startswith("/image/"):
             filename = urllib.parse.unquote(path[len("/image/"):])
-            # Check thumbnails first, then processed
-            file_path = BASE_DIR / "images" / "thumbnails" / filename
-            if not (file_path.exists() and file_path.is_file()):
-                file_path = IMAGES_DIR / filename
+            file_path = find_image_path_on_disk(filename)
 
-            if file_path.exists() and file_path.is_file():
+            if file_path and file_path.exists() and file_path.is_file():
                 self.send_response(200)
-                self.send_header("Content-Type", "image/jpeg")
+                # Proper content type by suffix
+                ext = file_path.suffix.lower()
+                mime = "image/jpeg"
+                if ext == ".png":
+                    mime = "image/png"
+                elif ext == ".webp":
+                    mime = "image/webp"
+                self.send_header("Content-Type", mime)
                 self.send_header("Cache-Control", "public, max-age=86400")
                 self.end_headers()
                 with open(file_path, "rb") as f:

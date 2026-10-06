@@ -10,8 +10,6 @@ build/
 
 # Image binaries, assets, and backups (DO NOT COMMIT)
 images/*
-!images/full_catalog.json
-!images/full_catalog.csv
 !images/catalogs/
 images/catalogs/*
 !images/catalogs/*.json

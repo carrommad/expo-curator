@@ -1,6 +1,30 @@
 # Project Start
 > **Target:** c:/Users/cromero/Desktop/expo (branch: simplified-booklet)
 
+- 2026-10-06T20:08:00+02:00: Preserved user zoom scale factor across reopenings in Crop & Framing modal and synchronized CSS transform-origin with crop rectangle center coordinates; bumped cache buster to v=20261006bc. Status: Done.
+
+- 2026-10-06T20:00:00+02:00: Configured "👁️ View" button to display strictly in List mode and remain hidden in Large mode across all sections; bumped cache buster to v=20261006ba. Status: Done.
+
+- 2026-10-06T19:58:00+02:00: Added "👁️ View" button across all Canvases (Studio & Saved) and Sets (Generator & Saved) in List view to instantly switch into Large mode and smoothly scroll to the chosen item; bumped cache buster to v=20261006az. Status: Done.
+
+- 2026-10-06T19:54:00+02:00: Removed Small view mode in favor of a clean 2-way Large / List toggle; fixed Canvas thumbnail text overlay bleed in List view; bumped cache buster to v=20261006ay. Status: Done.
+
+- 2026-10-06T19:50:00+02:00: Consolidated Photo Sets toolbar into a single line: placed "Generate New Full Set" with emerald green active "3-Photo" / "5-Photo" toggles on the left and curatorial strategy/tag/label filters on the right; bumped cache buster to v=20261006ax. Status: Done.
+
+- 2026-10-06T19:48:00+02:00: Moved universal view mode switcher (Large, Small, List) to the right side of the main navigation tab bar, synchronizing view mode globally across all panels; bumped cache buster to v=20261006aw. Status: Done.
+
+- 2026-10-06T19:45:00+02:00: Simplified set group buttons to "3-Photo" / "5-Photo" and aligned view mode toggles (Large, Small, List) to the far right of Line 2 in the Photo Sets toolbar; bumped cache buster to v=20261006av. Status: Done.
+
+- 2026-10-06T19:43:00+02:00: Added Large, Small (compact grid), and List (dense summary) view mode toggles across Booklet & Canvases, Saved Canvases, Photo Sets, and Saved Sets with persistent state across browser sessions; bumped cache buster to v=20261006au. Status: Done.
+
+- 2026-10-06T19:39:00+02:00: Fixed OpenCV imwrite compression parameters in importer.py to adapt dynamically by file extension (.jpg, .png, .webp), eliminating OpenCV unsupported key warnings on PNG/non-JPEG imports. Status: Done.
+
+- 2026-10-06T19:36:00+02:00: Filtered dynamic Tag Filter dropdowns to only display primary album and collection tags (Exhibition Guru, Fidel, Mini, Selection, etc.), excluding fine-grained shape, color, and scene sub-labels; bumped cache buster to v=20261006at. Status: Done.
+
+- 2026-10-06T19:34:00+02:00: Fixed BASE_DIR path resolution in src/expo/curator/viewer.py to accurately resolve repo root (parents[3]), restoring full image catalog (476 photos) and dynamic tag loading across all views. Status: Done.
+
+- 2026-10-06T19:30:00+02:00: Transitioned to dynamic multi-catalog architecture: removed monolithic full_catalog files, configured importer and viewer to write and load per-album catalogs in images/catalogs/*.json on the fly, dynamically populated dropdown filters, and adapted Analytics charts for live multi-catalog updates; bumped cache busters. Status: Done.
+
 - 2026-10-06T19:19:00+02:00: Silenced unique ID badge display (`.canvas-spread-id-tag`, `.canvas-id-badge`) from canvas spread and toolbar while keeping underlying identifier data models intact for future activation; bumped cache busters. Status: Done.
 
 - 2026-10-06T19:15:00+02:00: Fixed unique ID badge rendering across all 20 layout templates in Booklet & Canvases and Saved Canvases (displayed both in toolbar row 2 and directly at the bottom right of each canvas viewport); bumped cache busters. Status: Done.

@@ -46,6 +46,7 @@ function renderSavedCanvasesUI() {
   savedCanvases.map((c, i) => [c, i]).reverse().forEach(([canvas, idx]) => {
     const card = document.createElement("div");
     card.className = "canvas-card";
+    card.id = `saved_canvas_card_${idx}`;
 
     const ctrlBarHtml = `
       <div class="canvas-ctrl-bar">
@@ -62,6 +63,9 @@ function renderSavedCanvasesUI() {
             <span style="font-size:0.75rem;background:rgba(255,255,255,0.08);padding:2px 6px;border-radius:4px;">SHAPE: ${canvas.shapeMask.toUpperCase()}</span>
           </div>
           <div style="display:flex;gap:0.5rem;align-items:center;margin-left:auto;">
+            <button class="btn btn-ghost btn-view-large" style="padding:0.35rem 0.65rem;font-size:0.8rem;border:1px solid rgba(255,255,255,0.15);" onclick="scrollToItemInLargeView('savedCanvases', 'saved_canvas_card_${idx}')" title="Open and inspect this saved canvas in full Large mode">
+              👁️ View
+            </button>
             <button class="btn-export ${canvas.exported ? 'exported' : ''}" style="padding:0.35rem 0.65rem;font-size:0.8rem;" onclick="toggleExportIndividualCanvas(${idx})">
               ${canvas.exported ? '✓ Exported' : '💾 Export'}
             </button>
@@ -111,9 +115,9 @@ function renderSavedCanvasesUI() {
       }
       const filterCss = (typeof getColorFilterCss === 'function' && fData.colorConfig) ? getColorFilterCss(fData.colorConfig) : 'none';
 
-      const objPosX = fData.objPosX !== undefined ? fData.objPosX : 50;
-      const objPosY = fData.objPosY !== undefined ? fData.objPosY : 50;
-      const transformStyle = `transform: rotate(${rot}deg) scale(${safeScale}); filter: ${filterCss}; object-position: ${objPosX}% ${objPosY}%;`;
+      const cropCenterX = fData.cropCenterX !== undefined ? fData.cropCenterX : (fData.objPosX !== undefined ? fData.objPosX : 50);
+      const cropCenterY = fData.cropCenterY !== undefined ? fData.cropCenterY : (fData.objPosY !== undefined ? fData.objPosY : 50);
+      const transformStyle = `transform: rotate(${rot}deg) scale(${safeScale}); transform-origin: ${cropCenterX}% ${cropCenterY}%; filter: ${filterCss}; object-position: ${cropCenterX}% ${cropCenterY}%;`;
 
       return `
         <div class="masked-img-box ${maskClass} ${customClass}" style="height:${customHeight};position:relative;">

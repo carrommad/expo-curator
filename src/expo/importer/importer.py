@@ -132,7 +132,16 @@ def create_thumbnail(src_path: Path, dest_path: Path, max_dim: int = 500) -> boo
             resized = cv2.resize(img, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_AREA)
         else:
             resized = img
-        cv2.imwrite(str(dest_path), resized, [int(cv2.IMWRITE_JPEG_QUALITY), 85])
+
+        ext = dest_path.suffix.lower()
+        if ext in (".jpg", ".jpeg"):
+            cv2.imwrite(str(dest_path), resized, [int(cv2.IMWRITE_JPEG_QUALITY), 85])
+        elif ext == ".png":
+            cv2.imwrite(str(dest_path), resized, [int(cv2.IMWRITE_PNG_COMPRESSION), 4])
+        elif ext == ".webp":
+            cv2.imwrite(str(dest_path), resized, [int(cv2.IMWRITE_WEBP_QUALITY), 85])
+        else:
+            cv2.imwrite(str(dest_path), resized)
         return True
     except Exception as e:
         print(f"Warning: Failed to thumbnail {src_path.name}: {e}")
@@ -291,25 +300,25 @@ def run_import_cli():
 
     # Output paths
     thumbnails_dir = BASE_DIR / "images" / "thumbnails"
-    catalog_json_path = BASE_DIR / "images" / "full_catalog.json"
-    catalog_csv_path = BASE_DIR / "images" / "full_catalog.csv"
     catalogs_dir = BASE_DIR / "images" / "catalogs"
     catalogs_dir.mkdir(parents=True, exist_ok=True)
-
-    # Load existing catalog
-    existing_catalog: list[dict] = []
-    if catalog_json_path.exists():
-        try:
-            with open(catalog_json_path, "r", encoding="utf-8") as f:
-                existing_catalog = json.load(f)
-        except Exception:
-            existing_catalog = []
-
-    catalog_by_filename = {item["file_name"]: item for item in existing_catalog}
 
     total_added = 0
 
     for folder_path, main_label in batches_to_import:
+        label_key = re.sub(r"[^\w]+", "_", main_label.lower()).strip("_") or "imported_album"
+        label_cat_path = catalogs_dir / f"{label_key}.json"
+
+        # Load existing entries for this label if present
+        label_catalog_by_filename: dict[str, dict] = {}
+        if label_cat_path.exists():
+            try:
+                with open(label_cat_path, "r", encoding="utf-8") as f:
+                    for item in json.load(f):
+                        label_catalog_by_filename[item["file_name"]] = item
+            except Exception:
+                label_catalog_by_filename = {}
+
         files = [f for f in folder_path.iterdir() if f.is_file() and f.suffix.lower() in SUPPORTED_EXTENSIONS]
         print(f"\nProcessing [{main_label}]: {len(files)} photos from {folder_path.name}...")
 
@@ -351,7 +360,7 @@ def run_import_cli():
             )
 
             # Assemble tag set
-            tags_set = set([main_label, shape_sublabel, c_feats["color_bucket"]])
+            tags_set = set([main_label, label_key, shape_sublabel, c_feats["color_bucket"]])
             tags_set.update(scene_tags)
             all_tags = sorted(list(tags_set))
 
@@ -382,50 +391,24 @@ def run_import_cli():
                 "full_path": str(img_file),
                 "thumbnail_path": f"thumbnails/{fname}",
                 "tags": all_tags,
-                "book_sequence_index": len(catalog_by_filename) + 1
+                "book_sequence_index": len(label_catalog_by_filename) + 1
             }
 
-            catalog_by_filename[fname] = cat_entry
+            label_catalog_by_filename[fname] = cat_entry
             total_added += 1
 
             if (idx + 1) % 50 == 0 or (idx + 1) == len(files):
                 print(f"  Processed {idx + 1}/{len(files)}...")
 
-    # Save updated outputs
-    final_catalog = list(catalog_by_filename.values())
-    catalog_json_path.parent.mkdir(parents=True, exist_ok=True)
-
-    with open(catalog_json_path, "w", encoding="utf-8") as f:
-        json.dump(final_catalog, f, indent=2, ensure_ascii=False)
-
-    # Sync exhibition_guru album catalog
-    guru_catalog = [item for item in final_catalog if "exhibition_guru" in item.get("tags", [])]
-    guru_cat_path = catalogs_dir / "exhibition_guru.json"
-    with open(guru_cat_path, "w", encoding="utf-8") as f:
-        json.dump(guru_catalog, f, indent=2, ensure_ascii=False)
-
-    # Sync to full_catalog.csv
-    if final_catalog:
-        # Collect all unique fieldnames across all items preserving discovery order
-        all_fieldnames = list(dict.fromkeys(k for row in final_catalog for k in row.keys()))
-        with open(catalog_csv_path, "w", newline="", encoding="utf-8") as f:
-            writer = csv.DictWriter(f, fieldnames=all_fieldnames, extrasaction="ignore")
-            writer.writeheader()
-            for row in final_catalog:
-                # Stringify complex fields for clean CSV export
-                flat_row = {}
-                for k, v in row.items():
-                    if isinstance(v, (list, dict)):
-                        flat_row[k] = json.dumps(v, ensure_ascii=False)
-                    else:
-                        flat_row[k] = v
-                writer.writerow(flat_row)
+        # Save dedicated album catalog
+        final_label_catalog = list(label_catalog_by_filename.values())
+        with open(label_cat_path, "w", encoding="utf-8") as f:
+            json.dump(final_label_catalog, f, indent=2, ensure_ascii=False)
 
     print("\n" + "=" * 65)
-    print(f"SUCCESS: In-place import complete!")
-    print(f"Total catalog images: {len(final_catalog)} ({total_added} processed)")
+    print(f"SUCCESS: In-place import complete! ({total_added} photos processed)")
     print(f"Thumbnails stored locally in: images/thumbnails/")
-    print(f"Catalogs updated: images/full_catalog.json, full_catalog.csv, and images/catalogs/exhibition_guru.json")
+    print(f"Album catalogs saved to: images/catalogs/<album>.json")
     print("=" * 65)
 
 

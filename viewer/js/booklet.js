@@ -335,6 +335,7 @@ function renderCanvasesUI() {
   activeCanvases.forEach((canvas, idx) => {
     const card = document.createElement("div");
     card.className = `canvas-card format-${globalBookletFormat}`;
+    card.id = `canvas_card_${idx}`;
 
     const isSaved = savedCanvases.some(sc => sc.id === canvas.id);
 
@@ -368,12 +369,17 @@ function renderCanvasesUI() {
 
     const ctrlBarHtml = `
       <div class="canvas-ctrl-bar">
-        <!-- ROW 1: Spread Title (Full Width) & Save Button -->
+        <!-- ROW 1: Spread Title, View in Large button & Save Button -->
         <div class="canvas-ctrl-row-1">
           <input type="text" class="canvas-title-edit" value="${canvas.title}" onchange="updateCanvasField(${idx}, 'title', this.value)" title="Spread Title (editable)" placeholder="Enter Canvas Name..." />
-          <button class="btn-save ${isSaved ? 'saved' : ''}" onclick="toggleSaveIndividualCanvas(${idx})">
-            ${isSaved ? '✓ Canvas Saved' : '⭐ Save Canvas'}
-          </button>
+          <div style="display:flex;gap:0.5rem;align-items:center;">
+            <button class="btn btn-ghost btn-view-large" style="padding:0.35rem 0.75rem;font-size:0.8rem;border:1px solid rgba(255,255,255,0.15);" onclick="scrollToItemInLargeView('booklet', 'canvas_card_${idx}')" title="Open and inspect this canvas in full Large mode">
+              👁️ View
+            </button>
+            <button class="btn-save ${isSaved ? 'saved' : ''}" onclick="toggleSaveIndividualCanvas(${idx})">
+              ${isSaved ? '✓ Canvas Saved' : '⭐ Save Canvas'}
+            </button>
+          </div>
         </div>
 
         <!-- ROW 2: Set Selector (Left) + ID Badge + Layout + Shape + Background + Swap (Right) -->
@@ -457,10 +463,10 @@ function renderCanvasesUI() {
       }
       const filterCss = (typeof getColorFilterCss === 'function' && fData.colorConfig) ? getColorFilterCss(fData.colorConfig) : 'none';
 
-      // Compute object-position percentage (default 50% 50%)
-      const objPosX = fData.objPosX !== undefined ? fData.objPosX : 50;
-      const objPosY = fData.objPosY !== undefined ? fData.objPosY : 50;
-      const transformStyle = `transform: rotate(${rot}deg) scale(${zoom}); filter: ${filterCss}; object-position: ${objPosX}% ${objPosY}%; pointer-events: none;`;
+      // Compute transform origin and object-position (default 50% 50%)
+      const cropCenterX = fData.cropCenterX !== undefined ? fData.cropCenterX : (fData.objPosX !== undefined ? fData.objPosX : 50);
+      const cropCenterY = fData.cropCenterY !== undefined ? fData.cropCenterY : (fData.objPosY !== undefined ? fData.objPosY : 50);
+      const transformStyle = `transform: rotate(${rot}deg) scale(${zoom}); transform-origin: ${cropCenterX}% ${cropCenterY}%; filter: ${filterCss}; object-position: ${cropCenterX}% ${cropCenterY}%; pointer-events: none;`;
 
       return `
         <div class="masked-img-box ${maskClass} ${customClass}" 
@@ -970,18 +976,33 @@ function initCropWindowPlacement() {
 
   // Adjust crop window size by the inverse zoom factor (zoom in = smaller crop window, zoom out = larger)
   const zoom = Math.max(0.5, activeCropTarget.scale || 1.0);
-  winW = Math.max(60, Math.min(dispW, Math.floor(winW / zoom)));
-  winH = Math.max(60, Math.min(dispH, Math.floor(winH / zoom)));
+  winW = Math.max(40, Math.min(dispW, Math.floor(winW / zoom)));
+  winH = Math.max(40, Math.min(dispH, Math.floor(winH / zoom)));
 
   // Center or restore previous position from framing metadata
   const fData = activeCropTarget.fData || {};
-  const pctX = (fData.objPosX !== undefined ? fData.objPosX : 50) / 100;
-  const pctY = (fData.objPosY !== undefined ? fData.objPosY : 50) / 100;
+  let posX, posY;
 
-  const posX = Math.max(0, Math.min(dispW - winW, Math.round(pctX * dispW - winW / 2)));
-  const posY = Math.max(0, Math.min(dispH - winH, Math.round(pctY * dispH - winH / 2)));
+  if (fData.cropCenterX !== undefined && fData.cropCenterY !== undefined) {
+    const centerX = (fData.cropCenterX / 100) * dispW;
+    const centerY = (fData.cropCenterY / 100) * dispH;
+    posX = Math.round(centerX - winW / 2);
+    posY = Math.round(centerY - winH / 2);
+  } else {
+    const pctX = (fData.objPosX !== undefined ? fData.objPosX : 50) / 100;
+    const pctY = (fData.objPosY !== undefined ? fData.objPosY : 50) / 100;
+    const maxShiftX = Math.max(0, dispW - winW);
+    const maxShiftY = Math.max(0, dispH - winH);
+    posX = maxShiftX > 0 ? Math.round(pctX * maxShiftX) : 0;
+    posY = maxShiftY > 0 ? Math.round(pctY * maxShiftY) : 0;
+  }
 
-  activeCropTarget.cropPos = { x: posX, y: posY, w: winW, h: winH };
+  activeCropTarget.cropPos = { 
+    x: Math.max(0, Math.min(dispW - winW, posX)), 
+    y: Math.max(0, Math.min(dispH - winH, posY)), 
+    w: winW, 
+    h: winH 
+  };
   renderCropWindow();
 }
 
@@ -1019,8 +1040,8 @@ function onCropZoomSliderChange(val) {
   }
 
   // Inverse zoom scaling: at 1.0x it occupies full base proportion; < 1.0x expands wider up to full image
-  let newW = Math.max(60, Math.min(dispW, Math.floor(baseW / Math.max(0.5, num))));
-  let newH = Math.max(60, Math.min(dispH, Math.floor(baseH / Math.max(0.5, num))));
+  let newW = Math.max(40, Math.min(dispW, Math.floor(baseW / Math.max(0.5, num))));
+  let newH = Math.max(40, Math.min(dispH, Math.floor(baseH / Math.max(0.5, num))));
 
   const curCenter = {
     x: activeCropTarget.cropPos.x + activeCropTarget.cropPos.w / 2,
@@ -1051,8 +1072,11 @@ function resetCropModalFraming() {
   activeCropTarget.scale = 1.0;
   activeCropTarget.rotation = 0;
   if (activeCropTarget.fData) {
+    activeCropTarget.fData.cropCenterX = 50;
+    activeCropTarget.fData.cropCenterY = 50;
     activeCropTarget.fData.objPosX = 50;
     activeCropTarget.fData.objPosY = 50;
+    activeCropTarget.fData.scale = 1.0;
   }
   document.getElementById("cropZoomSlider").value = 1.0;
   document.getElementById("cropZoomVal").textContent = "1.00×";
@@ -1132,43 +1156,28 @@ function applyCropModal() {
     const dispW = fullImg.clientWidth;
     const dispH = fullImg.clientHeight;
 
-    const slotW = activeCropTarget.slotW;
-    const slotH = activeCropTarget.slotH;
+    // Center point of the selected crop box
+    const centerX = cropPos.x + cropPos.w / 2;
+    const centerY = cropPos.y + cropPos.h / 2;
 
-    // Actual aspect ratio of the photo
-    const natW = fullImg.naturalWidth || dispW;
-    const natH = fullImg.naturalHeight || dispH;
-    const imgAspect = natW / Math.max(1, natH);
-    const slotAspect = slotW / Math.max(1, slotH);
+    const cropCenterX = Math.max(0, Math.min(100, Math.round((centerX / dispW) * 1000) / 10));
+    const cropCenterY = Math.max(0, Math.min(100, Math.round((centerY / dispH) * 1000) / 10));
 
-    // Rendered image size inside the slot when zoomed and cover-fitted
-    let renderedW, renderedH;
-    if (imgAspect > slotAspect) {
-      // Photo is wider than slot: height matches slotH, width overflows
-      renderedH = slotH * scale;
-      renderedW = slotH * imgAspect * scale;
-    } else {
-      // Photo is taller than slot: width matches slotW, height overflows
-      renderedW = slotW * scale;
-      renderedH = (slotW / imgAspect) * scale;
-    }
-
-    // Compute exact percentage of crop window center relative to the entire uncropped image
-    const cropCenterX = cropPos.x + cropPos.w / 2;
-    const cropCenterY = cropPos.y + cropPos.h / 2;
-
-    // Percent across the photo (0% = leftmost, 50% = centered, 100% = rightmost)
-    const objPosX = Math.max(0, Math.min(100, Math.round((cropCenterX / dispW) * 100)));
-    const objPosY = Math.max(0, Math.min(100, Math.round((cropCenterY / dispH) * 100)));
+    const maxShiftX = Math.max(1, dispW - cropPos.w);
+    const maxShiftY = Math.max(1, dispH - cropPos.h);
+    const objPosX = Math.max(0, Math.min(100, Math.round((cropPos.x / maxShiftX) * 100)));
+    const objPosY = Math.max(0, Math.min(100, Math.round((cropPos.y / maxShiftY) * 100)));
 
     if (!canvas.framing) canvas.framing = {};
     const fKey = `img_${imgPosIdx}`;
     canvas.framing[fKey] = {
       x: 0,
       y: 0,
+      cropCenterX,
+      cropCenterY,
       objPosX,
       objPosY,
-      scale: Math.max(0.5, scale),
+      scale: scale, // Conserve user zoom scale
       rotation: rotation,
       colorConfig: canvas.framing[fKey] ? canvas.framing[fKey].colorConfig : null
     };

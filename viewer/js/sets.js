@@ -123,6 +123,7 @@ function renderSetsUI() {
   currentSets.forEach((set, setIndex) => {
     const card = document.createElement("div");
     card.className = "set-card";
+    card.id = `set_card_${setIndex}`;
 
     const isAlreadySaved = savedSets.some(s => s.name === set.suggestedName);
     const dominantHues = set.images.map(img => img.color_bucket).join(" → ");
@@ -135,6 +136,9 @@ function renderSetsUI() {
           <span style="font-size:0.8rem;color:var(--text-muted);">Tones: ${dominantHues}</span>
         </div>
         <div style="display:flex;gap:0.6rem;align-items:center;">
+          <button class="btn btn-ghost btn-view-large" style="padding:0.4rem 0.85rem;font-size:0.8rem;border:1px solid rgba(255,255,255,0.15);" onclick="scrollToItemInLargeView('museum', 'set_card_${setIndex}')" title="Open and inspect this set in full Large mode">
+            👁️ View
+          </button>
           <button class="btn btn-ghost" style="padding:0.4rem 0.85rem;font-size:0.8rem;" onclick="openExhibitionWallForSet('live', ${setIndex})">
             🏛️ Exhibition Wall
           </button>
@@ -285,6 +289,7 @@ function renderSavedSetsUI() {
   savedSets.map((s, i) => [s, i]).reverse().forEach(([set, sIdx]) => {
     const card = document.createElement("div");
     card.className = "set-card";
+    card.id = `saved_set_card_${sIdx}`;
 
     const headerHtml = `
       <div class="set-header">
@@ -294,6 +299,9 @@ function renderSavedSetsUI() {
           <span style="font-size:0.75rem;color:var(--text-muted);">${new Date(set.saved_at).toLocaleDateString()}</span>
         </div>
         <div style="display:flex;gap:0.5rem;align-items:center;">
+          <button class="btn btn-ghost btn-view-large" style="padding:0.35rem 0.65rem;font-size:0.8rem;border:1px solid rgba(255,255,255,0.15);" onclick="scrollToItemInLargeView('saved', 'saved_set_card_${sIdx}')" title="Open and inspect this saved set in full Large mode">
+            👁️ View
+          </button>
           <button class="btn-export ${set.exported ? 'exported' : ''}" style="padding:0.35rem 0.65rem;font-size:0.8rem;" onclick="toggleExportIndividualSavedSet(${sIdx})">
             ${set.exported ? '✓ Exported' : '💾 Export'}
           </button>

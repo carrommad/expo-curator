@@ -38,6 +38,7 @@ async function initApp() {
     }
 
     renderStats();
+    populateDynamicTagDropdowns();
     generateSets();
     renderSavedSetsUI();
     renderSavedCanvasesUI();
@@ -47,6 +48,9 @@ async function initApp() {
     initInitialCanvases();
     renderCanvasesUI();
 
+    // Restore panel display modes (Large, Small, List)
+    loadSavedPanelDisplayModes();
+
     // Restore active tab from URL hash or localStorage
     const hashTab = window.location.hash ? window.location.hash.replace("#", "") : "";
     const savedTab = hashTab || localStorage.getItem("curator_active_tab");
@@ -55,6 +59,132 @@ async function initApp() {
     }
   } catch (err) {
     console.error("Initialization error:", err);
+  }
+}
+
+// ==========================================================
+// VIEW MODES: LARGE, SMALL (GRID), LIST (GLOBAL NAV BAR)
+// ==========================================================
+let currentGlobalViewMode = "large";
+
+const panelContainerIds = {
+  museum: "setsContainer",
+  saved: "savedSetsContainer",
+  booklet: "canvasesContainer",
+  savedCanvases: "savedCanvasesContainer"
+};
+
+function getActiveTabKey() {
+  return localStorage.getItem("curator_active_tab") || "museum";
+}
+
+function setGlobalDisplayMode(mode) {
+  currentGlobalViewMode = mode;
+  const activeTab = getActiveTabKey();
+  
+  // Apply to active panel container
+  const containerId = panelContainerIds[activeTab];
+  if (containerId) {
+    const container = document.getElementById(containerId);
+    if (container) {
+      container.classList.remove("view-mode-large", "view-mode-small", "view-mode-list");
+      container.classList.add(`view-mode-${mode}`);
+    }
+  }
+
+  // Also apply across all panel containers for instant consistency
+  Object.values(panelContainerIds).forEach(cId => {
+    const c = document.getElementById(cId);
+    if (c) {
+      c.classList.remove("view-mode-large", "view-mode-small", "view-mode-list");
+      c.classList.add(`view-mode-${mode}`);
+    }
+  });
+
+  // Update top nav toggle active button
+  const globalNav = document.getElementById("globalNavViewToggles");
+  if (globalNav) {
+    globalNav.querySelectorAll("button").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-mode") === mode);
+    });
+  }
+
+  try {
+    localStorage.setItem("curator_global_view_mode", mode);
+  } catch (e) {}
+}
+
+function scrollToItemInLargeView(tabKey, elementId) {
+  switchTab(tabKey);
+  setGlobalDisplayMode("large");
+  setTimeout(() => {
+    const el = document.getElementById(elementId);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.style.transition = "box-shadow 0.3s ease";
+      el.style.boxShadow = "0 0 0 3px var(--accent-primary), 0 16px 45px rgba(0, 0, 0, 0.7)";
+      setTimeout(() => {
+        el.style.boxShadow = "";
+      }, 1500);
+    }
+  }, 100);
+}
+
+function loadSavedPanelDisplayModes() {
+  const savedMode = localStorage.getItem("curator_global_view_mode") || "large";
+  setGlobalDisplayMode(savedMode);
+}
+
+function populateDynamicTagDropdowns() {
+  // Known sub-labels to exclude from the primary Tag Filter (they belong in Label / Sub-label filter)
+  const excludedSubLabels = new Set([
+    "vertical", "portrait", "square", "landscape", "panoramic",
+    "red", "orange", "yellow", "green", "blue", "purple", "monochrome",
+    "abstract", "architecture", "lowlight", "nature", "urban", "high_detail", "minimalist"
+  ]);
+
+  const tagFrequency = {};
+  catalogData.forEach(d => {
+    (d.tags || []).forEach(t => {
+      const cleanTag = t.toLowerCase().trim();
+      if (!excludedSubLabels.has(cleanTag)) {
+        tagFrequency[cleanTag] = (tagFrequency[cleanTag] || 0) + 1;
+      }
+    });
+  });
+
+  const sortedTags = Object.keys(tagFrequency).sort((a, b) => a.localeCompare(b));
+
+  // Populate Photo Sets dropdown
+  const setFilterTag = document.getElementById("setFilterTag");
+  if (setFilterTag) {
+    const currentVal = setFilterTag.value || "all";
+    let html = `<option value="all">All Tags (${catalogData.length})</option>`;
+    sortedTags.forEach(tag => {
+      const label = tag.replace(/_/g, " ");
+      const count = tagFrequency[tag];
+      html += `<option value="${tag}">${label.charAt(0).toUpperCase() + label.slice(1)} (${count})</option>`;
+    });
+    setFilterTag.innerHTML = html;
+    if (sortedTags.includes(currentVal)) {
+      setFilterTag.value = currentVal;
+    }
+  }
+
+  // Populate Gallery dropdown
+  const galleryTagFilter = document.getElementById("galleryTagFilter");
+  if (galleryTagFilter) {
+    const currentVal = galleryTagFilter.value || "all";
+    let html = `<option value="all">All Tags</option>`;
+    sortedTags.forEach(tag => {
+      const label = tag.replace(/_/g, " ");
+      const count = tagFrequency[tag];
+      html += `<option value="${tag}">${label.charAt(0).toUpperCase() + label.slice(1)} (${count})</option>`;
+    });
+    galleryTagFilter.innerHTML = html;
+    if (sortedTags.includes(currentVal)) {
+      galleryTagFilter.value = currentVal;
+    }
   }
 }
 
