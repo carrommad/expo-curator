@@ -78,18 +78,27 @@ function initCharts() {
     });
   }
 
-  // 4. Dynamic Tag & Collection Overlap
+  // 4. Dynamic Tag & Collection Overlap (Primary Albums & Collections only)
+  const excludedSubLabels = new Set([
+    "vertical", "portrait", "square", "landscape", "panoramic",
+    "red", "orange", "yellow", "green", "blue", "purple", "monochrome",
+    "abstract", "architecture", "lowlight", "nature", "urban", "high_detail", "minimalist"
+  ]);
+
   const tagFrequency = {};
   catalogData.forEach(d => {
     (d.tags || []).forEach(t => {
-      tagFrequency[t] = (tagFrequency[t] || 0) + 1;
+      const cleanTag = t.toLowerCase().trim();
+      if (!excludedSubLabels.has(cleanTag)) {
+        tagFrequency[cleanTag] = (tagFrequency[cleanTag] || 0) + 1;
+      }
     });
   });
 
-  // Pick top 8 most frequent tags/collections
+  // Pick top most frequent album tags/collections
   const sortedTags = Object.keys(tagFrequency)
     .sort((a, b) => tagFrequency[b] - tagFrequency[a])
-    .slice(0, 8);
+    .slice(0, 10);
 
   const tagLabels = sortedTags.map(t => t.replace(/_/g, " ").toUpperCase());
   const tagCounts = sortedTags.map(t => tagFrequency[t]);

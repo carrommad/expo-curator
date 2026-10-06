@@ -1,6 +1,8 @@
 # Project Start
 > **Target:** c:/Users/cromero/Desktop/expo (branch: simplified-booklet)
 
+- 2026-10-07T00:35:00+02:00: Filtered Tag Overlap Breakdown bar chart in Image Analytics to strictly include primary album/collection tags, excluding shape, color, and scene sub-labels; bumped cache buster to v=20261007b. Status: Done.
+
 - 2026-10-07T00:32:00+02:00: Started Expo Curator backend viewer server on port 8085; verified HTTP 200 response on localhost:8085. Status: Done.
 
 - 2026-10-07T00:30:00+02:00: Fixed photo action buttons (reorder left/right, 90-deg rotate, harmonious swap, gallery picker modal) across Generated and Saved Sets; added deletion/exclusion confirmation prompts; bumped cache buster to v=20261007a. Status: Done.
