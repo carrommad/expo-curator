@@ -1,6 +1,7 @@
 # Project Start
 > **Target:** c:/Users/cromero/Desktop/expo
 
+- 2026-10-06T14:07:30+02:00: Created 3 comprehensive git commits (modular backend, modular viewer frontend, consolidated catalogs & saved collections) and pushed cleanly to origin/main. Status: Done.
 - 2026-10-06T14:03:00+02:00: Completed catalog consolidation: created images/full_catalog.json, images/full_catalog.csv, and images/catalogs/exhibition_guru.json; removed output/catalog.* and images/tags_manifest.json; updated viewer.py, classifier.py, importer.py, and pipeline.py to use the unified master catalog structure. Status: Done.
 - 2026-10-06T12:11:00+02:00: Reverted human scale figure and 3D perspective mode from Exhibition Wall across index.html, wall-studio.js, and wall-studio.css per user decision, restoring clean studio whiteboard. Status: Done.
 - 2026-10-06T12:06:00+02:00: Added 1.90m Human Reference Figure to Exhibition Wall (architectural curator silhouette with 1.78m eye-level datum line and horizontal floor dragging); added interactive 3D Perspective View with viewer distance (1.4m–6.0m) and composition hanging height (1.0m–2.0m) sliders. Status: Done.
