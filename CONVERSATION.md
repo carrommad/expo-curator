@@ -1,6 +1,12 @@
 # Project Start
 > **Target:** c:/Users/cromero/Desktop/expo (branch: simplified-booklet)
 
+- 2026-10-06T21:18:00+02:00: Fixed full-bleed canvas thumbnail in List view by removing forced padding and setting height/width to 100% on .layout-bleed-single; bumped cache buster to v=20261006bm. Status: Done.
+
+- 2026-10-06T21:16:00+02:00: Replaced toolbar buttons with "📂 Export Complete Booklet PDF" in Saved Canvases and "📂 Export All Sets to Disk" in Saved Sets; bumped cache buster to v=20261006bl. Status: Done.
+
+- 2026-10-06T21:10:00+02:00: Fixed "Open Containing Folder" across Saved Canvases and Saved Sets by implementing os.startfile with non-blocking explorer fallback and restarted backend server. Status: Done.
+
 - 2026-10-06T21:04:00+02:00: Fixed vertical image distortion during PDF generation by converting img tags to true aspect-ratio background-image cover layers inside html2canvas onclone callback; bumped cache buster to v=20261006bk. Status: Done.
 
 - 2026-10-06T20:52:00+02:00: Removed min-height override on .spread-viewport and made layout slot heights proportional to preserve strict aspect-ratio geometry without vertical distortion; bumped cache buster to v=20261006bj. Status: Done.

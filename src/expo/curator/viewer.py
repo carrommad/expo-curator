@@ -587,8 +587,11 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                 target_str = str(target_dir.resolve())
                 
                 try:
-                    subprocess.run(f'explorer "{target_str}"', shell=True)
-                except Exception as ex:
+                    if os.name == 'nt':
+                        os.system(f'start explorer "{target_str}"')
+                    else:
+                        subprocess.Popen(["xdg-open", target_str])
+                except Exception:
                     try:
                         os.startfile(target_str)
                     except Exception:

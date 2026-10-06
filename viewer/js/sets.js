@@ -490,17 +490,29 @@ async function toggleExportIndividualSavedSet(sIdx) {
   }
 }
 
-async function openSavedSetsFolder() {
+async function exportAllSavedSetsFolders() {
+  if (!savedSets.length) {
+    alert("No saved photo sets to export.");
+    return;
+  }
   try {
-    const res = await fetch("/api/open_folder", {
+    const res = await fetch("/api/export_saved_sets_folders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ type: "saved_sets" })
+      body: JSON.stringify({ sets: savedSets })
     });
-    if (!res.ok) throw new Error("Server error");
+    if (!res.ok) throw new Error("Export failed");
+    savedSets.forEach(s => s.exported = true);
+    await fetch("/api/saved_sets", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(savedSets, null, 2)
+    });
+    renderSavedSetsUI();
+    alert(`Successfully exported ${savedSets.length} saved sets to output/saved_exhibition_sets/`);
   } catch (err) {
-    console.error("Open folder error:", err);
-    alert("Could not open containing folder: " + err);
+    console.error("Bulk set export error:", err);
+    alert("Could not export sets: " + err);
   }
 }
 

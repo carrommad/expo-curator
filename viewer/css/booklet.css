@@ -964,10 +964,22 @@
   gap: 0.25rem !important;
   border-radius: 4px;
   flex-shrink: 0;
+  overflow: hidden;
 }
 
 .canvases-stream.view-mode-list .spread-viewport .masked-img-box {
   height: 75px !important;
+}
+
+.canvases-stream.view-mode-list .spread-viewport.layout-bleed-single {
+  padding: 0 !important;
+  display: block !important;
+}
+
+.canvases-stream.view-mode-list .spread-viewport.layout-bleed-single .bleed-single-container,
+.canvases-stream.view-mode-list .spread-viewport.layout-bleed-single .masked-img-box {
+  height: 100% !important;
+  width: 100% !important;
 }
 
 .canvases-stream.view-mode-list .spread-viewport.layout-penta-salon .penta-side-col .masked-img-box {
