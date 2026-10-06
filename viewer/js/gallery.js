@@ -72,7 +72,7 @@ function openModal(filename) {
         <div class="modal-info-row"><span>Shape Complexity</span><strong>${item.shape_complexity}</strong></div>
         <div class="modal-info-row"><span>Shape Category</span><strong>${item.shape_category}</strong></div>
         <div class="modal-info-row"><span>Contour Count</span><strong>${item.num_contours}</strong></div>
-        <div class="modal-info-row"><span>Tags</span><strong>${(item.tags || []).join(', ')}</strong></div>
+        <div class="modal-info-row"><span>Tags & Labels</span><strong>${(item.tags || []).join(', ')}</strong></div>
       </div>
     </div>
   `;

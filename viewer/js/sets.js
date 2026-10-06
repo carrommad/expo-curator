@@ -163,18 +163,18 @@ function renderSetsUI() {
           <!-- Slot Controls: Above and outside the photo -->
           <div class="slot-filter-bar">
             <select class="slot-select slot-collection-select" 
-              title="Slot collection / tag filter" 
+              title="Slot Tag filter (Album)" 
               onchange="updateSlotFilter(${setIndex}, ${imgIdx}, 'collection', this.value)">
-              <option value="all" ${slotFilter.collection === 'all' ? 'selected' : ''}>All Sets</option>
+              <option value="all" ${slotFilter.collection === 'all' ? 'selected' : ''}>All Tags</option>
               <option value="exhibition_guru" ${slotFilter.collection === 'exhibition_guru' ? 'selected' : ''}>Exhibition Guru</option>
               <option value="fidel" ${slotFilter.collection === 'fidel' ? 'selected' : ''}>Fidel</option>
               <option value="selection" ${slotFilter.collection === 'selection' ? 'selected' : ''}>Selection</option>
               <option value="mini" ${slotFilter.collection === 'mini' ? 'selected' : ''}>Mini</option>
             </select>
             <select class="slot-select slot-sublabel-select" 
-              title="Slot sub-label criteria (shape, color, scene)" 
+              title="Slot Label criteria (shape, color, scene)" 
               onchange="updateSlotFilter(${setIndex}, ${imgIdx}, 'subLabel', this.value)">
-              <option value="all" ${slotFilter.subLabel === 'all' ? 'selected' : ''}>Any Sub-label</option>
+              <option value="all" ${slotFilter.subLabel === 'all' ? 'selected' : ''}>All Labels</option>
               <optgroup label="Shape">
                 <option value="vertical" ${slotFilter.subLabel === 'vertical' ? 'selected' : ''}>Vertical</option>
                 <option value="portrait" ${slotFilter.subLabel === 'portrait' ? 'selected' : ''}>Portrait</option>

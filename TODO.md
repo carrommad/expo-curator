@@ -10,5 +10,4 @@ in the Exhibition Wall i can only move horizontally the picture that is cropped 
 
 i want more layouts in the dropdown menu of the canvas. is it possible to have a button that adds new frames? could frames be reshaped by dragging the edges?
 
-are both catalog.json and catalog.csv necessary? dont they contain the same info? 
 

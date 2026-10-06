@@ -1049,5 +1049,145 @@
       }
     ],
     "exported": true
+  },
+  {
+    "id": 1791289106872,
+    "name": "Triptych_CHROMATIC_blue_#1",
+    "strategy": "chromatic",
+    "group_size": 3,
+    "saved_at": "2026-10-06T12:18:26.872Z",
+    "images": [
+      {
+        "file_name": "P1040172.JPG",
+        "dominant_hue": 194,
+        "dominant_saturation": 0.176,
+        "dominant_value": 0.808,
+        "mean_hue": 163.33,
+        "mean_saturation": 0.236,
+        "mean_brightness": 0.576,
+        "dominant_rgb": [
+          170.9,
+          197.6,
+          206.9
+        ],
+        "is_monochrome": false,
+        "color_bucket": "blue",
+        "color_sort_key": 194,
+        "aspect_ratio": 1.333,
+        "orientation": "landscape",
+        "edge_density": 0.0049,
+        "num_contours": 4,
+        "num_significant_contours": 0,
+        "circularity": 0,
+        "solidity": 0,
+        "shape_complexity": 0.89,
+        "shape_category": "minimal / smooth",
+        "full_path": "P1040172.JPG",
+        "tags": [
+          "blue",
+          "exhibition_guru",
+          "landscape"
+        ],
+        "book_sequence_index": 178,
+        "shape_sublabel": "landscape",
+        "scene_tags": [],
+        "sub_labels": {
+          "shape": "landscape",
+          "color": "blue",
+          "scenes": []
+        }
+      },
+      {
+        "file_name": "P1040243.JPG",
+        "dominant_hue": 194,
+        "dominant_saturation": 0.192,
+        "dominant_value": 0.925,
+        "mean_hue": 176.22,
+        "mean_saturation": 0.302,
+        "mean_brightness": 0.661,
+        "dominant_rgb": [
+          191.8,
+          226.8,
+          236.4
+        ],
+        "is_monochrome": false,
+        "color_bucket": "blue",
+        "color_sort_key": 194,
+        "aspect_ratio": 1.333,
+        "orientation": "landscape",
+        "edge_density": 0.0103,
+        "num_contours": 10,
+        "num_significant_contours": 0,
+        "circularity": 0,
+        "solidity": 0,
+        "shape_complexity": 2.03,
+        "shape_category": "minimal / smooth",
+        "full_path": "P1040243.JPG",
+        "tags": [
+          "blue",
+          "exhibition_guru",
+          "fidel",
+          "landscape",
+          "urban"
+        ],
+        "book_sequence_index": 179,
+        "shape_sublabel": "landscape",
+        "scene_tags": [
+          "urban"
+        ],
+        "sub_labels": {
+          "shape": "landscape",
+          "color": "blue",
+          "scenes": [
+            "urban"
+          ]
+        }
+      },
+      {
+        "file_name": "P1040362.JPG",
+        "dominant_hue": 194,
+        "dominant_saturation": 0.153,
+        "dominant_value": 0.639,
+        "mean_hue": 179.79,
+        "mean_saturation": 0.146,
+        "mean_brightness": 0.642,
+        "dominant_rgb": [
+          138.8,
+          157.9,
+          163.9
+        ],
+        "is_monochrome": false,
+        "color_bucket": "blue",
+        "color_sort_key": 194,
+        "aspect_ratio": 1.333,
+        "orientation": "landscape",
+        "edge_density": 0.011,
+        "num_contours": 14,
+        "num_significant_contours": 0,
+        "circularity": 0,
+        "solidity": 0,
+        "shape_complexity": 2.5,
+        "shape_category": "minimal / smooth",
+        "full_path": "P1040362.JPG",
+        "tags": [
+          "blue",
+          "exhibition_guru",
+          "landscape",
+          "urban"
+        ],
+        "book_sequence_index": 180,
+        "shape_sublabel": "landscape",
+        "scene_tags": [
+          "urban"
+        ],
+        "sub_labels": {
+          "shape": "landscape",
+          "color": "blue",
+          "scenes": [
+            "urban"
+          ]
+        }
+      }
+    ]
   }
 ]
