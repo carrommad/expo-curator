@@ -1,5 +1,7 @@
 # Project Start
-> **Target:** c:/Users/cromero/Desktop/expo (branch: simplified-booklet)
+> **Target:** c:/Users/cromero/Desktop/expo (branch: main)
+
+- 2026-10-07T00:39:00+02:00: Backed up old branches to backup-simplified-booklet-20261007 and backup-old-main-20261007 (local & origin); unified and promoted working tree to main; removed obsolete simplified-booklet remote. Status: Done.
 
 - 2026-10-07T00:36:00+02:00: Authored PROPOSAL.md defining multi-core ProcessPoolExecutor parallelization architecture and benchmarks for 200+ GB / 50k photo libraries. Status: Done.
 
