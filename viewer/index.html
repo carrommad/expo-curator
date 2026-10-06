@@ -70,6 +70,19 @@
               </select>
             </div>
             <div class="filter-dropdown">
+              <label for="globalBookletShape">Photo Shapes:</label>
+              <select id="globalBookletShape" onchange="applyGlobalBookletShape(this.value)">
+                <option value="rectangle">Clean Rectangle</option>
+                <option value="arch">Editorial Arch / Vault</option>
+                <option value="circle">Circle / Medallion</option>
+                <option value="oval">Oval Vignette</option>
+                <option value="pill">Stadium / Pill</option>
+                <option value="hexagon">Hexagon Cut</option>
+                <option value="diagonal">Angled Polygon Cut</option>
+                <option value="soft">Soft Rounded (24px)</option>
+              </select>
+            </div>
+            <div class="filter-dropdown">
               <label for="filterColorTones">Populate by Hue:</label>
               <select id="filterColorTones" onchange="generateCanvasesFromHue(this.value)">
                 <option value="all">Color Flow (Full Spectrum)</option>

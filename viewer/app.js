@@ -174,6 +174,21 @@ function generateCanvasesFromHue(hueFilter) {
   renderCanvasesUI();
 }
 
+function applyGlobalBookletShape(shape) {
+  activeCanvases.forEach(canvas => {
+    canvas.shapeMask = shape;
+  });
+  renderCanvasesUI();
+}
+
+function updateGlobalBookletFont() {
+  const select = document.getElementById("bookletFontTitle");
+  if (select) {
+    globalTypography.fontFamilyTitle = select.value;
+    renderCanvasesUI();
+  }
+}
+
 function renderCanvasesUI() {
   const container = document.getElementById("canvasesContainer");
   container.innerHTML = "";

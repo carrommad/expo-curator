@@ -306,6 +306,9 @@ body {
   box-shadow: 0 16px 45px rgba(0, 0, 0, 0.6);
   display: flex;
   flex-direction: column;
+  max-width: 1240px;
+  width: 100%;
+  margin: 0 auto;
 }
 
 /* Canvas Toolbar */
@@ -355,11 +358,12 @@ body {
   outline: none;
 }
 
-/* Double-Page Spread Viewport */
+/* Double-Page Spread Viewport (Locked Aspect Ratio) */
 .spread-viewport {
   display: grid;
   grid-template-columns: 1fr 1fr;
   min-height: 520px;
+  aspect-ratio: 16 / 7;
   position: relative;
   background-color: #F4F1EA;
   color: #1f2937;
@@ -991,54 +995,76 @@ body {
 }
 
 .wall-toolbar {
-  padding: 0.85rem 1.5rem;
+  padding: 0.65rem 1.25rem;
   background: #1f2127;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem;
+  gap: 0.85rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  flex-shrink: 0;
+  scrollbar-width: thin;
+}
+
+.wall-toolbar::-webkit-scrollbar {
+  height: 4px;
+}
+
+.wall-toolbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
 }
 
 .wall-toolbar-left {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.75rem;
+  flex-shrink: 0;
 }
 
 .wall-badge {
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--accent-primary);
   background: rgba(59, 130, 246, 0.12);
-  padding: 4px 10px;
+  padding: 3px 8px;
   border-radius: var(--radius-sm);
+  white-space: nowrap;
 }
 
 .wall-set-name {
-  font-size: 0.95rem;
+  font-size: 0.88rem;
   font-weight: 600;
   color: var(--text-main);
+  white-space: nowrap;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .wall-toolbar-center {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
+  gap: 0.85rem;
+  flex-shrink: 0;
 }
 
 .wall-tool-item {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.85rem;
+  gap: 0.4rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .wall-tool-item input[type="color"] {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   border: none;
   border-radius: 4px;
   cursor: pointer;

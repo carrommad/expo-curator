@@ -1,6 +1,7 @@
 # Project Start
 > **Target:** c:/Users/cromero/Desktop/expo
 
+- 2026-10-06T02:05:40+02:00: Added global 'Photo Shapes' scrollable dropdown selector to booklet top bar, made Exhibition Wall toolbar responsive with smooth horizontal overflow scroll so controls never force window zoom out, and locked 2-page booklet canvas spreads to fixed aspect ratio (max-width 1240px, 16/7 ratio) preventing horizontal stretching. Status: Done.
 - 2026-10-06T01:59:45+02:00: Fixed automatic color shift on opening RGB controls by enforcing color-interpolation-filters='sRGB' and strict identity bypass (filter: none) so initial original photo colors remain 100% bit-for-bit untouched until explicitly edited. Status: Done.
 - 2026-10-06T01:56:55+02:00: Upgraded RGB curve interpolation to smooth Monotone Cubic Spline (Fritsch-Carlson), added handy 'Reset Channel' and 'Reset All' buttons directly beneath the curve graph, and restored live parameter sliders (brightness, contrast, saturation, warmth, tint, gamma). Status: Done.
 - 2026-10-06T01:53:00+02:00: Fixed RGB Curves Studio z-index (raised to 2500 above exhibition wall), enabled direct curve line click-and-drag across all channels (Master, Red, Green, Blue) with live visual feedback, and removed extraneous sliders. Status: Done.
