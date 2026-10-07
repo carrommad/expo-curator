@@ -1,6 +1,18 @@
 # Performance & Parallelization
 > **Target:** c:/Users/cromero/Desktop/expo (branch: feature/performance-parallelization)
 
+- 2026-10-07T14:14:00+02:00: Implemented dynamic on-demand web thumbnail generation and disk caching in `viewer.py` with in-memory path indexing and long-lived browser caching headers; enlarged Photo Gallery List mode thumbnail images to 96x72px (commit `55cf496`); bumped cache buster to v=20261007bc. Status: Done.
+
+- 2026-10-07T14:08:00+02:00: Enlarged Photo Gallery List mode thumbnail images to 84x64px across the 6-column grid with calibrated card padding and tag badges (commit `9df4388`); bumped cache buster to v=20261007bb. Status: Done.
+
+- 2026-10-07T14:07:00+02:00: Expanded Photo Gallery List mode to a 6-column grid (`repeat(6, minmax(0, 1fr))`) and enlarged thumbnail images to 60x46px (commit `f837361`); bumped cache buster to v=20261007ba. Status: Done.
+
+- 2026-10-07T14:06:00+02:00: Switched Photo Gallery List mode to a 5-column grid (`repeat(5, minmax(0, 1fr))`) and filtered tag badges to display strictly album tags, excluding all scene, color, and geometric sub-labels (commit `47bdad2`); bumped cache buster to v=20261007az. Status: Done.
+
+- 2026-10-07T14:04:00+02:00: Configured Photo Gallery List mode into a 4-column grid (`repeat(4, minmax(0, 1fr))`) showing enlarged 58x44px preview icons and exclusively album tags (commit `6d49568`); bumped cache buster to v=20261007ay. Status: Done.
+
+- 2026-10-07T14:02:00+02:00: Enlarged Analytics List mode charts (`min-height: 310px; max-height: 330px;`) to cover full vertical viewport at 80% zoom, and transformed Photo Gallery List mode into a 3-column grid with enlarged 64x50px thumbnail icons and streamlined tags (commit `3690950`); bumped cache buster to v=20261007ax. Status: Done.
+
 - 2026-10-07T13:58:00+02:00: Reverted custom CSS zoom overrides and padding reductions from `base.css`, restoring original crisp default typography (`font-size: 16px`) and spacing (commit `d9eef23`); bumped cache buster to v=20261007av. Status: Done.
 
 - 2026-10-07T13:56:00+02:00: Calibrated layout typography (`font-size: 14px`), compacted header & toolbar vertical padding, and calibrated 4x2 Analytics List chart wrappers (`140px-155px`) so all 8 charts fit on a single screen with zero horizontal and zero vertical scroll at 100% browser zoom (commit `f4bc4ad`); bumped cache buster to v=20261007au. Status: Done.

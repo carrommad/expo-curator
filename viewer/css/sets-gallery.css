@@ -435,8 +435,8 @@
 }
 
 .gallery-grid.view-mode-list .gallery-item img {
-  width: 84px;
-  height: 64px;
+  width: 96px;
+  height: 72px;
   aspect-ratio: auto;
   border-radius: 4px;
   flex-shrink: 0;

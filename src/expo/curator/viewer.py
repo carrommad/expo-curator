@@ -61,36 +61,76 @@ def load_aggregated_catalog(force_reload: bool = False) -> list[dict]:
     return final_list
 
 
-def find_image_path_on_disk(filename: str, catalog: list[dict] | None = None) -> Path | None:
-    """Find image file on disk via thumbnails, local albums, or original external full_path."""
-    # 1. Fast local thumbnail
-    thumb_path = BASE_DIR / "images" / "thumbnails" / filename
-    if thumb_path.exists() and thumb_path.is_file():
+THUMBNAILS_DIR = BASE_DIR / "images" / "thumbnails"
+THUMBNAILS_DIR.mkdir(parents=True, exist_ok=True)
+
+
+_PATH_INDEX: dict[str, Path] = {}
+
+
+def get_or_create_thumbnail(filename: str) -> Path | None:
+    """Get existing fast web thumbnail or generate 600px optimized WebP/JPEG thumbnail on demand."""
+    thumb_path = THUMBNAILS_DIR / f"{Path(filename).stem}_thumb.jpg"
+    if thumb_path.exists() and thumb_path.is_file() and thumb_path.stat().st_size > 0:
         return thumb_path
 
-    # 2. Local album folders (Repo & Desktop)
+    # Locate source full image
+    original = find_original_image_path(filename)
+    if not original or not original.exists():
+        return None
+
+    try:
+        from PIL import Image
+        with Image.open(original) as img:
+            img = img.convert("RGB")
+            # Downsample to maximum 600px dimension preserving aspect ratio
+            img.thumbnail((600, 600), Image.Resampling.LANCZOS)
+            thumb_path.parent.mkdir(parents=True, exist_ok=True)
+            img.save(thumb_path, "JPEG", quality=82, optimize=True)
+            return thumb_path
+    except Exception as e:
+        print(f"Error generating thumbnail for {filename}: {e}")
+        return original
+
+
+def find_original_image_path(filename: str, catalog: list[dict] | None = None) -> Path | None:
+    """Locate original full-resolution photo on disk with in-memory lookup cache."""
+    global _PATH_INDEX
+    if filename in _PATH_INDEX:
+        p = _PATH_INDEX[filename]
+        if p and p.exists():
+            return p
+
     desktop_exhibition = Path.home() / "Desktop" / "exhibition_guru" / filename
     if desktop_exhibition.exists() and desktop_exhibition.is_file():
+        _PATH_INDEX[filename] = desktop_exhibition
         return desktop_exhibition
 
     exhibition_path = BASE_DIR / "images" / "exhibition_guru" / filename
     if exhibition_path.exists() and exhibition_path.is_file():
+        _PATH_INDEX[filename] = exhibition_path
         return exhibition_path
 
     processed_path = BASE_DIR / "images" / "processed" / filename
     if processed_path.exists() and processed_path.is_file():
+        _PATH_INDEX[filename] = processed_path
         return processed_path
 
-    # 3. Lookup in active catalog external path
     if catalog is None:
         catalog = load_aggregated_catalog()
     for item in catalog:
         if item.get("file_name") == filename:
             fp = item.get("full_path")
             if fp and Path(fp).exists() and Path(fp).is_file():
+                _PATH_INDEX[filename] = Path(fp)
                 return Path(fp)
 
     return None
+
+
+def find_image_path_on_disk(filename: str, catalog: list[dict] | None = None) -> Path | None:
+    """Find image path for high-res rendering or export."""
+    return find_original_image_path(filename, catalog)
 SAVED_SETS_JSON_PATH = BASE_DIR / "output" / "saved_sets.json"
 SAVED_SETS_CSV_PATH = BASE_DIR / "output" / "saved_sets.csv"
 SAVED_CANVASES_JSON_PATH = BASE_DIR / "output" / "saved_canvases.json"
@@ -311,11 +351,15 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
 
         if path.startswith("/image/"):
             filename = urllib.parse.unquote(path[len("/image/"):])
-            file_path = find_image_path_on_disk(filename)
+            # Check for ?original=1 query parameter if uncompressed full image is specifically requested
+            qs = urllib.parse.parse_qs(parsed.query)
+            if qs.get("original", ["0"])[0] == "1":
+                file_path = find_original_image_path(filename)
+            else:
+                file_path = get_or_create_thumbnail(filename)
 
             if file_path and file_path.exists() and file_path.is_file():
                 self.send_response(200)
-                # Proper content type by suffix
                 ext = file_path.suffix.lower()
                 mime = "image/jpeg"
                 if ext == ".png":
@@ -323,7 +367,7 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                 elif ext == ".webp":
                     mime = "image/webp"
                 self.send_header("Content-Type", mime)
-                self.send_header("Cache-Control", "public, max-age=86400")
+                self.send_header("Cache-Control", "public, max-age=31536000, immutable")
                 self.end_headers()
                 with open(file_path, "rb") as f:
                     self.wfile.write(f.read())
