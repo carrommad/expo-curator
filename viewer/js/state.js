@@ -59,11 +59,15 @@ async function initApp() {
     if (hash.startsWith("wall:")) {
       savedWallSet = decodeURIComponent(hash.substring(5));
       activeTab = localStorage.getItem("curator_active_tab") || "museum";
+    } else if (hash === "saved" || hash === "savedSets") {
+      activeTab = "savedSets";
     } else if (hash) {
       activeTab = hash;
     } else {
       activeTab = localStorage.getItem("curator_active_tab") || "museum";
     }
+
+    if (activeTab === "saved") activeTab = "savedSets";
 
     if (activeTab) {
       switchTab(activeTab);
@@ -94,6 +98,7 @@ let currentGlobalViewMode = "large";
 const panelContainerIds = {
   museum: "setsContainer",
   saved: "savedSetsContainer",
+  savedSets: "savedSetsContainer",
   booklet: "canvasesContainer",
   savedCanvases: "savedCanvasesContainer",
   analytics: "analyticsCardsGrid",
@@ -264,7 +269,8 @@ function switchTab(tab) {
   } else if (tab === "museum") {
     document.getElementById("tabMuseumBtn").classList.add("active");
     document.getElementById("viewMuseum").classList.add("active");
-  } else if (tab === "saved") {
+  } else if (tab === "saved" || tab === "savedSets") {
+    tab = "savedSets";
     document.getElementById("tabSavedBtn").classList.add("active");
     document.getElementById("viewSaved").classList.add("active");
     renderSavedSetsUI();

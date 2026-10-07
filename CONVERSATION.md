@@ -1,6 +1,10 @@
 # Project Start
 > **Target:** c:/Users/cromero/Desktop/expo (branch: main)
 
+- 2026-10-07T13:17:00+02:00: Standardized saved sets navigation URL hash to `#savedSets` with full bidirectional support for `#saved` and `#savedSets` across tab switches and page reloads; bumped cache buster to v=20261007aj. Status: Done.
+
+- 2026-10-07T13:15:00+02:00: Committed and pushed changes to main (commit e887ad9): Exhibition Wall physical rulers & metric calibration, dynamic portrait/landscape standard sizes, uncropped 1:1 natural sizing, Ultra-HD 3x 2-page PDF booklet export, and full page reload state persistence across tabs and Exhibition Wall Studio. Status: Done.
+
 - 2026-10-07T13:12:00+02:00: Restored exact 2-page spread client capture with typography tags and high-resolution 3x scale in saved-canvases.js, and implemented full reload persistence for active tabs and Exhibition Wall Studio in state.js; bumped cache buster to v=20261007ai. Status: Done.
 
 - 2026-10-07T13:07:00+02:00: Upgraded PDF exports to prioritized backend master generator producing 4K (3840x2400) 300 DPI multi-page spreads directly from original raw photo files with Lanczos resampling; bumped cache buster to v=20261007ah. Status: Done.
