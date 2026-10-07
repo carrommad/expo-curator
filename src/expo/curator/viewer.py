@@ -80,8 +80,9 @@ def get_or_create_thumbnail(filename: str) -> Path | None:
         return None
 
     try:
-        from PIL import Image
+        from PIL import Image, ImageOps
         with Image.open(original) as img:
+            img = ImageOps.exif_transpose(img)
             img = img.convert("RGB")
             # Downsample to maximum 600px dimension preserving aspect ratio
             img.thumbnail((600, 600), Image.Resampling.LANCZOS)
