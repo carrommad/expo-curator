@@ -100,13 +100,13 @@ When `Curator.exe` or `Importer.exe` is run for the first time on a fresh USB dr
 To compile or re-build standalone executables:
 ```powershell
 # Build both single-file and portable directory bundles
-python build_executables.py --mode both
+python executables/build_executables.py --mode both
 
 # Or build single-file only
-python build_executables.py --mode onefile
+python executables/build_executables.py --mode onefile
 
 # Or build portable folder only
-python build_executables.py --mode onedir
+python executables/build_executables.py --mode onedir
 ```
 Output binaries are generated in `dist/onefile/` and `dist/onedir/`.
 
@@ -118,7 +118,12 @@ Output binaries are generated in `dist/onefile/` and `dist/onedir/`.
 expo/
 ├── Curator.bat              # One-click dev web viewer launcher
 ├── Importer.bat             # One-click dev external drive photo importer
-├── build_executables.py     # Standalone PyInstaller build script
+├── executables/             # Packaging & build automation
+│   ├── build_executables.py # Standalone PyInstaller build script
+│   ├── make_icons.py        # Multi-resolution Windows icon generator
+│   ├── bin/                 # Built executables (Curator.exe, Importer.exe)
+│   ├── specs/               # PyInstaller .spec files
+│   └── tests/               # Standalone test runners
 ├── images/
 │   ├── presets/
 │   │   └── color_presets.json   # Color curves & auto-correction presets

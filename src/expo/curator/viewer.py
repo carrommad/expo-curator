@@ -8,6 +8,7 @@ import shutil
 import socketserver
 import subprocess
 import threading
+import time
 import urllib.parse
 import webbrowser
 from pathlib import Path
@@ -34,6 +35,10 @@ from expo.shared.paths import (
 
 PORT = 8095
 ensure_app_directories()
+
+# Watchdog heartbeat timestamp (grace period 25s for initial browser startup)
+_LAST_HEARTBEAT_TIME: float = time.time()
+_HEARTBEAT_ACTIVE: bool = False
 
 
 # In-memory cache for aggregated catalog to eliminate repetitive JSON disk reads
@@ -294,11 +299,30 @@ def sync_saved_canvases_to_csv(canvases_list: list[dict]) -> None:
 
 class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
+        # Update MIME map to explicitly serve .svg as image/svg+xml and .ico as image/x-icon
+        self.extensions_map = http.server.SimpleHTTPRequestHandler.extensions_map.copy()
+        self.extensions_map.update({
+            ".svg": "image/svg+xml",
+            ".ico": "image/x-icon",
+            ".js": "application/javascript",
+            ".css": "text/css",
+            ".json": "application/json",
+        })
         super().__init__(*args, directory=str(VIEWER_DIR), **kwargs)
+
+    def translate_path(self, path: str) -> str:
+        """Ensure paths are resolved directly inside VIEWER_DIR for frozen/bundled execution."""
+        path = urllib.parse.urlparse(path).path
+        clean_path = path.lstrip("/")
+        if not clean_path:
+            clean_path = "index.html"
+        target = (VIEWER_DIR / clean_path).resolve()
+        return str(target)
 
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
+
 
         if path == "/api/catalog":
             self.send_response(200)
@@ -398,6 +422,16 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                 self.end_headers()
                 return
 
+        if path == "/api/heartbeat":
+            global _LAST_HEARTBEAT_TIME
+            _LAST_HEARTBEAT_TIME = time.time()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(b'{"status": "alive"}')
+            return
+
         if path.startswith("/download_pdf/"):
             pdf_name = urllib.parse.unquote(path[len("/download_pdf/"):])
             pdf_path = BASE_DIR / "output" / "pdf_booklets" / pdf_name
@@ -421,6 +455,21 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
         path = parsed.path
         length = int(self.headers.get("Content-Length", 0))
         body = self.rfile.read(length) if length > 0 else b"{}"
+
+        if path == "/api/shutdown":
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(b'{"status": "shutting_down"}')
+
+            def _delayed_exit():
+                time.sleep(0.5)
+                print("\nCurator Server gracefully stopped via user close action.")
+                os._exit(0)
+
+            threading.Thread(target=_delayed_exit, daemon=True).start()
+            return
 
         if path == "/api/saved_sets":
             SAVED_SETS_JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -854,14 +903,26 @@ def run_server(port: int = PORT):
         print(f"Expo Studio Viewer (Multi-Threaded) running at {url}")
         
         def _open_browser():
-            import time
             time.sleep(0.6)
             try:
                 webbrowser.open(url)
             except Exception:
                 pass
 
+        def _heartbeat_watchdog():
+            global _LAST_HEARTBEAT_TIME, _HEARTBEAT_ACTIVE
+            # Allow 30 seconds for initial launch and browser load
+            time.sleep(25)
+            _HEARTBEAT_ACTIVE = True
+            while True:
+                time.sleep(3)
+                # If no heartbeat received for > 12 seconds, assume browser closed
+                if _HEARTBEAT_ACTIVE and (time.time() - _LAST_HEARTBEAT_TIME > 12):
+                    print("\nAll Curator browser tabs closed. Shutting down background server...")
+                    os._exit(0)
+
         threading.Thread(target=_open_browser, daemon=True).start()
+        threading.Thread(target=_heartbeat_watchdog, daemon=True).start()
 
         try:
             httpd.serve_forever()

@@ -369,3 +369,41 @@ function downloadMetadataJson() {
   a.click();
 }
 
+// ==========================================================
+// BACKGROUND WATCHDOG HEARTBEAT & APPLICATION EXIT
+// ==========================================================
+function sendWatchdogHeartbeat() {
+  fetch("/api/heartbeat").catch(() => {});
+}
+
+// Ping backend every 4 seconds to keep server alive while tab is open
+setInterval(sendWatchdogHeartbeat, 4000);
+sendWatchdogHeartbeat();
+
+async function handleAppExit() {
+  if (!confirm("Do you want to stop the Curator background server and close the app?")) {
+    return;
+  }
+  try {
+    const btn = document.getElementById("exitAppBtn");
+    if (btn) {
+      btn.textContent = "⏳ Stopping...";
+      btn.disabled = true;
+    }
+    await fetch("/api/shutdown", { method: "POST" });
+    document.body.innerHTML = `
+      <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; background:#0b0f19; color:#f8fafc; font-family:'Plus Jakarta Sans',sans-serif; text-align:center; padding:2rem;">
+        <div style="font-size:3rem; margin-bottom:1rem;">✅</div>
+        <h2 style="font-size:1.75rem; margin-bottom:0.5rem; font-weight:700;">Curator App Stopped</h2>
+        <p style="color:#94a3b8; font-size:1rem; max-width:400px; line-height:1.5;">The background process has exited cleanly. You can now close this browser tab.</p>
+      </div>
+    `;
+    setTimeout(() => {
+      window.close();
+    }, 1000);
+  } catch (err) {
+    console.error("Shutdown error:", err);
+  }
+}
+
+

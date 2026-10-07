@@ -5,7 +5,7 @@ import math
 from pathlib import Path
 from PIL import Image, ImageDraw
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 VIEWER = ROOT / "viewer"
 
 
@@ -134,6 +134,87 @@ def render_master_importer_icon(dim: int = 512) -> Image.Image:
     return img
 
 
+def render_sol_de_mayo_icon(dim: int = 512) -> Image.Image:
+    """
+    Uruguay Sun of May (Sol de Mayo) Icon:
+    16 alternating rays (8 straight + 8 wavy), golden disk, and serene face.
+    """
+    img = Image.new("RGBA", (dim, dim), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+
+    cx, cy = dim / 2.0, dim / 2.0
+    disk_r = dim * 0.20
+    ray_outer = dim * 0.46
+    ray_inner = dim * 0.19
+
+    gold_ray = "#F4B810"
+    ray_border = "#8D5B00"
+
+    # Draw 16 rays (8 straight at 0, 45, 90... + 8 wavy at 22.5, 67.5...)
+    for i in range(16):
+        angle_deg = i * 22.5
+        angle_rad = math.radians(angle_deg)
+        cos_a = math.cos(angle_rad)
+        sin_a = math.sin(angle_rad)
+
+        if i % 2 == 0:
+            # Straight Ray (triangle)
+            perp_rad = angle_rad + math.pi / 2
+            base_w = dim * 0.024
+            tip_x = cx + ray_outer * cos_a
+            tip_y = cy + ray_outer * sin_a
+            b1_x = cx + ray_inner * cos_a + base_w * math.cos(perp_rad)
+            b1_y = cy + ray_inner * sin_a + base_w * math.sin(perp_rad)
+            b2_x = cx + ray_inner * cos_a - base_w * math.cos(perp_rad)
+            b2_y = cy + ray_inner * sin_a - base_w * math.sin(perp_rad)
+            draw.polygon([(b1_x, b1_y), (tip_x, tip_y), (b2_x, b2_y)], fill=gold_ray, outline=ray_border, width=2)
+        else:
+            # Wavy Ray
+            tip_x = cx + ray_outer * cos_a
+            tip_y = cy + ray_outer * sin_a
+            perp_rad = angle_rad + math.pi / 2
+            mid1_r = dim * 0.28
+            mid1_w = dim * 0.045
+            mid2_r = dim * 0.38
+            mid2_w = -dim * 0.025
+            
+            p1_x = cx + mid1_r * cos_a + mid1_w * math.cos(perp_rad)
+            p1_y = cy + mid1_r * sin_a + mid1_w * math.sin(perp_rad)
+            p2_x = cx + mid2_r * cos_a + mid2_w * math.cos(perp_rad)
+            p2_y = cy + mid2_r * sin_a + mid2_w * math.sin(perp_rad)
+            
+            base_x = cx + ray_inner * cos_a
+            base_y = cy + ray_inner * sin_a
+            
+            draw.polygon([(base_x, base_y), (p1_x, p1_y), (tip_x, tip_y), (p2_x, p2_y)], fill=gold_ray, outline=ray_border, width=2)
+
+    # Central Golden Sun Disk
+    draw.ellipse([cx - disk_r, cy - disk_r, cx + disk_r, cy + disk_r], fill="#F8C72D", outline="#8D5B00", width=4)
+
+    # Features (Eyes, nose, mouth) in warm chestnut
+    feature_color = "#6A3800"
+    # Eyebrows & almond eyes
+    eye_offset_x = dim * 0.075
+    eye_y = cy - dim * 0.045
+    eye_w = dim * 0.038
+    eye_h = dim * 0.018
+
+    # Left eye
+    draw.ellipse([cx - eye_offset_x - eye_w, eye_y - eye_h, cx - eye_offset_x + eye_w, eye_y + eye_h], fill="#FFFFFF", outline=feature_color, width=2)
+    draw.ellipse([cx - eye_offset_x - dim * 0.015, eye_y - dim * 0.015, cx - eye_offset_x + dim * 0.015, eye_y + dim * 0.015], fill=feature_color)
+    # Right eye
+    draw.ellipse([cx + eye_offset_x - eye_w, eye_y - eye_h, cx + eye_offset_x + eye_w, eye_y + eye_h], fill="#FFFFFF", outline=feature_color, width=2)
+    draw.ellipse([cx + eye_offset_x - dim * 0.015, eye_y - dim * 0.015, cx + eye_offset_x + dim * 0.015, eye_y + dim * 0.015], fill=feature_color)
+
+    # Nose
+    draw.polygon([(cx, cy - dim * 0.04), (cx + dim * 0.015, cy + dim * 0.03), (cx - dim * 0.015, cy + dim * 0.03)], fill="#E6A100", outline=feature_color, width=2)
+
+    # Serene smile
+    draw.arc([cx - dim * 0.07, cy + dim * 0.01, cx + dim * 0.07, cy + dim * 0.10], start=10, end=170, fill=feature_color, width=3)
+
+    return img
+
+
 def build_icon_file(render_fn, out_path: Path):
     """Generate multi-resolution .ico containing 16, 24, 32, 48, 64, 128, 256 pixel sizes."""
     master = render_fn(512)
@@ -145,9 +226,14 @@ def build_icon_file(render_fn, out_path: Path):
         sizes=[(sz, sz) for sz in sizes],
         append_images=resized_images[:-1],
     )
+    # Also save master 256px and 64px PNG for web favicons
+    if out_path.stem == "favicon":
+        master.resize((64, 64), Image.Resampling.LANCZOS).save(out_path.parent / "favicon.png", format="PNG")
     print(f"[OK] Generated Windows icon {out_path.name} with standard resolutions: {sizes}")
 
 
 if __name__ == "__main__":
     build_icon_file(render_master_curator_icon, VIEWER / "curator.ico")
     build_icon_file(render_master_importer_icon, VIEWER / "importer.ico")
+    build_icon_file(render_sol_de_mayo_icon, VIEWER / "favicon.ico")
+

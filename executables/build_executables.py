@@ -13,11 +13,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT_DIR = Path(__file__).resolve().parent
+ROOT_DIR = Path(__file__).resolve().parent.parent
 SRC_DIR = ROOT_DIR / "src"
 VIEWER_DIR = ROOT_DIR / "viewer"
-DIST_DIR = ROOT_DIR / "dist"
-BUILD_DIR = ROOT_DIR / "build"
+EXECUTABLES_DIR = ROOT_DIR / "executables"
+DIST_DIR = EXECUTABLES_DIR / "bin"
+SPECS_DIR = EXECUTABLES_DIR / "specs"
+BUILD_DIR = EXECUTABLES_DIR / "build"
 
 
 def build_app(app_name: str, entry_script: Path, mode: str = "onefile") -> None:
@@ -27,6 +29,7 @@ def build_app(app_name: str, entry_script: Path, mode: str = "onefile") -> None:
 
     dist_path = DIST_DIR / mode
     dist_path.mkdir(parents=True, exist_ok=True)
+    SPECS_DIR.mkdir(parents=True, exist_ok=True)
 
     cmd = [
         sys.executable,
@@ -37,6 +40,8 @@ def build_app(app_name: str, entry_script: Path, mode: str = "onefile") -> None:
         "--name",
         app_name,
         f"--{mode}",
+        "--specpath",
+        str(SPECS_DIR),
     ]
 
     # Suppress black terminal CMD window (pure GUI / dialog / browser app)
@@ -48,49 +53,76 @@ def build_app(app_name: str, entry_script: Path, mode: str = "onefile") -> None:
         cmd.extend(["--icon", str(icon_file)])
 
     cmd.extend([
-
-
         "--distpath",
         str(dist_path),
         "--workpath",
         str(BUILD_DIR / mode / app_name),
         "--paths",
         str(SRC_DIR),
-
-        # Embed viewer directory into the executable
-        "--add-data",
-        f"{VIEWER_DIR};viewer",
-        # Explicit hidden imports & collected packages
-        "--collect-all",
-        "PIL",
-        "--collect-all",
-        "reportlab",
-        "--collect-all",
-        "cv2",
-        "--collect-all",
-        "sklearn",
-        "--collect-all",
-        "pandas",
-        "--hidden-import",
-        "expo",
-        "--hidden-import",
-        "expo.shared",
-        "--hidden-import",
-        "expo.shared.paths",
-        "--hidden-import",
-        "expo.shared.color",
-        "--hidden-import",
-        "expo.shared.shapes",
-        "--hidden-import",
-        "expo.curator",
-        "--hidden-import",
-        "expo.curator.viewer",
-        "--hidden-import",
-        "expo.importer",
-        "--hidden-import",
-        "expo.importer.importer",
-        str(entry_script),
     ])
+
+    if app_name == "Curator":
+        # Curator: Web UI server, PDF generation, Pillow thumbnails
+        cmd.extend([
+            "--add-data",
+            f"{VIEWER_DIR};viewer",
+            "--collect-all",
+            "PIL",
+            "--collect-all",
+            "reportlab",
+            "--hidden-import",
+            "expo",
+            "--hidden-import",
+            "expo.shared",
+            "--hidden-import",
+            "expo.shared.paths",
+            "--hidden-import",
+            "expo.curator",
+            "--hidden-import",
+            "expo.curator.viewer",
+            "--exclude-module",
+            "cv2",
+            "--exclude-module",
+            "sklearn",
+            "--exclude-module",
+            "scipy",
+            "--exclude-module",
+            "pandas",
+            "--exclude-module",
+            "matplotlib",
+        ])
+    else:
+        # Importer: Image analysis, OpenCV, Scikit-Learn clustering, Pillow
+        cmd.extend([
+            "--collect-all",
+            "PIL",
+            "--collect-all",
+            "cv2",
+            "--collect-all",
+            "sklearn",
+            "--hidden-import",
+            "expo",
+            "--hidden-import",
+            "expo.shared",
+            "--hidden-import",
+            "expo.shared.paths",
+            "--hidden-import",
+            "expo.shared.color",
+            "--hidden-import",
+            "expo.shared.shapes",
+            "--hidden-import",
+            "expo.importer",
+            "--hidden-import",
+            "expo.importer.importer",
+            "--exclude-module",
+            "reportlab",
+            "--exclude-module",
+            "pandas",
+            "--exclude-module",
+            "matplotlib",
+        ])
+
+    cmd.append(str(entry_script))
 
 
     print(f"Running: {' '.join(cmd)}")
