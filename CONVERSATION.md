@@ -1,7 +1,10 @@
 # Standalone Executable Packaging
 > **Target:** c:/Users/cromero/Desktop/expo (branch: feature/standalone-executable)
 
+- 2026-10-07T15:13:10+02:00: Designed and embedded custom multi-resolution Windows icons into standalone binaries (Gallery Frame for `Curator.exe` and Photo Stack for `Importer.exe`) via [make_icons.py](file:///c:/Users/cromero/Desktop/expo/make_icons.py) and [build_executables.py](file:///c:/Users/cromero/Desktop/expo/build_executables.py), preserving Sol de Mayo exclusively on the browser tab, and updated `C:\Users\cromero\Desktop\standalone\`. Status: Done.
+
 - 2026-10-07T15:00:30+02:00: Created custom Uruguay Sun of May (*Sol de Mayo*) vector SVG favicon ([favicon.svg](file:///c:/Users/cromero/Desktop/expo/viewer/favicon.svg)) and linked in [index.html](file:///c:/Users/cromero/Desktop/expo/viewer/index.html) across all branches. Status: Done.
+
 
 - 2026-10-07T14:58:45+02:00: Converted `Importer.exe` to pure GUI dialogs (native info popup + File Explorer Browse dialog + completion messagebox) with `--noconsole` in [importer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/importer/importer.py) and [build_executables.py](file:///c:/Users/cromero/Desktop/expo/build_executables.py), updated [README.md](file:///c:/Users/cromero/Desktop/expo/README.md), rebuilt, and updated `C:\Users\cromero\Desktop\standalone\`. Status: Done.
 

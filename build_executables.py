@@ -42,7 +42,13 @@ def build_app(app_name: str, entry_script: Path, mode: str = "onefile") -> None:
     # Suppress black terminal CMD window (pure GUI / dialog / browser app)
     cmd.append("--noconsole")
 
+    # Set native Windows Application Icon (.ico)
+    icon_file = VIEWER_DIR / f"{app_name.lower()}.ico"
+    if icon_file.exists():
+        cmd.extend(["--icon", str(icon_file)])
+
     cmd.extend([
+
 
         "--distpath",
         str(dist_path),
