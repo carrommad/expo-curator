@@ -350,7 +350,29 @@ function applyScaleToSelected(factor) {
 function applyRotateToSelected() {
   if (selectedWallItemIdx === null || !activeWallConfig.items[selectedWallItemIdx]) return;
   const item = activeWallConfig.items[selectedWallItemIdx];
+  const oldW = item.width || 300;
+  const oldH = item.height || 200;
+  
+  // Swap frame width and height so the frame rotates along with the photo
+  const newW = oldH;
+  const newH = oldW;
+  
+  // Keep frame centered around the same point
+  const centerX = item.x + oldW / 2;
+  const centerY = item.y + oldH / 2;
+  item.x = Math.round(centerX - newW / 2);
+  item.y = Math.round(centerY - newH / 2);
+  item.width = newW;
+  item.height = newH;
+  
+  // Advance rotation
   item.rotation = ((item.rotation || 0) + 90) % 360;
+  
+  // Reset crop pan offsets to center
+  item.cropX = 0;
+  item.cropY = 0;
+  clampCropItem(item);
+  
   selectWallItem(selectedWallItemIdx);
   renderWallBoard();
 }
@@ -610,7 +632,15 @@ function onWallImgLoad(imgEl, idx) {
 function getWallImgBaseDims(item) {
   const frameW = item.width || 300;
   const frameH = item.height || 200;
-  const frameAspect = frameW / Math.max(1, frameH);
+  const rot = (item.rotation || 0) % 360;
+  const isRotated90 = (rot === 90 || rot === 270);
+  
+  // When rotated 90 or 270 deg, the CSS transform rotates the element around its center,
+  // so the img element's width occupies the frame's height, and img element's height occupies frame's width.
+  const targetW = isRotated90 ? frameH : frameW;
+  const targetH = isRotated90 ? frameW : frameH;
+  const targetAspect = targetW / Math.max(1, targetH);
+  
   const catItem = catalogData.find(c => c.file_name === item.file_name);
   let imgAspect = 1.5;
   if (item._natAspect) {
@@ -619,17 +649,17 @@ function getWallImgBaseDims(item) {
     if (catItem.aspect_ratio) imgAspect = catItem.aspect_ratio;
     else if (catItem.orientation === "portrait") imgAspect = 2 / 3;
   }
-  let w = frameW, h = frameH;
-  if (imgAspect > frameAspect) {
-    h = frameH;
-    w = frameH * imgAspect;
+  let w = targetW, h = targetH;
+  if (imgAspect > targetAspect) {
+    h = targetH;
+    w = targetH * imgAspect;
   } else {
-    w = frameW;
-    h = frameW / Math.max(0.01, imgAspect);
+    w = targetW;
+    h = targetW / Math.max(0.01, imgAspect);
   }
   
-  // For standard preset crops (e.g. 1:1 square, 1:2 pillar), allow a slight pan slack (1.1x) for flexible composition.
-  // For 'natural' (Original 1:1), keep slack strictly at 1.0 so 100% of the authentic photo is uncropped and visible.
+  // For standard preset crops, allow slight slack for flexible composition.
+  // For 'natural' (Original 1:1), keep slack strictly at 1.0.
   const isNatural = (!item.standardSize || item.standardSize === "natural");
   const panSlack = isNatural ? 1.0 : 1.15;
   const finalW = Math.round(w * panSlack);
