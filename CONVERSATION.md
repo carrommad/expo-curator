@@ -1,6 +1,8 @@
 # Performance & Parallelization
 > **Target:** c:/Users/cromero/Desktop/expo (branch: feature/performance-parallelization)
 
+- 2026-10-07T13:58:00+02:00: Reverted custom CSS zoom overrides and padding reductions from `base.css`, restoring original crisp default typography (`font-size: 16px`) and spacing (commit `d9eef23`); bumped cache buster to v=20261007av. Status: Done.
+
 - 2026-10-07T13:56:00+02:00: Calibrated layout typography (`font-size: 14px`), compacted header & toolbar vertical padding, and calibrated 4x2 Analytics List chart wrappers (`140px-155px`) so all 8 charts fit on a single screen with zero horizontal and zero vertical scroll at 100% browser zoom (commit `f4bc4ad`); bumped cache buster to v=20261007au. Status: Done.
 
 - 2026-10-07T13:53:00+02:00: Applied `zoom: 0.80` and `font-size: 13.5px` directly to root `html` element so that default 100% browser zoom displays at 80% without manual browser zoom-out; updated master style loader cache busters to v=20261007at (commit `26e7072`). Status: Done.
