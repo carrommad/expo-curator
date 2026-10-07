@@ -147,9 +147,13 @@ function setGlobalDisplayMode(mode) {
     }
   });
 
-  // Trigger resize on active chart instances if switching mode
+  // Trigger resize and legend update on active chart instances if switching mode
   if (typeof activeChartInstances !== "undefined") {
     setTimeout(() => {
+      if (activeChartInstances.color && activeChartInstances.color.options && activeChartInstances.color.options.plugins) {
+        activeChartInstances.color.options.plugins.legend.display = (mode === "large");
+        activeChartInstances.color.update();
+      }
       Object.values(activeChartInstances).forEach(chart => {
         if (chart && typeof chart.resize === "function") chart.resize();
       });
@@ -269,7 +273,10 @@ function renderStats() {
   document.getElementById("tabSavedCanvasesCount").textContent = savedCanvases.length;
 }
 
-// Tab Switching with persistence
+let savedCanvasesDirty = true;
+let savedSetsDirty = true;
+
+// Tab Switching with persistence & instant non-blocking transitions
 function switchTab(tab) {
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
   document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
@@ -280,7 +287,10 @@ function switchTab(tab) {
   } else if (tab === "savedCanvases") {
     document.getElementById("tabSavedCanvasesBtn").classList.add("active");
     document.getElementById("viewSavedCanvases").classList.add("active");
-    renderSavedCanvasesUI();
+    if (savedCanvasesDirty) {
+      renderSavedCanvasesUI();
+      savedCanvasesDirty = false;
+    }
   } else if (tab === "museum") {
     document.getElementById("tabMuseumBtn").classList.add("active");
     document.getElementById("viewMuseum").classList.add("active");
@@ -288,13 +298,18 @@ function switchTab(tab) {
     tab = "savedSets";
     document.getElementById("tabSavedBtn").classList.add("active");
     document.getElementById("viewSaved").classList.add("active");
-    renderSavedSetsUI();
+    if (savedSetsDirty) {
+      renderSavedSetsUI();
+      savedSetsDirty = false;
+    }
   } else if (tab === "analytics") {
     document.getElementById("tabAnalyticsBtn").classList.add("active");
     document.getElementById("viewAnalytics").classList.add("active");
     if (!chartsInitialized) {
-      initCharts();
-      chartsInitialized = true;
+      requestAnimationFrame(() => {
+        initCharts();
+        chartsInitialized = true;
+      });
     }
   } else if (tab === "gallery") {
     document.getElementById("tabGalleryBtn").classList.add("active");
@@ -353,4 +368,42 @@ function downloadMetadataJson() {
   a.download = currentMetadataPayload.filename || "metadata.json";
   a.click();
 }
+
+// ==========================================================
+// BACKGROUND WATCHDOG HEARTBEAT & APPLICATION EXIT
+// ==========================================================
+function sendWatchdogHeartbeat() {
+  fetch("/api/heartbeat").catch(() => {});
+}
+
+// Ping backend every 4 seconds to keep server alive while tab is open
+setInterval(sendWatchdogHeartbeat, 4000);
+sendWatchdogHeartbeat();
+
+async function handleAppExit() {
+  if (!confirm("Do you want to stop the Curator background server and close the app?")) {
+    return;
+  }
+  try {
+    const btn = document.getElementById("exitAppBtn");
+    if (btn) {
+      btn.textContent = "⏳ Stopping...";
+      btn.disabled = true;
+    }
+    await fetch("/api/shutdown", { method: "POST" });
+    document.body.innerHTML = `
+      <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; background:#0b0f19; color:#f8fafc; font-family:'Plus Jakarta Sans',sans-serif; text-align:center; padding:2rem;">
+        <div style="font-size:3rem; margin-bottom:1rem;">✅</div>
+        <h2 style="font-size:1.75rem; margin-bottom:0.5rem; font-weight:700;">Curator App Stopped</h2>
+        <p style="color:#94a3b8; font-size:1rem; max-width:400px; line-height:1.5;">The background process has exited cleanly. You can now close this browser tab.</p>
+      </div>
+    `;
+    setTimeout(() => {
+      window.close();
+    }, 1000);
+  } catch (err) {
+    console.error("Shutdown error:", err);
+  }
+}
+
 
