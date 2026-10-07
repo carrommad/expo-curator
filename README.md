@@ -9,10 +9,11 @@ An image curation, automated sub-classification, booklet design, and exhibition 
 ### 1. External Drive In-Place Importing (No 200 GB Copy)
 If you have tens or hundreds of gigabytes of photos on an external SSD or SD card:
 - **Do NOT copy them into the repository.**
-- Double-click [`Import.bat`](file:///c:/Users/cromero/Desktop/expo/Import.bat) or run:
+- Double-click [`Importer.bat`](file:///c:/Users/cromero/Desktop/expo/Importer.bat) or run:
   ```powershell
   .venv\Scripts\python -m expo.importer
   ```
+
 - **Folder Selection Options**:
   - `[1] Windows Browse Dialog (Default)`: Point and click directly in the Windows File Explorer dialog.
   - `[2] Console Tree Navigator`: Step into drives and subfolders via keyboard (`1`, `2`, `..`).
@@ -78,11 +79,46 @@ Open **`http://localhost:8085/`** in your browser.
 
 ---
 
+## 💾 Standalone Portable Executables (USB Drive Ready)
+
+Expo Curator and Importer can be distributed as self-contained Windows `.exe` files that run from a USB drive on any 64-bit Windows PC without requiring Python or dependencies.
+
+### 🌟 Automatic Directory Bootstrapping
+When `Curator.exe` or `Importer.exe` is run for the first time on a fresh USB drive or folder, it automatically bootstraps all required folder structures beside itself:
+- `images/catalogs/` (metadata catalogs)
+- `images/thumbnails/` (high-performance web thumbnails)
+- `output/` (`saved_sets`, `saved_canvases`, `saved_walls`, `booklets`, `high_res`)
+
+### 📦 Distribution Options
+
+| Mode | Format | Description |
+| :--- | :--- | :--- |
+| **Single-File (`--onefile`)** | `Curator.exe`<br>`Importer.exe` | 1 file per app on USB root. Self-extracts dynamically to `%TEMP%` and runs. |
+| **Portable Directory (`--onedir`)** | `dist/onedir/` | Pre-unpacked folder. Launches instantly on USB drives with no decompression latency. |
+
+### 🛠️ Building the Executables
+To compile or re-build standalone executables:
+```powershell
+# Build both single-file and portable directory bundles
+python build_executables.py --mode both
+
+# Or build single-file only
+python build_executables.py --mode onefile
+
+# Or build portable folder only
+python build_executables.py --mode onedir
+```
+Output binaries are generated in `dist/onefile/` and `dist/onedir/`.
+
+---
+
 ## 📁 Repository Structure
 
 ```text
 expo/
-├── Import.bat               # One-click external drive photo importer
+├── Curator.bat              # One-click dev web viewer launcher
+├── Importer.bat             # One-click dev external drive photo importer
+├── build_executables.py     # Standalone PyInstaller build script
 ├── images/
 │   ├── presets/
 │   │   └── color_presets.json   # Color curves & auto-correction presets
@@ -96,7 +132,9 @@ expo/
 │   ├── saved_canvases.json  # Saved 2-page booklet spreads
 │   └── saved_exhibition_walls.json # Saved exhibition wall arrangements
 ├── src/expo/
-│   ├── shared/              # Mathematical color and shape extraction
+│   ├── curator_app.py       # Standalone Curator executable entry point
+│   ├── importer_app.py      # Standalone Importer executable entry point
+│   ├── shared/              # Shared color, shape extraction & runtime path bootstrap
 │   ├── curator/             # Web viewer server and book pipeline
 │   └── importer/            # In-place drive scanner & sub-classifier
 └── viewer/                  # Modern client interface
@@ -104,3 +142,4 @@ expo/
     ├── css/                 # Modular dark-mode design system
     └── index.html           # Unified web application layout
 ```
+
