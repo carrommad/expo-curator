@@ -10,20 +10,29 @@ import subprocess
 import urllib.parse
 from pathlib import Path
 
-PORT = 8080
+PORT = 8095
 BASE_DIR = Path(__file__).resolve().parents[3]
 CATALOGS_DIR = BASE_DIR / "images" / "catalogs"
 VIEWER_DIR = BASE_DIR / "viewer"
 
+# In-memory cache for aggregated catalog to eliminate repetitive JSON disk reads
+_CATALOG_CACHE: list[dict] | None = None
+_CATALOG_MTIMES: dict[str, float] = {}
 
-def load_aggregated_catalog() -> list[dict]:
-    """Dynamically scan all JSON files in images/catalogs/ and merge them."""
+
+def load_aggregated_catalog(force_reload: bool = False) -> list[dict]:
+    """Dynamically scan all JSON files in images/catalogs/ with mtime-aware in-memory caching."""
+    global _CATALOG_CACHE, _CATALOG_MTIMES
     if not CATALOGS_DIR.exists():
         CATALOGS_DIR.mkdir(parents=True, exist_ok=True)
-    
-    merged: dict[str, dict] = {}
-    catalog_files = sorted(list(CATALOGS_DIR.glob("*.json")))
 
+    catalog_files = sorted(list(CATALOGS_DIR.glob("*.json")))
+    current_mtimes = {str(f): f.stat().st_mtime for f in catalog_files}
+
+    if not force_reload and _CATALOG_CACHE is not None and current_mtimes == _CATALOG_MTIMES:
+        return _CATALOG_CACHE
+
+    merged: dict[str, dict] = {}
     for cat_file in catalog_files:
         try:
             with open(cat_file, "r", encoding="utf-8") as f:
@@ -43,10 +52,12 @@ def load_aggregated_catalog() -> list[dict]:
         except Exception as e:
             print(f"Error loading catalog {cat_file.name}: {e}")
 
-    # Re-index sequence
     final_list = list(merged.values())
     for idx, item in enumerate(final_list):
         item["book_sequence_index"] = idx + 1
+
+    _CATALOG_CACHE = final_list
+    _CATALOG_MTIMES = current_mtimes
     return final_list
 
 
@@ -771,8 +782,13 @@ def run_server(port: int = PORT):
             pass
 
     handler = ExpoViewerHandler
-    with socketserver.TCPServer(("", port), handler) as httpd:
-        print(f"Expo Studio Viewer running at http://localhost:{port}/")
+    # Multi-threaded TCP server handles concurrent image thumbnail and API requests non-blocking
+    class ThreadedTCPServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
+        daemon_threads = True
+        allow_reuse_address = True
+
+    with ThreadedTCPServer(("", port), handler) as httpd:
+        print(f"Expo Studio Viewer (Multi-Threaded) running at http://localhost:{port}/")
         try:
             httpd.serve_forever()
         except KeyboardInterrupt:
