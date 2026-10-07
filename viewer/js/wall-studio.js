@@ -519,7 +519,7 @@ function renderWallBoard() {
     node.innerHTML = `
       <div class="wall-photo-inner ${maskClass}">
         <img 
-          src="/image/${encodeURIComponent(item.file_name)}" 
+          src="/image/${encodeURIComponent(item.file_name)}?v=rot1" 
           alt="${item.file_name}" 
           class="wall-draggable-crop"
           style="${imgTransform}" 

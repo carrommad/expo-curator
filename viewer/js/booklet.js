@@ -476,7 +476,7 @@ function renderCanvasesUI() {
              ondblclick="openCropModalForCanvasPhoto(${idx}, ${imgPosIdx})"
              title="Double-click to open Crop & Framing Viewer">
           <img 
-            src="/image/${encodeURIComponent(imgFileName)}" 
+            src="/image/${encodeURIComponent(imgFileName)}?v=rot1" 
             alt="${imgFileName}" 
             class="draggable-frame"
             style="${transformStyle}" 
