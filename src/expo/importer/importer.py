@@ -19,6 +19,7 @@ from expo.shared.paths import (
     IMAGES_DIR,
     OUTPUT_DIR,
     THUMBNAILS_DIR,
+    VIEWER_DIR,
     ensure_app_directories,
 )
 from expo.shared.shapes import extract_shape_features
@@ -244,15 +245,17 @@ def pick_folder_gui() -> Path | None:
         from tkinter import filedialog, messagebox
 
         root = tk.Tk()
+        root.withdraw()
+        root.attributes("-topmost", True)
+        root.update_idletasks()
+        root.update()
+
         icon_p = VIEWER_DIR / "importer.ico"
         if icon_p.exists():
             try:
                 root.iconbitmap(str(icon_p))
             except Exception:
                 pass
-
-        root.withdraw()
-        root.attributes("-topmost", True)
 
         # Inform user before file dialog
         messagebox.showinfo(
@@ -261,10 +264,14 @@ def pick_folder_gui() -> Path | None:
             parent=root,
         )
 
+        root.update_idletasks()
+        root.update()
         selected = filedialog.askdirectory(
             title="Expo Curator - Select Photo Folder or External Drive",
             parent=root,
+            mustexist=True,
         )
+        root.update_idletasks()
         root.destroy()
 
         if selected:
@@ -612,8 +619,17 @@ def run_import_cli():
         final_list = list(label_dict.values())
         for idx, item in enumerate(final_list):
             item["book_sequence_index"] = idx + 1
+        def _json_serialize_fallback(obj):
+            if isinstance(obj, np.bool_):
+                return bool(obj)
+            if isinstance(obj, (np.floating, np.integer)):
+                return obj.item()
+            if isinstance(obj, np.ndarray):
+                return obj.tolist()
+            return str(obj)
+
         with open(label_cat_path, "w", encoding="utf-8") as f:
-            json.dump(final_list, f, indent=2, ensure_ascii=False)
+            json.dump(final_list, f, indent=2, ensure_ascii=False, default=_json_serialize_fallback)
 
     progress_dialog.close()
     total_time = time.perf_counter() - t_start_all

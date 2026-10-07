@@ -72,14 +72,14 @@ def extract_color_features(img_bgr: np.ndarray, n_clusters: int = 5) -> dict[str
             color_bucket = "purple"
 
     return {
-        "dominant_hue": round(dom_hue, 2),
-        "dominant_saturation": round(dom_sat, 3),
-        "dominant_value": round(dom_val, 3),
-        "mean_hue": round(mean_h, 2),
-        "mean_saturation": round(mean_s, 3),
-        "mean_brightness": round(mean_v, 3),
+        "dominant_hue": round(float(dom_hue), 2),
+        "dominant_saturation": round(float(dom_sat), 3),
+        "dominant_value": round(float(dom_val), 3),
+        "mean_hue": round(float(mean_h), 2),
+        "mean_saturation": round(float(mean_s), 3),
+        "mean_brightness": round(float(mean_v), 3),
         "dominant_rgb": [round(float(c), 1) for c in dominant_rgb],
-        "is_monochrome": is_monochrome,
-        "color_bucket": color_bucket,
-        "color_sort_key": round(sort_key_color, 2),
+        "is_monochrome": bool(is_monochrome),
+        "color_bucket": str(color_bucket),
+        "color_sort_key": round(float(sort_key_color), 2),
     }

@@ -24,13 +24,13 @@ if __name__ == "__main__":
     except Exception:
         pass
 
+    log_file = Path(sys.executable).parent / "curator_crash.log" if getattr(sys, "frozen", False) else Path("curator_crash.log")
     try:
         ensure_app_directories()
         main()
     except Exception as exc:
         import traceback
-        log_file = Path(sys.executable).parent / "curator_crash.log" if getattr(sys, "frozen", False) else Path("curator_crash.log")
-        with open(log_file, "w", encoding="utf-8") as f:
-            f.write(traceback.format_exc())
+        with open(log_file, "a", encoding="utf-8") as f:
+            f.write(traceback.format_exc() + "\n")
 
 

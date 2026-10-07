@@ -1,6 +1,14 @@
 # Standalone Executable Packaging
 > **Target:** c:/Users/cromero/Desktop/expo (branch: feature/standalone-executable)
 
+- 2026-10-07T18:35:00+02:00: Fixed JSON serialization error (`TypeError: Object of type bool is not JSON serializable`) by explicitly converting `numpy.bool_` to Python `bool` in [color.py](file:///c:/Users/cromero/Desktop/expo/src/expo/shared/color.py) and adding a robust NumPy type fallback serializer in [importer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/importer/importer.py), rebuilt `Importer.exe`, and updated `C:\Users\cromero\Desktop\standalone\Importer.exe`. Status: Done.
+
+- 2026-10-07T18:31:00+02:00: Fixed missing `VIEWER_DIR` import in [importer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/importer/importer.py) that was causing `pick_folder_gui` to fail on icon resolution, rebuilt `Importer.exe`, verified running state, and updated `C:\Users\cromero\Desktop\standalone\Importer.exe`. Status: Done.
+
+- 2026-10-07T18:26:00+02:00: Fixed socket connection termination in [viewer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/curator/viewer.py) by safely suppressing `log_message` under `--noconsole` mode (`sys.stderr` is `None`), rebuilt and verified `Curator.exe` serving `200 OK` on root and API endpoints, and refreshed `C:\Users\cromero\Desktop\standalone\`. Status: Done.
+
+- 2026-10-07T18:04:00+02:00: Fixed Tkinter window pump and dialog display in [importer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/importer/importer.py) so folder picker opens properly in `--noconsole` mode; tuned heartbeat watchdog in [viewer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/curator/viewer.py) to prevent premature timeouts; recompiled single-file binaries and deployed to `C:\Users\cromero\Desktop\standalone\`. Status: Done.
+
 - 2026-10-07T17:40:00+02:00: Registered explicit Windows `AppUserModelID` (`expo.curator.importer.v1` and `expo.curator.studio.v1`) and bound native `.ico` bitmap to all Tkinter dialog and progress windows in [importer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/importer/importer.py), [importer_app.py](file:///c:/Users/cromero/Desktop/expo/src/expo/importer_app.py), and [curator_app.py](file:///c:/Users/cromero/Desktop/expo/src/expo/curator_app.py); bundled `viewer/` assets into `Importer.exe` to guarantee icon resolution; refreshed `C:\Users\cromero\Desktop\standalone\`. Status: Done.
 
 - 2026-10-07T17:34:00+02:00: Added visual native Tkinter progress dialog window to [importer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/importer/importer.py) displaying album name, filename, progress bar, percentage, and ingestion rate; switched to thread pool worker pool to avoid frozen process spawn deadlocks; extended [viewer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/curator/viewer.py) browser watchdog grace period to 60s; rebuilt binaries and updated `C:\Users\cromero\Desktop\standalone\`. Status: Done.
