@@ -34,10 +34,11 @@ function renderGallery(items = catalogData, reset = true) {
 
     const excludedSubLabels = new Set([
       "vertical", "horizontal", "panoramic", "square", "portrait", "landscape",
-      "red", "orange", "yellow", "green", "blue", "purple", "monochrome"
+      "red", "orange", "yellow", "green", "blue", "purple", "monochrome",
+      "abstract", "architecture", "lowlight", "nature", "urban", "high_detail", "minimalist"
     ]);
     const albumTags = (img.tags || []).filter(t => !excludedSubLabels.has(t.toLowerCase().trim()));
-    const tagsHtml = (albumTags.length > 0 ? albumTags : (img.tags || []))
+    const tagsHtml = albumTags
       .map(t => `<span class="micro-tag">${t.replace(/_/g, " ")}</span>`)
       .join("");
 
