@@ -7,23 +7,58 @@ import os
 import shutil
 import socketserver
 import subprocess
+import threading
+import time
 import urllib.parse
+import webbrowser
 from pathlib import Path
 
-PORT = 8080
-BASE_DIR = Path(__file__).resolve().parents[3]
-CATALOGS_DIR = BASE_DIR / "images" / "catalogs"
-VIEWER_DIR = BASE_DIR / "viewer"
+from expo.shared.paths import (
+    BASE_DIR,
+    BOOKLET_METADATA_PATH,
+    BOOKLETS_DIR,
+    CANVASES_DIR,
+    CATALOGS_DIR,
+    HIGH_RES_DIR,
+    IMAGES_DIR,
+    OUTPUT_DIR,
+    SAVED_CANVASES_CSV_PATH,
+    SAVED_CANVASES_JSON_PATH,
+    SAVED_SETS_CSV_PATH,
+    SAVED_SETS_JSON_PATH,
+    SAVED_WALLS_CSV_PATH,
+    SAVED_WALLS_JSON_PATH,
+    THUMBNAILS_DIR,
+    VIEWER_DIR,
+    ensure_app_directories,
+)
+
+PORT = 8095
+ensure_app_directories()
+
+# Watchdog heartbeat timestamp (grace period 25s for initial browser startup)
+_LAST_HEARTBEAT_TIME: float = time.time()
+_HEARTBEAT_ACTIVE: bool = False
 
 
-def load_aggregated_catalog() -> list[dict]:
-    """Dynamically scan all JSON files in images/catalogs/ and merge them."""
+# In-memory cache for aggregated catalog to eliminate repetitive JSON disk reads
+_CATALOG_CACHE: list[dict] | None = None
+_CATALOG_MTIMES: dict[str, float] = {}
+
+
+def load_aggregated_catalog(force_reload: bool = False) -> list[dict]:
+    """Dynamically scan all JSON files in images/catalogs/ with mtime-aware in-memory caching."""
+    global _CATALOG_CACHE, _CATALOG_MTIMES
     if not CATALOGS_DIR.exists():
         CATALOGS_DIR.mkdir(parents=True, exist_ok=True)
-    
-    merged: dict[str, dict] = {}
-    catalog_files = sorted(list(CATALOGS_DIR.glob("*.json")))
 
+    catalog_files = sorted(list(CATALOGS_DIR.glob("*.json")))
+    current_mtimes = {str(f): f.stat().st_mtime for f in catalog_files}
+
+    if not force_reload and _CATALOG_CACHE is not None and current_mtimes == _CATALOG_MTIMES:
+        return _CATALOG_CACHE
+
+    merged: dict[str, dict] = {}
     for cat_file in catalog_files:
         try:
             with open(cat_file, "r", encoding="utf-8") as f:
@@ -43,50 +78,87 @@ def load_aggregated_catalog() -> list[dict]:
         except Exception as e:
             print(f"Error loading catalog {cat_file.name}: {e}")
 
-    # Re-index sequence
     final_list = list(merged.values())
     for idx, item in enumerate(final_list):
         item["book_sequence_index"] = idx + 1
+
+    _CATALOG_CACHE = final_list
+    _CATALOG_MTIMES = current_mtimes
     return final_list
 
 
-def find_image_path_on_disk(filename: str, catalog: list[dict] | None = None) -> Path | None:
-    """Find image file on disk via thumbnails, local albums, or original external full_path."""
-    # 1. Fast local thumbnail
-    thumb_path = BASE_DIR / "images" / "thumbnails" / filename
-    if thumb_path.exists() and thumb_path.is_file():
+THUMBNAILS_DIR = BASE_DIR / "images" / "thumbnails"
+THUMBNAILS_DIR.mkdir(parents=True, exist_ok=True)
+
+
+_PATH_INDEX: dict[str, Path] = {}
+
+
+def get_or_create_thumbnail(filename: str) -> Path | None:
+    """Get existing fast web thumbnail or generate 600px optimized WebP/JPEG thumbnail on demand."""
+    thumb_path = THUMBNAILS_DIR / f"{Path(filename).stem}_thumb.jpg"
+    if thumb_path.exists() and thumb_path.is_file() and thumb_path.stat().st_size > 0:
         return thumb_path
 
-    # 2. Local album folders (Repo & Desktop)
+    # Locate source full image
+    original = find_original_image_path(filename)
+    if not original or not original.exists():
+        return None
+
+    try:
+        from PIL import Image, ImageOps
+        with Image.open(original) as img:
+            img = ImageOps.exif_transpose(img)
+            img = img.convert("RGB")
+            # Downsample to maximum 600px dimension preserving aspect ratio
+            img.thumbnail((600, 600), Image.Resampling.LANCZOS)
+            thumb_path.parent.mkdir(parents=True, exist_ok=True)
+            img.save(thumb_path, "JPEG", quality=82, optimize=True)
+            return thumb_path
+    except Exception as e:
+        print(f"Error generating thumbnail for {filename}: {e}")
+        return original
+
+
+def find_original_image_path(filename: str, catalog: list[dict] | None = None) -> Path | None:
+    """Locate original full-resolution photo on disk with in-memory lookup cache."""
+    global _PATH_INDEX
+    if filename in _PATH_INDEX:
+        p = _PATH_INDEX[filename]
+        if p and p.exists():
+            return p
+
     desktop_exhibition = Path.home() / "Desktop" / "exhibition_guru" / filename
     if desktop_exhibition.exists() and desktop_exhibition.is_file():
+        _PATH_INDEX[filename] = desktop_exhibition
         return desktop_exhibition
 
     exhibition_path = BASE_DIR / "images" / "exhibition_guru" / filename
     if exhibition_path.exists() and exhibition_path.is_file():
+        _PATH_INDEX[filename] = exhibition_path
         return exhibition_path
 
     processed_path = BASE_DIR / "images" / "processed" / filename
     if processed_path.exists() and processed_path.is_file():
+        _PATH_INDEX[filename] = processed_path
         return processed_path
 
-    # 3. Lookup in active catalog external path
     if catalog is None:
         catalog = load_aggregated_catalog()
     for item in catalog:
         if item.get("file_name") == filename:
             fp = item.get("full_path")
             if fp and Path(fp).exists() and Path(fp).is_file():
+                _PATH_INDEX[filename] = Path(fp)
                 return Path(fp)
 
     return None
-SAVED_SETS_JSON_PATH = BASE_DIR / "output" / "saved_sets.json"
-SAVED_SETS_CSV_PATH = BASE_DIR / "output" / "saved_sets.csv"
-SAVED_CANVASES_JSON_PATH = BASE_DIR / "output" / "saved_canvases.json"
-SAVED_CANVASES_CSV_PATH = BASE_DIR / "output" / "saved_canvases.csv"
-SAVED_WALLS_JSON_PATH = BASE_DIR / "output" / "saved_exhibition_walls.json"
-SAVED_WALLS_CSV_PATH = BASE_DIR / "output" / "saved_exhibition_walls.csv"
-BOOKLET_METADATA_PATH = BASE_DIR / "output" / "booklet_content.json"
+
+
+def find_image_path_on_disk(filename: str, catalog: list[dict] | None = None) -> Path | None:
+    """Find image path for high-res rendering or export."""
+    return find_original_image_path(filename, catalog)
+
 COLOR_PRESETS_PATH = BASE_DIR / "images" / "presets" / "color_presets.json"
 LEGACY_COLOR_PRESETS_PATH = BASE_DIR / "presets" / "color_presets.json"
 
@@ -222,11 +294,26 @@ def sync_saved_canvases_to_csv(canvases_list: list[dict]) -> None:
 
 class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
+        # Update MIME map to explicitly serve .svg as image/svg+xml and .ico as image/x-icon
+        self.extensions_map = http.server.SimpleHTTPRequestHandler.extensions_map.copy()
+        self.extensions_map.update({
+            ".svg": "image/svg+xml",
+            ".ico": "image/x-icon",
+            ".js": "application/javascript",
+            ".css": "text/css",
+            ".json": "application/json",
+        })
         super().__init__(*args, directory=str(VIEWER_DIR), **kwargs)
+
+    def log_message(self, format: str, *args: any) -> None:
+        """Suppress stdout/stderr logging when running in GUI / noconsole mode."""
+        pass
+
 
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
+
 
         if path == "/api/catalog":
             self.send_response(200)
@@ -300,11 +387,15 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
 
         if path.startswith("/image/"):
             filename = urllib.parse.unquote(path[len("/image/"):])
-            file_path = find_image_path_on_disk(filename)
+            # Check for ?original=1 query parameter if uncompressed full image is specifically requested
+            qs = urllib.parse.parse_qs(parsed.query)
+            if qs.get("original", ["0"])[0] == "1":
+                file_path = find_original_image_path(filename)
+            else:
+                file_path = get_or_create_thumbnail(filename)
 
             if file_path and file_path.exists() and file_path.is_file():
                 self.send_response(200)
-                # Proper content type by suffix
                 ext = file_path.suffix.lower()
                 mime = "image/jpeg"
                 if ext == ".png":
@@ -312,7 +403,7 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                 elif ext == ".webp":
                     mime = "image/webp"
                 self.send_header("Content-Type", mime)
-                self.send_header("Cache-Control", "public, max-age=86400")
+                self.send_header("Cache-Control", "public, max-age=31536000, immutable")
                 self.end_headers()
                 with open(file_path, "rb") as f:
                     self.wfile.write(f.read())
@@ -321,6 +412,17 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_response(404)
                 self.end_headers()
                 return
+
+        if path == "/api/heartbeat":
+            global _LAST_HEARTBEAT_TIME, _HEARTBEAT_ACTIVE
+            _LAST_HEARTBEAT_TIME = time.time()
+            _HEARTBEAT_ACTIVE = True
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(b'{"status": "alive"}')
+            return
 
         if path.startswith("/download_pdf/"):
             pdf_name = urllib.parse.unquote(path[len("/download_pdf/"):])
@@ -338,6 +440,47 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                 self.end_headers()
                 return
 
+        # Direct explicit static asset serving for bundled PyInstaller frozen runtime
+        clean_rel = path.lstrip("/")
+        if not clean_rel:
+            clean_rel = "index.html"
+        static_file = (VIEWER_DIR / clean_rel).resolve()
+
+        if static_file.exists() and static_file.is_file():
+            try:
+                with open(static_file, "rb") as sf:
+                    content = sf.read()
+                self.send_response(200)
+                ext = static_file.suffix.lower()
+                mime = "text/plain"
+                if ext == ".html":
+                    mime = "text/html; charset=utf-8"
+                elif ext == ".css":
+                    mime = "text/css; charset=utf-8"
+                elif ext == ".js":
+                    mime = "application/javascript; charset=utf-8"
+                elif ext == ".json":
+                    mime = "application/json; charset=utf-8"
+                elif ext == ".svg":
+                    mime = "image/svg+xml"
+                elif ext == ".ico":
+                    mime = "image/x-icon"
+                elif ext == ".png":
+                    mime = "image/png"
+                elif ext in (".jpg", ".jpeg"):
+                    mime = "image/jpeg"
+                self.send_header("Content-Type", mime)
+                self.send_header("Content-Length", str(len(content)))
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.end_headers()
+                self.wfile.write(content)
+                return
+            except Exception as e:
+                print(f"Error serving static file {static_file}: {e}")
+                self.send_response(500)
+                self.end_headers()
+                return
+
         return super().do_GET()
 
     def do_POST(self):
@@ -345,6 +488,21 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
         path = parsed.path
         length = int(self.headers.get("Content-Length", 0))
         body = self.rfile.read(length) if length > 0 else b"{}"
+
+        if path == "/api/shutdown":
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(b'{"status": "shutting_down"}')
+
+            def _delayed_exit():
+                time.sleep(0.5)
+                print("\nCurator Server gracefully stopped via user close action.")
+                os._exit(0)
+
+            threading.Thread(target=_delayed_exit, daemon=True).start()
+            return
 
         if path == "/api/saved_sets":
             SAVED_SETS_JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -610,6 +768,7 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
 
         if path == "/api/export_canvases_pdf":
             try:
+                import concurrent.futures
                 from PIL import Image, ImageDraw, ImageFont, ImageColor
 
                 data = json.loads(body.decode("utf-8"))
@@ -623,9 +782,8 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
 
                 # Ultra-High Definition 4K Canvas Dimensions: 3840 x 2400 (Native Print Quality Spread)
                 CANVAS_W, CANVAS_H = 3840, 2400
-                pages = []
 
-                for c in canvases:
+                def render_single_spread(c: dict) -> Image.Image:
                     bg_color_str = c.get("bgColor") or "#F4F1EA"
                     try:
                         bg_rgb = ImageColor.getrgb(bg_color_str)
@@ -653,10 +811,8 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                             with Image.open(src) as im:
                                 im = im.convert("RGB")
                                 if f_data and f_data.get("rotation"):
-                                    # Counter-clockwise rotation in PIL
                                     im = im.rotate(-f_data["rotation"], expand=True)
 
-                                # Calculate cover size
                                 im_w, im_h = im.size
                                 scale = max(box_w / im_w, box_h / im_h)
                                 if f_data and f_data.get("scale"):
@@ -665,7 +821,6 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                                 nw, nh = int(im_w * scale), int(im_h * scale)
                                 im_resized = im.resize((nw, nh), Image.Resampling.LANCZOS)
 
-                                # Center crop with f_data offset
                                 cx = (nw - box_w) // 2
                                 cy = (nh - box_h) // 2
                                 if f_data:
@@ -681,7 +836,6 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                             print(f"Error placing photo {fname}: {p_err}")
 
                     framing = c.get("framing", {})
-                    # Layout compositions scaled to 3840 x 2400
                     scale_f = 3840.0 / 2400.0
                     if layout == "bleed-double" and len(imgs) > 0:
                         place_photo(imgs[0], 0, 0, CANVAS_W, CANVAS_H, framing.get("img_0"))
@@ -690,14 +844,11 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                         gap = int(50 * scale_f)
                         off_x = int(120 * scale_f)
                         off_y = int(150 * scale_f)
-                        # Left page
                         place_photo(imgs[0], off_x, off_y, lw, lh, framing.get("img_0"))
                         place_photo(imgs[1], off_x, off_y + lh + gap, lw, lh, framing.get("img_1"))
-                        # Right page
                         place_photo(imgs[2], CANVAS_W // 2 + off_x, off_y, lw, lh, framing.get("img_2"))
                         place_photo(imgs[3], CANVAS_W // 2 + off_x, off_y + lh + gap, lw, lh, framing.get("img_3"))
                     else:
-                        # hero-duo / default: Hero on left, stack-2 on right
                         off_x = int(120 * scale_f)
                         if len(imgs) > 0:
                             place_photo(imgs[0], off_x, int(350 * scale_f), int(960 * scale_f), int(900 * scale_f), framing.get("img_0"))
@@ -706,7 +857,11 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                         if len(imgs) > 2:
                             place_photo(imgs[2], CANVAS_W // 2 + off_x, int(150 * scale_f) + int(560 * scale_f) + int(50 * scale_f), int(960 * scale_f), int(560 * scale_f), framing.get("img_2"))
 
-                    pages.append(page)
+                    return page
+
+                # Parallel multi-threaded spread generation
+                with concurrent.futures.ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 4)) as pool:
+                    pages = list(pool.map(render_single_spread, canvases))
 
                 if pages:
                     # Save multi-page high-resolution 300 DPI PDF
@@ -771,8 +926,48 @@ def run_server(port: int = PORT):
             pass
 
     handler = ExpoViewerHandler
-    with socketserver.TCPServer(("", port), handler) as httpd:
-        print(f"Expo Studio Viewer running at http://localhost:{port}/")
+    class ThreadedTCPServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
+        daemon_threads = True
+        allow_reuse_address = True
+
+    # Try requested port or hunt next available ports if 8095 is stuck in TIME_WAIT
+    actual_port = port
+    httpd = None
+    for p_candidate in range(port, port + 20):
+        try:
+            httpd = ThreadedTCPServer(("127.0.0.1", p_candidate), handler)
+            actual_port = p_candidate
+            break
+        except OSError:
+            continue
+
+    if httpd is None:
+        httpd = ThreadedTCPServer(("127.0.0.1", 0), handler)
+        actual_port = httpd.server_address[1]
+
+    with httpd:
+        url = f"http://127.0.0.1:{actual_port}/"
+        print(f"Expo Studio Viewer (Multi-Threaded) running at {url}")
+        
+        def _open_browser():
+            time.sleep(0.5)
+            try:
+                webbrowser.open(url)
+            except Exception as b_err:
+                print("Webbrowser launch notice:", b_err)
+
+        def _heartbeat_watchdog():
+            global _LAST_HEARTBEAT_TIME, _HEARTBEAT_ACTIVE
+            while True:
+                time.sleep(5)
+                # Only check for timeouts once a browser tab has connected and sent at least one heartbeat
+                if _HEARTBEAT_ACTIVE and (time.time() - _LAST_HEARTBEAT_TIME > 60):
+                    print("\nAll Curator browser tabs closed. Shutting down background server...")
+                    os._exit(0)
+
+        threading.Thread(target=_open_browser, daemon=True).start()
+        threading.Thread(target=_heartbeat_watchdog, daemon=True).start()
+
         try:
             httpd.serve_forever()
         except KeyboardInterrupt:
@@ -789,4 +984,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
