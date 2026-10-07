@@ -63,7 +63,14 @@ function initCharts() {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { position: "right", labels: { color: "#e5e7eb" } } },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (context) => ` ${context.label}: ${context.raw} photos`
+            }
+          }
+        },
         scales: { r: { grid: { color: "rgba(255,255,255,0.08)" }, ticks: { display: false } } }
       }
     });
@@ -105,12 +112,12 @@ function initCharts() {
           legend: {
             display: true,
             position: "top",
-            labels: { color: "#e5e7eb", font: { size: 11 }, boxWidth: 12, padding: 8 }
+            labels: { color: "#e5e7eb", font: { size: 10 }, boxWidth: 10, padding: 6 }
           }
         },
         scales: {
-          x: { stacked: true, ticks: { color: "#9ca3af" }, grid: { display: false } },
-          y: { stacked: true, ticks: { color: "#9ca3af" }, grid: { color: "rgba(255,255,255,0.08)" } }
+          x: { stacked: true, ticks: { color: "#9ca3af", font: { size: 10 } }, grid: { display: false } },
+          y: { stacked: true, ticks: { color: "#9ca3af", font: { size: 10 } }, grid: { color: "rgba(255,255,255,0.08)" } }
         }
       }
     });
@@ -142,7 +149,13 @@ function initCharts() {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { position: "bottom", labels: { color: "#e5e7eb" } } }
+        plugins: {
+          legend: {
+            display: true,
+            position: "bottom",
+            labels: { color: "#e5e7eb", font: { size: 10 }, boxWidth: 10, padding: 6 }
+          }
+        }
       }
     });
   }
