@@ -1,7 +1,15 @@
 # Standalone Executable Packaging
 > **Target:** c:/Users/cromero/Desktop/expo (branch: feature/standalone-executable)
 
+- 2026-10-07T14:35:50+02:00: Documented standalone USB executable distribution, automatic directory bootstrapping, build commands, and script references in [README.md](file:///c:/Users/cromero/Desktop/expo/README.md) (commit `ed0bfa3`). Status: Done.
+
+- 2026-10-07T14:33:30+02:00: Renamed `Import.bat` to `Importer.bat` across all repository branches (`feature/standalone-executable`, `feature/performance-parallelization`, and `main`). Status: Done.
+
+
+- 2026-10-07T14:30:30+02:00: Built and verified standalone Windows binaries for `Curator.exe` and `Importer.exe` in both `onefile` and `onedir` formats with shared runtime path resolution ([paths.py](file:///c:/Users/cromero/Desktop/expo/src/expo/shared/paths.py)), static viewer asset bundling, and automatic folder bootstrapping on launch (commit `6d53a57`). Status: Done.
+
 - 2026-10-07T14:16:45+02:00: Created branch `feature/standalone-executable` to implement and evaluate one-file and one-dir portable Windows distribution bundles with automatic directory bootstrap. Status: Done.
+
 
 # Performance & Parallelization
 > **Target:** c:/Users/cromero/Desktop/expo (branch: feature/performance-parallelization)
