@@ -405,8 +405,8 @@
 }
 
 .analytics-grid.view-mode-list .chart-wrapper {
-  min-height: 125px;
-  max-height: 140px;
+  min-height: 200px;
+  max-height: 220px;
   width: 100%;
 }
 

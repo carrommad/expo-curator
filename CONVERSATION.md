@@ -1,7 +1,9 @@
 # Performance & Parallelization
 > **Target:** c:/Users/cromero/Desktop/expo (branch: feature/performance-parallelization)
 
-- 2026-10-07T13:47:00+02:00: Removed text legend on Color Wheel chart in Image Analytics to expand chart area and eliminate text clipping; refined orientation and shape legends for compact 4x2 List view (commit `f2bdfee`); bumped cache buster to v=20261007ao. Status: Done.
+- 2026-10-07T13:49:00+02:00: Calibrated default layout scale (`zoom: 0.80`) across `.app-layout` and expanded 4x2 Analytics List chart wrappers (`min-height: 200px; max-height: 220px;`) to fully occupy vertical viewport with zero vertical scroll (commit `f04528b`); bumped cache buster to v=20261007ap. Status: Done.
+
+- 2026-10-07T13:47:00+02:00: Removed text legend on Color Wheel chart in Image Analytics to expand chart area and eliminate text clipping; refined orientation and shape legends for compact 4x2 List view (commit `0368b48`); bumped cache buster to v=20261007ao. Status: Done.
 
 - 2026-10-07T13:45:00+02:00: Calibrated default layout scale (`zoom: 0.85`) across app layout and configured Image Analytics List view into a compact 4-column x 2-row panoramic grid (125px-140px height) with zero horizontal scroll (commit `8ef0290`); bumped cache buster to v=20261007an. Status: Done.
 
