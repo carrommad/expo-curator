@@ -37,12 +37,20 @@ def build_app(app_name: str, entry_script: Path, mode: str = "onefile") -> None:
         "--name",
         app_name,
         f"--{mode}",
+    ]
+
+    # Suppress black terminal CMD window for Curator (runs silently as GUI/browser app)
+    if app_name.lower() == "curator":
+        cmd.append("--noconsole")
+
+    cmd.extend([
         "--distpath",
         str(dist_path),
         "--workpath",
         str(BUILD_DIR / mode / app_name),
         "--paths",
         str(SRC_DIR),
+
         # Embed viewer directory into the executable
         "--add-data",
         f"{VIEWER_DIR};viewer",
@@ -76,7 +84,8 @@ def build_app(app_name: str, entry_script: Path, mode: str = "onefile") -> None:
         "--hidden-import",
         "expo.importer.importer",
         str(entry_script),
-    ]
+    ])
+
 
     print(f"Running: {' '.join(cmd)}")
     subprocess.run(cmd, check=True)
