@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-120 -120 240 240" width="64" height="64">
+  <!-- Sun of May (Sol de Mayo - Flag of Uruguay) -->
+  <defs>
+    <!-- Straight Ray -->
+    <path id="straight-ray" d="M -4.5,0 L 0,-112 L 4.5,0 Z" fill="#F4B810" stroke="#8D5B00" stroke-width="1.2" stroke-linejoin="round"/>
+    <!-- Wavy Ray -->
+    <path id="wavy-ray" d="M 0,0 C 14,-32 -10,-72 0,-112 C -6,-72 10,-32 0,0 Z" fill="#F4B810" stroke="#8D5B00" stroke-width="1.2" stroke-linejoin="round"/>
+  </defs>
+
+  <!-- 16 Alternating Rays (8 Straight + 8 Wavy) -->
+  <g>
+    <!-- Straight rays at 0, 45, 90, 135, 180, 225, 270, 315 deg -->
+    <use href="#straight-ray" transform="rotate(0)"/>
+    <use href="#straight-ray" transform="rotate(45)"/>
+    <use href="#straight-ray" transform="rotate(90)"/>
+    <use href="#straight-ray" transform="rotate(135)"/>
+    <use href="#straight-ray" transform="rotate(180)"/>
+    <use href="#straight-ray" transform="rotate(225)"/>
+    <use href="#straight-ray" transform="rotate(270)"/>
+    <use href="#straight-ray" transform="rotate(315)"/>
+
+    <!-- Wavy rays at 22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5 deg -->
+    <use href="#wavy-ray" transform="rotate(22.5)"/>
+    <use href="#wavy-ray" transform="rotate(67.5)"/>
+    <use href="#wavy-ray" transform="rotate(112.5)"/>
+    <use href="#wavy-ray" transform="rotate(157.5)"/>
+    <use href="#wavy-ray" transform="rotate(202.5)"/>
+    <use href="#wavy-ray" transform="rotate(247.5)"/>
+    <use href="#wavy-ray" transform="rotate(292.5)"/>
+    <use href="#wavy-ray" transform="rotate(337.5)"/>
+  </g>
+
+  <!-- Central Golden Disk -->
+  <circle cx="0" cy="0" r="46" fill="#F8C72D" stroke="#8D5B00" stroke-width="2.5"/>
+
+  <!-- Face Details of Sol de Mayo -->
+  <g fill="#7A4B00" stroke="#7A4B00" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Eyebrows -->
+    <path d="M -26,-15 Q -16,-22 -7,-14" fill="none" stroke-width="2.4"/>
+    <path d="M 26,-15 Q 16,-22 7,-14" fill="none" stroke-width="2.4"/>
+
+    <!-- Eyes (Almond shape) -->
+    <path d="M -24,-10 Q -16,-17 -8,-10 Q -16,-5 -24,-10 Z" fill="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="-16" cy="-10.5" r="3.6" fill="#422500" stroke="none"/>
+
+    <path d="M 24,-10 Q 16,-17 8,-10 Q 16,-5 24,-10 Z" fill="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="16" cy="-10.5" r="3.6" fill="#422500" stroke="none"/>
+
+    <!-- Classic Nose -->
+    <path d="M 0,-11 L 3,6 Q 4,11 0,11 Q -4,11 -3,6 Z" fill="#E6A100" stroke-width="1.4"/>
+    <path d="M -7,8 Q -4,11 0,11 Q 4,11 7,8" fill="none" stroke-width="1.8"/>
+
+    <!-- Cheeks & Gentle Serene Smile -->
+    <path d="M -15,22 Q 0,30 15,22" fill="none" stroke-width="2.5"/>
+    <path d="M -13,22 Q 0,26 13,22" fill="none" stroke-width="1.5"/>
+    <!-- Dimples -->
+    <path d="M -16,19 Q -19,22 -15,25" fill="none" stroke-width="1.5"/>
+    <path d="M 16,19 Q 19,22 15,25" fill="none" stroke-width="1.5"/>
+  </g>
+</svg>
