@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import cv2
 import numpy as np
-from sklearn.cluster import MiniBatchKMeans
 
 
 def extract_color_features(img_bgr: np.ndarray, n_clusters: int = 5) -> dict[str, float | str | list[float]]:
@@ -29,12 +28,14 @@ def extract_color_features(img_bgr: np.ndarray, n_clusters: int = 5) -> dict[str
     mean_s = float(np.mean(pixels_hsv[:, 1]) / 255.0)
     mean_v = float(np.mean(pixels_hsv[:, 2]) / 255.0)
 
-    # K-Means clustering for dominant colors
-    kmeans = MiniBatchKMeans(n_clusters=n_clusters, random_state=42, n_init=3, batch_size=256)
-    labels = kmeans.fit_predict(pixels_rgb)
+    # Native OpenCV K-Means clustering for dominant colors (zero sklearn dependency)
+    criteria = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 10, 1.0)
+    flags = cv2.KMEANS_PP_CENTERS
+    compactness, labels, centers = cv2.kmeans(pixels_rgb, n_clusters, None, criteria, 3, flags)
+    labels = labels.flatten()
     counts = np.bincount(labels, minlength=n_clusters)
     dominant_cluster_idx = int(np.argmax(counts))
-    dominant_rgb = kmeans.cluster_centers_[dominant_cluster_idx]
+    dominant_rgb = centers[dominant_cluster_idx]
 
     # Convert dominant RGB to HSV
     dom_bgr = np.uint8([[[dominant_rgb[2], dominant_rgb[1], dominant_rgb[0]]]])
@@ -71,14 +72,14 @@ def extract_color_features(img_bgr: np.ndarray, n_clusters: int = 5) -> dict[str
             color_bucket = "purple"
 
     return {
-        "dominant_hue": round(dom_hue, 2),
-        "dominant_saturation": round(dom_sat, 3),
-        "dominant_value": round(dom_val, 3),
-        "mean_hue": round(mean_h, 2),
-        "mean_saturation": round(mean_s, 3),
-        "mean_brightness": round(mean_v, 3),
+        "dominant_hue": round(float(dom_hue), 2),
+        "dominant_saturation": round(float(dom_sat), 3),
+        "dominant_value": round(float(dom_val), 3),
+        "mean_hue": round(float(mean_h), 2),
+        "mean_saturation": round(float(mean_s), 3),
+        "mean_brightness": round(float(mean_v), 3),
         "dominant_rgb": [round(float(c), 1) for c in dominant_rgb],
-        "is_monochrome": is_monochrome,
-        "color_bucket": color_bucket,
-        "color_sort_key": round(sort_key_color, 2),
+        "is_monochrome": bool(is_monochrome),
+        "color_bucket": str(color_bucket),
+        "color_sort_key": round(float(sort_key_color), 2),
     }
