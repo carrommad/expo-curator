@@ -448,6 +448,39 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                 self.end_headers()
                 return
 
+        # Direct explicit static asset serving for bundled PyInstaller frozen runtime
+        clean_rel = path.lstrip("/")
+        if not clean_rel:
+            clean_rel = "index.html"
+        static_file = (VIEWER_DIR / clean_rel).resolve()
+
+        if static_file.exists() and static_file.is_file():
+            self.send_response(200)
+            ext = static_file.suffix.lower()
+            mime = "text/plain"
+            if ext == ".html":
+                mime = "text/html; charset=utf-8"
+            elif ext == ".css":
+                mime = "text/css; charset=utf-8"
+            elif ext == ".js":
+                mime = "application/javascript; charset=utf-8"
+            elif ext == ".json":
+                mime = "application/json; charset=utf-8"
+            elif ext == ".svg":
+                mime = "image/svg+xml"
+            elif ext == ".ico":
+                mime = "image/x-icon"
+            elif ext == ".png":
+                mime = "image/png"
+            elif ext in (".jpg", ".jpeg"):
+                mime = "image/jpeg"
+            self.send_header("Content-Type", mime)
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            with open(static_file, "rb") as sf:
+                self.wfile.write(sf.read())
+            return
+
         return super().do_GET()
 
     def do_POST(self):

@@ -244,15 +244,15 @@ def pick_folder_gui() -> Path | None:
         from tkinter import filedialog, messagebox
 
         root = tk.Tk()
-        root.withdraw()
-        root.attributes("-topmost", True)
-
         icon_p = VIEWER_DIR / "importer.ico"
         if icon_p.exists():
             try:
                 root.iconbitmap(str(icon_p))
             except Exception:
                 pass
+
+        root.withdraw()
+        root.attributes("-topmost", True)
 
         # Inform user before file dialog
         messagebox.showinfo(
