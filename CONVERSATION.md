@@ -1,5 +1,7 @@
 # Standalone Executable Packaging
-> **Target:** c:/Users/cromero/Desktop/expo (branch: feature/standalone-executable)
+> **Target:** c:/Users/cromero/Desktop/expo (branch: v3-standalone-executable)
+
+- 2026-10-07T19:29:00+02:00: Renamed branches to `v1-stable-simple`, `v2-performance-parallelization`, and `v3-standalone-executable` (primary latest branch). Checked out `v3-standalone-executable`. Status: Done.
 
 - 2026-10-07T18:56:00+02:00: Synchronized `🛑 Exit App` shutdown button, 4-second background heartbeat watchdog, and `--noconsole` packaging configurations across all branches (`feature/standalone-executable`, `feature/performance-parallelization`, and `main`). Status: Done.
 
