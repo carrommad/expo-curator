@@ -14,14 +14,14 @@ If you have tens or hundreds of gigabytes of photos on an external SSD or SD car
   .venv\Scripts\python -m expo.importer
   ```
 
-- **Folder Selection Options**:
-  - `[1] Windows Browse Dialog (Default)`: Point and click directly in the Windows File Explorer dialog.
-  - `[2] Console Tree Navigator`: Step into drives and subfolders via keyboard (`1`, `2`, `..`).
-  - `[3] Direct Path`: Paste or type path directly.
+- **Folder Selection**:
+  - Automatically displays a native Windows prompt and opens the standard File Explorer Browse dialog to choose your photo folder or external drive.
+  - No terminal / command prompt required.
 - **What happens behind the scenes:**
-  1. **Folder Condensation**: Strips dates and camera noise (e.g. `2024-07-Rome_Street_RAW` $\to$ suggests `rome_street`). Press Enter to accept or type your own label.
+  1. **Folder Condensation**: Automatically strips dates and camera noise (e.g. `2024-07-Rome_Street_RAW` $\to$ automatically labels as `rome_street`).
   2. **In-Place Reference**: Originals stay untouched on the external drive.
   3. **Lightweight Thumbnails**: Generates ~500px JPEGs (~50 KB each) into `images/thumbnails/` so the Web Curator loads instantly.
+
   4. **Sub-Label Extraction**:
      - **Shape**: `vertical`, `portrait`, `square`, `landscape`, `panoramic`.
      - **Color**: Dominant hue sector, saturation, and brightness tier.

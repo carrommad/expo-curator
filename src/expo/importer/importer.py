@@ -237,103 +237,39 @@ def create_thumbnail(src_path: Path, dest_path: Path, max_dim: int = 500) -> boo
         return False
 
 
-def pick_folder_gui_or_cli() -> Path | None:
-    """Prompt user to select folder via Native Windows Dialogue or Console Navigator."""
-    print("\nHow would you like to select your photo folder/drive?")
-    print("  [1] Open Windows File Explorer Browse Dialog (Recommended)")
-    print("  [2] Navigate drives/folders in console (C:\\, D:\\, E:\\...)")
-    print("  [3] Type or paste path manually")
-    method = input("\nSelect option [1]: ").strip()
+def pick_folder_gui() -> Path | None:
+    """Prompt user with an info dialog and open Native Windows Folder Browser."""
+    try:
+        import tkinter as tk
+        from tkinter import filedialog, messagebox
 
-    if method == "2":
-        return navigate_folders_console()
-    elif method == "3":
-        manual = input("\nEnter full path: ").strip(' "\'')
-        if manual and Path(manual).exists():
-            return Path(manual)
-        print("Invalid path.")
-        return None
-    else:
-        # Default: Native Windows Browse Dialog
-        try:
-            import tkinter as tk
-            from tkinter import filedialog
-            root = tk.Tk()
-            root.withdraw()
-            root.attributes("-topmost", True)
-            selected = filedialog.askdirectory(title="Expo Curator - Select Photo Folder or External Drive")
-            root.destroy()
-            if selected:
-                p = Path(selected)
-                if p.exists():
-                    print(f"\nSelected via File Explorer: {p}")
-                    return p
-        except Exception as e:
-            print(f"File dialog unavailable ({e}). Falling back to manual entry.")
-        
-        # Fallback if dialog cancelled or failed
-        retry = input("No folder selected. Enter path manually or press Enter to cancel: ").strip(' "\'')
-        if retry and Path(retry).exists():
-            return Path(retry)
-        return None
+        root = tk.Tk()
+        root.withdraw()
+        root.attributes("-topmost", True)
+
+        # Inform user before file dialog
+        messagebox.showinfo(
+            "Expo Curator - Photo Importer",
+            "Please choose the folder or external drive containing your photos to import.",
+            parent=root,
+        )
+
+        selected = filedialog.askdirectory(
+            title="Expo Curator - Select Photo Folder or External Drive",
+            parent=root,
+        )
+        root.destroy()
+
+        if selected:
+            p = Path(selected)
+            if p.exists():
+                return p
+    except Exception as e:
+        print(f"File dialog error: {e}")
+    return None
 
 
-def get_available_windows_drives() -> list[Path]:
-    """Discover active drive letters on Windows."""
-    drives = []
-    import string
-    import os
-    for letter in string.ascii_uppercase:
-        p = Path(f"{letter}:\\")
-        if p.exists():
-            drives.append(p)
-    return drives
 
-
-def navigate_folders_console() -> Path | None:
-    """Console-based file explorer to browse into directories."""
-    drives = get_available_windows_drives()
-    print("\nAvailable Drives:")
-    for idx, d in enumerate(drives):
-        print(f"  [{idx + 1}] {d}")
-    
-    drv_sel = input(f"Select drive [1-{len(drives)}]: ").strip()
-    curr: Path = drives[0]
-    if drv_sel.isdigit() and 1 <= int(drv_sel) <= len(drives):
-        curr = drives[int(drv_sel) - 1]
-
-    while True:
-        try:
-            entries = [d for d in curr.iterdir() if d.is_dir() and not d.name.startswith(("$", "."))]
-        except PermissionError:
-            print("Access denied. Going back up...")
-            curr = curr.parent
-            continue
-        except Exception:
-            entries = []
-
-        print(f"\n📁 Current Location: {curr}")
-        print("  [0] >> USE THIS FOLDER <<")
-        print("  [..] Go up one level")
-        for idx, e in enumerate(entries[:30]):
-            img_c = sum(1 for f in e.iterdir() if f.is_file() and f.suffix.lower() in SUPPORTED_EXTENSIONS) if not e.name.startswith("$") else 0
-            cnt_info = f" ({img_c} photos)" if img_c > 0 else ""
-            print(f"  [{idx + 1}] {e.name}{cnt_info}")
-        if len(entries) > 30:
-            print(f"  ... and {len(entries) - 30} more folders")
-
-        choice = input("\nSelect number to enter, 0 to select current, '..' to go up, 'q' to quit: ").strip()
-        if choice == "0":
-            return curr
-        elif choice == ".." or choice == "u":
-            if curr.parent != curr:
-                curr = curr.parent
-        elif choice.lower() == "q":
-            return None
-        elif choice.isdigit() and 1 <= int(choice) <= min(len(entries), 30):
-            curr = entries[int(choice) - 1]
-        else:
-            print("Invalid selection.")
 
 
 def process_single_image_worker(task: dict[str, Any]) -> dict[str, Any] | None:
@@ -444,18 +380,16 @@ def run_import_cli():
     print("thumbnails and extracts sub-labels (shape, colors, scene/objects).")
     print("-" * 65)
 
-    drive_path = pick_folder_gui_or_cli()
+    drive_path = pick_folder_gui()
     if not drive_path or not drive_path.exists():
-        print("No valid directory selected. Exiting.")
         return
 
     # Find subdirectories or direct images
-    subdirs = [d for d in drive_path.iterdir() if d.is_dir() and not d.name.startswith(".")]
+    subdirs = [d for d in drive_path.iterdir() if d.is_dir() and not d.name.startswith(("$", "."))]
     
     batches_to_import: list[tuple[Path, str]] = []
 
     if subdirs:
-        print(f"\nDiscovered {len(subdirs)} folders in {drive_path.name}:")
         for sd in subdirs:
             # Check if directory has images
             img_count = sum(1 for f in sd.iterdir() if f.is_file() and f.suffix.lower() in SUPPORTED_EXTENSIONS)
@@ -463,33 +397,33 @@ def run_import_cli():
                 continue
 
             suggested = condensate_folder_name(sd.name)
-            prompt_str = f"  Folder '{sd.name}' ({img_count} photos) -> Label [{suggested}] (Press Enter or type custom name, 's' to skip): "
-            choice = input(prompt_str).strip()
-
-            if choice.lower() == "s":
-                continue
-            chosen_label = choice if choice else suggested
-            batches_to_import.append((sd, chosen_label))
+            batches_to_import.append((sd, suggested))
     else:
         # Direct images in folder
         img_count = sum(1 for f in drive_path.iterdir() if f.is_file() and f.suffix.lower() in SUPPORTED_EXTENSIONS)
         if img_count > 0:
             suggested = condensate_folder_name(drive_path.name)
-            choice = input(f"Import {img_count} photos from '{drive_path.name}' -> Label [{suggested}]: ").strip()
-            chosen_label = choice if choice else suggested
-            batches_to_import.append((drive_path, chosen_label))
+            batches_to_import.append((drive_path, suggested))
 
     if not batches_to_import:
-        print("\nNo photo folders selected. Exiting.")
+        try:
+            import tkinter as tk
+            from tkinter import messagebox
+            root = tk.Tk()
+            root.withdraw()
+            root.attributes("-topmost", True)
+            messagebox.showwarning(
+                "Expo Curator - Photo Importer",
+                f"No supported images (.jpg, .png, .webp, .tiff) were found in:\n{drive_path}",
+                parent=root,
+            )
+            root.destroy()
+        except Exception:
+            pass
         return
-
-    print("\n" + "=" * 65)
-    print(f"Beginning multi-core parallel processing for {len(batches_to_import)} label(s)...")
-    print("=" * 65)
 
     thumbnails_dir = THUMBNAILS_DIR
     catalogs_dir = CATALOGS_DIR
-
 
     total_added = 0
     t_start_all = time.perf_counter()
@@ -509,7 +443,8 @@ def run_import_cli():
                 label_catalog_by_filename = {}
 
         files = [f for f in folder_path.iterdir() if f.is_file() and f.suffix.lower() in SUPPORTED_EXTENSIONS]
-        print(f"\nProcessing [{main_label}]: {len(files)} photos from {folder_path.name} across {num_cores} cores...")
+        if not files:
+            continue
 
         tasks = [
             {
@@ -532,14 +467,6 @@ def run_import_cli():
                     label_catalog_by_filename[result["file_name"]] = result
                     total_added += 1
 
-                if completed % 25 == 0 or completed == len(tasks):
-                    elapsed = time.perf_counter() - t0
-                    rate = completed / elapsed if elapsed > 0 else 0
-                    remaining = (len(tasks) - completed) / rate if rate > 0 else 0
-                    print(f"  [{completed}/{len(tasks)}] {rate:.1f} photos/sec | ETA: {remaining:.1f}s", end="\r")
-
-        print()
-
         # Re-index sequence & Save dedicated album catalog
         final_label_catalog = list(label_catalog_by_filename.values())
         for idx, item in enumerate(final_label_catalog):
@@ -550,11 +477,23 @@ def run_import_cli():
 
     total_time = time.perf_counter() - t_start_all
     avg_rate = total_added / total_time if total_time > 0 else 0
-    print("\n" + "=" * 65)
-    print(f"SUCCESS: In-place parallel import complete! ({total_added} photos processed in {total_time:.1f}s, {avg_rate:.1f} img/s)")
-    print(f"Thumbnails stored locally in: images/thumbnails/")
-    print(f"Album catalogs saved to: images/catalogs/<album>.json")
-    print("=" * 65)
+
+    try:
+        import tkinter as tk
+        from tkinter import messagebox
+        root = tk.Tk()
+        root.withdraw()
+        root.attributes("-topmost", True)
+        messagebox.showinfo(
+            "Expo Curator - Import Complete",
+            f"Successfully processed {total_added} photos across {len(batches_to_import)} album(s) in {total_time:.1f}s!\n\n"
+            f"Thumbnails and metadata catalogs have been saved.\nYou can now launch Curator.exe.",
+            parent=root,
+        )
+        root.destroy()
+    except Exception:
+        pass
+
 
 
 if __name__ == "__main__":

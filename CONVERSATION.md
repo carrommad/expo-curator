@@ -1,7 +1,10 @@
 # Standalone Executable Packaging
 > **Target:** c:/Users/cromero/Desktop/expo (branch: feature/standalone-executable)
 
+- 2026-10-07T14:58:45+02:00: Converted `Importer.exe` to pure GUI dialogs (native info popup + File Explorer Browse dialog + completion messagebox) with `--noconsole` in [importer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/importer/importer.py) and [build_executables.py](file:///c:/Users/cromero/Desktop/expo/build_executables.py), updated [README.md](file:///c:/Users/cromero/Desktop/expo/README.md), rebuilt, and updated `C:\Users\cromero\Desktop\standalone\`. Status: Done.
+
 - 2026-10-07T14:47:45+02:00: Configured `--noconsole` flag in [build_executables.py](file:///c:/Users/cromero/Desktop/expo/build_executables.py) for `Curator.exe` to suppress the black CMD terminal window, rebuilt, and updated `C:\Users\cromero\Desktop\standalone\Curator.exe`. Status: Done.
+
 
 - 2026-10-07T14:38:00+02:00: Copied standalone binaries `Curator.exe` and `Importer.exe` to `C:\Users\cromero\Desktop\standalone\`. Status: Done.
 

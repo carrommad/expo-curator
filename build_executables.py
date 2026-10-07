@@ -39,11 +39,11 @@ def build_app(app_name: str, entry_script: Path, mode: str = "onefile") -> None:
         f"--{mode}",
     ]
 
-    # Suppress black terminal CMD window for Curator (runs silently as GUI/browser app)
-    if app_name.lower() == "curator":
-        cmd.append("--noconsole")
+    # Suppress black terminal CMD window (pure GUI / dialog / browser app)
+    cmd.append("--noconsole")
 
     cmd.extend([
+
         "--distpath",
         str(dist_path),
         "--workpath",
