@@ -32,7 +32,15 @@ function renderGallery(items = catalogData, reset = true) {
     item.className = "gallery-item";
     item.onclick = () => openModal(img.file_name);
 
-    const tagsHtml = (img.tags || []).map(t => `<span class="micro-tag">${t}</span>`).join("");
+    const excludedSubLabels = new Set([
+      "vertical", "horizontal", "panoramic", "square", "portrait", "landscape",
+      "red", "orange", "yellow", "green", "blue", "purple", "monochrome"
+    ]);
+    const albumTags = (img.tags || []).filter(t => !excludedSubLabels.has(t.toLowerCase().trim()));
+    const tagsHtml = (albumTags.length > 0 ? albumTags : (img.tags || []))
+      .map(t => `<span class="micro-tag">${t.replace(/_/g, " ")}</span>`)
+      .join("");
+
     item.innerHTML = `
       <img src="/image/${encodeURIComponent(img.file_name)}" alt="${img.file_name}" loading="lazy" decoding="async" />
       <div class="gallery-caption">
