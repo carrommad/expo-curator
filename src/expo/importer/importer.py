@@ -12,15 +12,20 @@ import cv2
 import numpy as np
 from PIL import ExifTags, Image
 
-# Adjust sys.path to import from expo package
-SCRIPT_DIR = Path(__file__).resolve().parent
-BASE_DIR = SCRIPT_DIR.parent.parent.parent
-sys.path.insert(0, str(SCRIPT_DIR.parent.parent))
-
 from expo.shared.color import extract_color_features
+from expo.shared.paths import (
+    BASE_DIR,
+    CATALOGS_DIR,
+    IMAGES_DIR,
+    OUTPUT_DIR,
+    THUMBNAILS_DIR,
+    ensure_app_directories,
+)
 from expo.shared.shapes import extract_shape_features
 
 SUPPORTED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff"}
+ensure_app_directories()
+
 
 
 def extract_exif_metadata(file_path: Path) -> dict[str, Any]:
@@ -482,9 +487,9 @@ def run_import_cli():
     print(f"Beginning multi-core parallel processing for {len(batches_to_import)} label(s)...")
     print("=" * 65)
 
-    thumbnails_dir = BASE_DIR / "images" / "thumbnails"
-    catalogs_dir = BASE_DIR / "images" / "catalogs"
-    catalogs_dir.mkdir(parents=True, exist_ok=True)
+    thumbnails_dir = THUMBNAILS_DIR
+    catalogs_dir = CATALOGS_DIR
+
 
     total_added = 0
     t_start_all = time.perf_counter()

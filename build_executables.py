@@ -1,0 +1,112 @@
+"""
+Build Standalone Windows Executables for Expo Curator & Importer.
+Supports both:
+  1. Single-File Standalone Executables (--onefile)
+  2. Portable USB Directory Bundle (--onedir)
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent
+SRC_DIR = ROOT_DIR / "src"
+VIEWER_DIR = ROOT_DIR / "viewer"
+DIST_DIR = ROOT_DIR / "dist"
+BUILD_DIR = ROOT_DIR / "build"
+
+
+def build_app(app_name: str, entry_script: Path, mode: str = "onefile") -> None:
+    print(f"\n=======================================================")
+    print(f"Building {app_name} in [{mode.upper()}] mode...")
+    print(f"=======================================================")
+
+    dist_path = DIST_DIR / mode
+    dist_path.mkdir(parents=True, exist_ok=True)
+
+    cmd = [
+        sys.executable,
+        "-m",
+        "PyInstaller",
+        "--noconfirm",
+        "--clean",
+        "--name",
+        app_name,
+        f"--{mode}",
+        "--distpath",
+        str(dist_path),
+        "--workpath",
+        str(BUILD_DIR / mode / app_name),
+        "--paths",
+        str(SRC_DIR),
+        # Embed viewer directory into the executable
+        "--add-data",
+        f"{VIEWER_DIR};viewer",
+        # Explicit hidden imports & collected packages
+        "--collect-all",
+        "PIL",
+        "--collect-all",
+        "reportlab",
+        "--collect-all",
+        "cv2",
+        "--collect-all",
+        "sklearn",
+        "--collect-all",
+        "pandas",
+        "--hidden-import",
+        "expo",
+        "--hidden-import",
+        "expo.shared",
+        "--hidden-import",
+        "expo.shared.paths",
+        "--hidden-import",
+        "expo.shared.color",
+        "--hidden-import",
+        "expo.shared.shapes",
+        "--hidden-import",
+        "expo.curator",
+        "--hidden-import",
+        "expo.curator.viewer",
+        "--hidden-import",
+        "expo.importer",
+        "--hidden-import",
+        "expo.importer.importer",
+        str(entry_script),
+    ]
+
+    print(f"Running: {' '.join(cmd)}")
+    subprocess.run(cmd, check=True)
+    print(f"[SUCCESS] Built {app_name} -> {dist_path}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Build Expo Standalone Executables")
+    parser.add_argument(
+        "--mode",
+        choices=["onefile", "onedir", "both"],
+        default="both",
+        help="Build mode: 'onefile' (monolithic single .exe), 'onedir' (portable folder), or 'both'",
+    )
+    args = parser.parse_args()
+
+    curator_entry = SRC_DIR / "expo" / "curator_app.py"
+    importer_entry = SRC_DIR / "expo" / "importer_app.py"
+
+    modes = ["onefile", "onedir"] if args.mode == "both" else [args.mode]
+
+    for mode in modes:
+        build_app("Curator", curator_entry, mode=mode)
+        build_app("Importer", importer_entry, mode=mode)
+
+    print("\n" + "=" * 65)
+    print("ALL BUILDS COMPLETED SUCCESSFULLY!")
+    print(f"Output binaries located in: {DIST_DIR.resolve()}")
+    print("=" * 65)
+
+
+if __name__ == "__main__":
+    main()

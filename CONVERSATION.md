@@ -1,3 +1,8 @@
+# Standalone Executable Packaging
+> **Target:** c:/Users/cromero/Desktop/expo (branch: feature/standalone-executable)
+
+- 2026-10-07T14:16:45+02:00: Created branch `feature/standalone-executable` to implement and evaluate one-file and one-dir portable Windows distribution bundles with automatic directory bootstrap. Status: Done.
+
 # Performance & Parallelization
 > **Target:** c:/Users/cromero/Desktop/expo (branch: feature/performance-parallelization)
 

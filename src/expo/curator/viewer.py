@@ -7,13 +7,34 @@ import os
 import shutil
 import socketserver
 import subprocess
+import threading
 import urllib.parse
+import webbrowser
 from pathlib import Path
 
+from expo.shared.paths import (
+    BASE_DIR,
+    BOOKLET_METADATA_PATH,
+    BOOKLETS_DIR,
+    CANVASES_DIR,
+    CATALOGS_DIR,
+    HIGH_RES_DIR,
+    IMAGES_DIR,
+    OUTPUT_DIR,
+    SAVED_CANVASES_CSV_PATH,
+    SAVED_CANVASES_JSON_PATH,
+    SAVED_SETS_CSV_PATH,
+    SAVED_SETS_JSON_PATH,
+    SAVED_WALLS_CSV_PATH,
+    SAVED_WALLS_JSON_PATH,
+    THUMBNAILS_DIR,
+    VIEWER_DIR,
+    ensure_app_directories,
+)
+
 PORT = 8095
-BASE_DIR = Path(__file__).resolve().parents[3]
-CATALOGS_DIR = BASE_DIR / "images" / "catalogs"
-VIEWER_DIR = BASE_DIR / "viewer"
+ensure_app_directories()
+
 
 # In-memory cache for aggregated catalog to eliminate repetitive JSON disk reads
 _CATALOG_CACHE: list[dict] | None = None
@@ -829,7 +850,19 @@ def run_server(port: int = PORT):
         allow_reuse_address = True
 
     with ThreadedTCPServer(("", port), handler) as httpd:
-        print(f"Expo Studio Viewer (Multi-Threaded) running at http://localhost:{port}/")
+        url = f"http://localhost:{port}/"
+        print(f"Expo Studio Viewer (Multi-Threaded) running at {url}")
+        
+        def _open_browser():
+            import time
+            time.sleep(0.6)
+            try:
+                webbrowser.open(url)
+            except Exception:
+                pass
+
+        threading.Thread(target=_open_browser, daemon=True).start()
+
         try:
             httpd.serve_forever()
         except KeyboardInterrupt:
@@ -846,4 +879,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
