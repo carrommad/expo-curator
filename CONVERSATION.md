@@ -1,6 +1,8 @@
 # Standalone Executable Packaging
 > **Target:** c:/Users/cromero/Desktop/expo (branch: feature/standalone-executable)
 
+- 2026-10-07T19:27:00+02:00: Applied git tags `v1-stable-simple` (`main`), `v2-performance-parallelization` (`feature/performance-parallelization`), and `v3-standalone-executable` (`feature/standalone-executable`). Status: Done.
+
 - 2026-10-07T19:24:00+02:00: Verified and fully synchronized all EXIF auto-orientation, wall frame 90° rotation, headless launcher batch scripts, in-app exit controls, and image cachebuster fixes across all repository branches (`feature/performance-parallelization`, `feature/standalone-executable`, and `main`). Status: Done.
 
 - 2026-10-07T19:06:00+02:00: Updated both [Curator.bat](file:///c:/Users/cromero/Desktop/expo/Curator.bat) and [Importer.bat](file:///c:/Users/cromero/Desktop/expo/Importer.bat) to launch via `pythonw.exe` without opening CMD terminal windows, synced across all branches (`feature/standalone-executable`, `feature/performance-parallelization`, and `main`). Status: Done.
