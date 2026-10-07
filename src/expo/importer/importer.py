@@ -12,15 +12,21 @@ import cv2
 import numpy as np
 from PIL import ExifTags, Image, ImageOps
 
-# Adjust sys.path to import from expo package
-SCRIPT_DIR = Path(__file__).resolve().parent
-BASE_DIR = SCRIPT_DIR.parent.parent.parent
-sys.path.insert(0, str(SCRIPT_DIR.parent.parent))
-
 from expo.shared.color import extract_color_features
+from expo.shared.paths import (
+    BASE_DIR,
+    CATALOGS_DIR,
+    IMAGES_DIR,
+    OUTPUT_DIR,
+    THUMBNAILS_DIR,
+    VIEWER_DIR,
+    ensure_app_directories,
+)
 from expo.shared.shapes import extract_shape_features
 
 SUPPORTED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff"}
+ensure_app_directories()
+
 
 
 def extract_exif_metadata(file_path: Path) -> dict[str, Any]:
@@ -226,125 +232,172 @@ def create_thumbnail(src_path: Path, dest_path: Path, max_dim: int = 500) -> boo
         return False
 
 
-def pick_folder_gui_or_cli() -> Path | None:
-    """Prompt user to select folder via Native Windows Dialogue or Console Navigator."""
-    print("\nHow would you like to select your photo folder/drive?")
-    print("  [1] Open Windows File Explorer Browse Dialog (Recommended)")
-    print("  [2] Navigate drives/folders in console (C:\\, D:\\, E:\\...)")
-    print("  [3] Type or paste path manually")
-    method = input("\nSelect option [1]: ").strip()
+def pick_folder_gui() -> Path | None:
+    """Prompt user with an info dialog and open Native Windows Folder Browser."""
+    try:
+        import tkinter as tk
+        from tkinter import filedialog, messagebox
 
-    if method == "2":
-        return navigate_folders_console()
-    elif method == "3":
-        manual = input("\nEnter full path: ").strip(' "\'')
-        if manual and Path(manual).exists():
-            return Path(manual)
-        print("Invalid path.")
-        return None
-    else:
-        # Default: Native Windows Browse Dialog
-        try:
-            import tkinter as tk
-            from tkinter import filedialog
-            root = tk.Tk()
-            root.withdraw()
-            root.attributes("-topmost", True)
-            selected = filedialog.askdirectory(title="Expo Curator - Select Photo Folder or External Drive")
-            root.destroy()
-            if selected:
-                p = Path(selected)
-                if p.exists():
-                    print(f"\nSelected via File Explorer: {p}")
-                    return p
-        except Exception as e:
-            print(f"File dialog unavailable ({e}). Falling back to manual entry.")
-        
-        # Fallback if dialog cancelled or failed
-        retry = input("No folder selected. Enter path manually or press Enter to cancel: ").strip(' "\'')
-        if retry and Path(retry).exists():
-            return Path(retry)
-        return None
+        root = tk.Tk()
+        root.withdraw()
+        root.attributes("-topmost", True)
+        root.update_idletasks()
+        root.update()
 
+        icon_p = VIEWER_DIR / "importer.ico"
+        if icon_p.exists():
+            try:
+                root.iconbitmap(str(icon_p))
+            except Exception:
+                pass
 
-def get_available_windows_drives() -> list[Path]:
-    """Discover active drive letters on Windows."""
-    drives = []
-    import string
-    import os
-    for letter in string.ascii_uppercase:
-        p = Path(f"{letter}:\\")
-        if p.exists():
-            drives.append(p)
-    return drives
+        # Inform user before file dialog
+        messagebox.showinfo(
+            "Expo Curator - Photo Importer",
+            "Please choose the folder or external drive containing your photos to import.",
+            parent=root,
+        )
+
+        root.update_idletasks()
+        root.update()
+        selected = filedialog.askdirectory(
+            title="Expo Curator - Select Photo Folder or External Drive",
+            parent=root,
+            mustexist=True,
+        )
+        root.update_idletasks()
+        root.destroy()
+
+        if selected:
+            p = Path(selected)
+            if p.exists():
+                return p
+    except Exception as e:
+        print(f"File dialog error: {e}")
+    return None
 
 
-def navigate_folders_console() -> Path | None:
-    """Console-based file explorer to browse into directories."""
-    drives = get_available_windows_drives()
-    print("\nAvailable Drives:")
-    for idx, d in enumerate(drives):
-        print(f"  [{idx + 1}] {d}")
-    
-    drv_sel = input(f"Select drive [1-{len(drives)}]: ").strip()
-    curr: Path = drives[0]
-    if drv_sel.isdigit() and 1 <= int(drv_sel) <= len(drives):
-        curr = drives[int(drv_sel) - 1]
 
-    while True:
-        try:
-            entries = [d for d in curr.iterdir() if d.is_dir() and not d.name.startswith(("$", "."))]
-        except PermissionError:
-            print("Access denied. Going back up...")
-            curr = curr.parent
-            continue
-        except Exception:
-            entries = []
 
-        print(f"\n📁 Current Location: {curr}")
-        print("  [0] >> USE THIS FOLDER <<")
-        print("  [..] Go up one level")
-        for idx, e in enumerate(entries[:30]):
-            img_c = sum(1 for f in e.iterdir() if f.is_file() and f.suffix.lower() in SUPPORTED_EXTENSIONS) if not e.name.startswith("$") else 0
-            cnt_info = f" ({img_c} photos)" if img_c > 0 else ""
-            print(f"  [{idx + 1}] {e.name}{cnt_info}")
-        if len(entries) > 30:
-            print(f"  ... and {len(entries) - 30} more folders")
 
-        choice = input("\nSelect number to enter, 0 to select current, '..' to go up, 'q' to quit: ").strip()
-        if choice == "0":
-            return curr
-        elif choice == ".." or choice == "u":
-            if curr.parent != curr:
-                curr = curr.parent
-        elif choice.lower() == "q":
+def process_single_image_worker(task: dict[str, Any]) -> dict[str, Any] | None:
+    """Worker function executed in parallel across ProcessPoolExecutor workers."""
+    img_file_str = task["file_path"]
+    main_label = task["main_label"]
+    label_key = task["label_key"]
+    thumbnails_dir_str = task["thumbnails_dir"]
+
+    img_file = Path(img_file_str)
+    thumbnails_dir = Path(thumbnails_dir_str)
+    fname = img_file.name
+
+    try:
+        # 1. Create lightweight local thumbnail
+        thumb_path = thumbnails_dir / fname
+        if not thumb_path.exists():
+            ok = create_thumbnail(img_file, thumb_path)
+            if not ok:
+                return None
+
+        # Read thumbnail for fast sub-feature extraction
+        thumb_bgr = cv2.imread(str(thumb_path))
+        if thumb_bgr is None:
             return None
-        elif choice.isdigit() and 1 <= int(choice) <= min(len(entries), 30):
-            curr = entries[int(choice) - 1]
-        else:
-            print("Invalid selection.")
+
+        h, w = thumb_bgr.shape[:2]
+        aspect_ratio = round(float(w) / float(h), 4)
+
+        # 1. Shape sub-label
+        shape_sublabel = classify_shape_sublabel(aspect_ratio)
+
+        # 2. Color features
+        c_feats = extract_color_features(thumb_bgr, n_clusters=5)
+
+        # 3. Shape complexity
+        s_feats = extract_shape_features(thumb_bgr)
+
+        # 4. Scene heuristics
+        scene_tags = classify_scene_heuristics(
+            thumb_bgr,
+            mean_val=c_feats["mean_brightness"],
+            mean_sat=c_feats["mean_saturation"],
+            edge_density=s_feats["edge_density"],
+            aspect_ratio=aspect_ratio,
+        )
+
+        # 5. Camera & temporal EXIF metadata
+        exif_meta = extract_exif_metadata(img_file)
+
+        # Assemble tag set
+        tags_set = set([main_label, label_key, shape_sublabel, c_feats["color_bucket"]])
+        tags_set.update(scene_tags)
+        all_tags = sorted(list(tags_set))
+
+        # Output catalog entry
+        return {
+            "file_name": fname,
+            "dominant_hue": c_feats["dominant_hue"],
+            "dominant_saturation": round(c_feats["dominant_saturation"], 4),
+            "dominant_value": round(c_feats["dominant_value"], 4),
+            "mean_hue": round(c_feats["mean_hue"], 2),
+            "mean_saturation": round(c_feats["mean_saturation"], 3),
+            "mean_brightness": round(c_feats["mean_brightness"], 3),
+            "dominant_rgb": [round(float(v), 1) for v in c_feats["dominant_rgb"]],
+            "is_monochrome": c_feats["is_monochrome"],
+            "color_bucket": c_feats["color_bucket"],
+            "color_sort_key": round(c_feats["color_sort_key"], 2),
+            "aspect_ratio": aspect_ratio,
+            "orientation": shape_sublabel,
+            "shape_sublabel": shape_sublabel,
+            "edge_density": round(s_feats["edge_density"], 4),
+            "num_contours": s_feats["num_contours"],
+            "num_significant_contours": s_feats["num_significant_contours"],
+            "circularity": round(s_feats["circularity"], 4),
+            "solidity": round(s_feats["solidity"], 4),
+            "shape_complexity": round(s_feats["shape_complexity"], 2),
+            "shape_category": s_feats["shape_category"],
+            "scene_tags": scene_tags,
+            "f_number": exif_meta.get("f_number"),
+            "focal_length": exif_meta.get("focal_length"),
+            "iso": exif_meta.get("iso"),
+            "exposure_time": exif_meta.get("exposure_time"),
+            "date_taken": exif_meta.get("date_taken"),
+            "time_taken": exif_meta.get("time_taken"),
+            "hour_taken": exif_meta.get("hour_taken"),
+            "year_month": exif_meta.get("year_month"),
+            "full_path": str(img_file),
+            "thumbnail_path": f"thumbnails/{fname}",
+            "tags": all_tags,
+        }
+    except Exception as err:
+        print(f"Error processing {fname}: {err}")
+        return None
 
 
 def run_import_cli():
+    import concurrent.futures
+    import os
+    import time
+
     print("=" * 65)
     print("      EXPO CURATOR - EXTERNAL DRIVE IN-PLACE IMPORTER      ")
     print("=" * 65)
+    num_cores = os.cpu_count() or 4
+    print(f"Parallel Multi-Core Ingestion Engine ({num_cores} CPU Cores Active)")
     print("References photos in-place (no 200GB copy). Generates fast local")
     print("thumbnails and extracts sub-labels (shape, colors, scene/objects).")
     print("-" * 65)
 
-    drive_path = pick_folder_gui_or_cli()
+    drive_path = pick_folder_gui()
     if not drive_path or not drive_path.exists():
-        print("No valid directory selected. Exiting.")
         return
 
     # Find subdirectories or direct images
-    subdirs = [d for d in drive_path.iterdir() if d.is_dir() and not d.name.startswith(".")]
+    subdirs = [d for d in drive_path.iterdir() if d.is_dir() and not d.name.startswith(("$", "."))]
     
     batches_to_import: list[tuple[Path, str]] = []
 
     if subdirs:
-        print(f"\nDiscovered {len(subdirs)} folders in {drive_path.name}:")
         for sd in subdirs:
             # Check if directory has images
             img_count = sum(1 for f in sd.iterdir() if f.is_file() and f.suffix.lower() in SUPPORTED_EXTENSIONS)
@@ -352,153 +405,243 @@ def run_import_cli():
                 continue
 
             suggested = condensate_folder_name(sd.name)
-            prompt_str = f"  Folder '{sd.name}' ({img_count} photos) -> Label [{suggested}] (Press Enter or type custom name, 's' to skip): "
-            choice = input(prompt_str).strip()
-
-            if choice.lower() == "s":
-                continue
-            chosen_label = choice if choice else suggested
-            batches_to_import.append((sd, chosen_label))
+            batches_to_import.append((sd, suggested))
     else:
         # Direct images in folder
         img_count = sum(1 for f in drive_path.iterdir() if f.is_file() and f.suffix.lower() in SUPPORTED_EXTENSIONS)
         if img_count > 0:
             suggested = condensate_folder_name(drive_path.name)
-            choice = input(f"Import {img_count} photos from '{drive_path.name}' -> Label [{suggested}]: ").strip()
-            chosen_label = choice if choice else suggested
-            batches_to_import.append((drive_path, chosen_label))
+            batches_to_import.append((drive_path, suggested))
 
     if not batches_to_import:
-        print("\nNo photo folders selected. Exiting.")
+        try:
+            import tkinter as tk
+            from tkinter import messagebox
+            root = tk.Tk()
+            root.withdraw()
+            root.attributes("-topmost", True)
+            messagebox.showwarning(
+                "Expo Curator - Photo Importer",
+                f"No supported images (.jpg, .png, .webp, .tiff) were found in:\n{drive_path}",
+                parent=root,
+            )
+            root.destroy()
+        except Exception:
+            pass
         return
 
-    print("\n" + "=" * 65)
-    print(f"Beginning batch processing for {len(batches_to_import)} label(s)...")
-    print("=" * 65)
-
-    # Output paths
-    thumbnails_dir = BASE_DIR / "images" / "thumbnails"
-    catalogs_dir = BASE_DIR / "images" / "catalogs"
-    catalogs_dir.mkdir(parents=True, exist_ok=True)
+    thumbnails_dir = THUMBNAILS_DIR
+    catalogs_dir = CATALOGS_DIR
 
     total_added = 0
+    t_start_all = time.perf_counter()
+
+    # Native Visual Progress Window
+    import tkinter as tk
+    from tkinter import ttk, messagebox
+
+    class ImportProgressDialog:
+        def __init__(self, total_images: int):
+            self.root = tk.Tk()
+            self.root.title("Expo Curator - Ingesting Photos")
+            self.root.geometry("460x220")
+            self.root.resizable(False, False)
+            self.root.attributes("-topmost", True)
+            self.root.configure(bg="#0F172A")
+
+            icon_p = VIEWER_DIR / "importer.ico"
+            if icon_p.exists():
+                try:
+                    self.root.iconbitmap(str(icon_p))
+                except Exception:
+                    pass
+
+            # Center window on screen
+            self.root.update_idletasks()
+            w, h = 460, 220
+            sw = self.root.winfo_screenwidth()
+            sh = self.root.winfo_screenheight()
+            self.root.geometry(f"{w}x{h}+{(sw-w)//2}+{(sh-h)//2}")
+
+            # Title label
+            self.lbl_title = tk.Label(
+                self.root,
+                text="Ingesting External Photos",
+                font=("Segoe UI", 13, "bold"),
+                bg="#0F172A",
+                fg="#F8FAFC",
+            )
+            self.lbl_title.pack(anchor="w", padx=24, pady=(18, 4))
+
+            # Current Album / Status label
+            self.lbl_status = tk.Label(
+                self.root,
+                text="Starting ingestion engine...",
+                font=("Segoe UI", 9),
+                bg="#0F172A",
+                fg="#38BDF8",
+            )
+            self.lbl_status.pack(anchor="w", padx=24, pady=(0, 10))
+
+            # Progress Bar
+            style = ttk.Style(self.root)
+            style.theme_use("clam")
+            style.configure(
+                "Custom.Horizontal.TProgressbar",
+                troughcolor="#1E293B",
+                background="#0284C7",
+                bordercolor="#334155",
+                lightcolor="#38BDF8",
+                darkcolor="#0284C7",
+            )
+            self.progress = ttk.Progressbar(
+                self.root,
+                style="Custom.Horizontal.TProgressbar",
+                orient="horizontal",
+                mode="determinate",
+                maximum=max(1, total_images),
+            )
+            self.progress.pack(fill="x", padx=24, pady=(0, 10))
+
+            # Detail file name label
+            self.lbl_file = tk.Label(
+                self.root,
+                text="",
+                font=("Consolas", 8),
+                bg="#0F172A",
+                fg="#94A3B8",
+                anchor="w",
+            )
+            self.lbl_file.pack(fill="x", padx=24, pady=(0, 2))
+
+            # Stats / Speed label
+            self.lbl_stats = tk.Label(
+                self.root,
+                text="0% • 0 / 0 photos",
+                font=("Segoe UI", 9, "bold"),
+                bg="#0F172A",
+                fg="#E2E8F0",
+            )
+            self.lbl_stats.pack(anchor="w", padx=24, pady=(0, 12))
+
+            self.root.update()
+
+        def update_progress(self, current: int, total: int, album: str, fname: str, rate: float):
+            pct = int((current / max(1, total)) * 100)
+            self.lbl_status.config(text=f"Album: {album}")
+            self.lbl_file.config(text=f"File: {fname}")
+            self.lbl_stats.config(text=f"{pct}% • {current} / {total} photos ({rate:.1f} photos/sec)")
+            self.progress["value"] = current
+            self.root.update()
+
+        def close(self):
+            try:
+                self.root.destroy()
+            except Exception:
+                pass
+
+    # Count total images across all selected album batches
+    all_tasks = []
+    for folder_path, main_label in batches_to_import:
+        label_key = re.sub(r"[^\w]+", "_", main_label.lower()).strip("_") or "imported_album"
+        files = [f for f in folder_path.iterdir() if f.is_file() and f.suffix.lower() in SUPPORTED_EXTENSIONS]
+        for img_file in files:
+            all_tasks.append({
+                "file_path": str(img_file),
+                "main_label": main_label,
+                "label_key": label_key,
+                "thumbnails_dir": str(thumbnails_dir),
+                "folder_path": folder_path,
+            })
+
+    if not all_tasks:
+        try:
+            root = tk.Tk()
+            root.withdraw()
+            root.attributes("-topmost", True)
+            messagebox.showwarning(
+                "Expo Curator - Photo Importer",
+                f"No supported images (.jpg, .png, .webp, .tiff) were found in:\n{drive_path}",
+                parent=root,
+            )
+            root.destroy()
+        except Exception:
+            pass
+        return
+
+    progress_dialog = ImportProgressDialog(len(all_tasks))
+    total_added = 0
+    t_start_all = time.perf_counter()
+
+    catalogs_by_label: dict[str, dict[str, dict]] = {}
 
     for folder_path, main_label in batches_to_import:
         label_key = re.sub(r"[^\w]+", "_", main_label.lower()).strip("_") or "imported_album"
         label_cat_path = catalogs_dir / f"{label_key}.json"
-
-        # Load existing entries for this label if present
-        label_catalog_by_filename: dict[str, dict] = {}
         if label_cat_path.exists():
             try:
                 with open(label_cat_path, "r", encoding="utf-8") as f:
-                    for item in json.load(f):
-                        label_catalog_by_filename[item["file_name"]] = item
+                    catalogs_by_label[label_key] = {item["file_name"]: item for item in json.load(f)}
             except Exception:
-                label_catalog_by_filename = {}
+                catalogs_by_label[label_key] = {}
+        else:
+            catalogs_by_label[label_key] = {}
 
-        files = [f for f in folder_path.iterdir() if f.is_file() and f.suffix.lower() in SUPPORTED_EXTENSIONS]
-        print(f"\nProcessing [{main_label}]: {len(files)} photos from {folder_path.name}...")
+    completed_count = 0
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(12, os.cpu_count() * 2 or 4)) as executor:
+        future_to_task = {executor.submit(process_single_image_worker, task): task for task in all_tasks}
+        for future in concurrent.futures.as_completed(future_to_task):
+            task = future_to_task[future]
+            completed_count += 1
+            try:
+                result = future.result()
+                if result:
+                    l_key = task["label_key"]
+                    catalogs_by_label[l_key][result["file_name"]] = result
+                    total_added += 1
+            except Exception as e:
+                print("Worker error:", e)
 
-        for idx, img_file in enumerate(files):
-            fname = img_file.name
+            elapsed = time.perf_counter() - t_start_all
+            curr_rate = completed_count / elapsed if elapsed > 0 else 0
+            fname = Path(task["file_path"]).name
+            progress_dialog.update_progress(completed_count, len(all_tasks), task["main_label"], fname, curr_rate)
 
-            # 1. Create lightweight local thumbnail
-            thumb_path = thumbnails_dir / fname
-            if not thumb_path.exists():
-                ok = create_thumbnail(img_file, thumb_path)
-                if not ok:
-                    continue
+    # Save all updated album catalogs
+    for label_key, label_dict in catalogs_by_label.items():
+        label_cat_path = catalogs_dir / f"{label_key}.json"
+        final_list = list(label_dict.values())
+        for idx, item in enumerate(final_list):
+            item["book_sequence_index"] = idx + 1
+        def _json_serialize_fallback(obj):
+            if isinstance(obj, np.bool_):
+                return bool(obj)
+            if isinstance(obj, (np.floating, np.integer)):
+                return obj.item()
+            if isinstance(obj, np.ndarray):
+                return obj.tolist()
+            return str(obj)
 
-            # Read thumbnail for fast sub-feature extraction
-            thumb_bgr = cv2.imread(str(thumb_path))
-            if thumb_bgr is None:
-                continue
-
-            h, w = thumb_bgr.shape[:2]
-            aspect_ratio = round(float(w) / float(h), 4)
-
-            # Sub-label categories:
-            # 1. Shape
-            shape_sublabel = classify_shape_sublabel(aspect_ratio)
-
-            # 2. Color features
-            c_feats = extract_color_features(thumb_bgr, n_clusters=5)
-
-            # 3. Shape complexity
-            s_feats = extract_shape_features(thumb_bgr)
-
-            # 4. Scene heuristics
-            scene_tags = classify_scene_heuristics(
-                thumb_bgr,
-                mean_val=c_feats["mean_brightness"],
-                mean_sat=c_feats["mean_saturation"],
-                edge_density=s_feats["edge_density"],
-                aspect_ratio=aspect_ratio
-            )
-
-            # 5. Camera & temporal EXIF metadata
-            exif_meta = extract_exif_metadata(img_file)
-
-            # Assemble tag set
-            tags_set = set([main_label, label_key, shape_sublabel, c_feats["color_bucket"]])
-            tags_set.update(scene_tags)
-            all_tags = sorted(list(tags_set))
-
-            # Update / Create catalog record
-            cat_entry = {
-                "file_name": fname,
-                "dominant_hue": c_feats["dominant_hue"],
-                "dominant_saturation": round(c_feats["dominant_saturation"], 4),
-                "dominant_value": round(c_feats["dominant_value"], 4),
-                "mean_hue": round(c_feats["mean_hue"], 2),
-                "mean_saturation": round(c_feats["mean_saturation"], 3),
-                "mean_brightness": round(c_feats["mean_brightness"], 3),
-                "dominant_rgb": [round(float(v), 1) for v in c_feats["dominant_rgb"]],
-                "is_monochrome": c_feats["is_monochrome"],
-                "color_bucket": c_feats["color_bucket"],
-                "color_sort_key": round(c_feats["color_sort_key"], 2),
-                "aspect_ratio": aspect_ratio,
-                "orientation": shape_sublabel,
-                "shape_sublabel": shape_sublabel,
-                "edge_density": round(s_feats["edge_density"], 4),
-                "num_contours": s_feats["num_contours"],
-                "num_significant_contours": s_feats["num_significant_contours"],
-                "circularity": round(s_feats["circularity"], 4),
-                "solidity": round(s_feats["solidity"], 4),
-                "shape_complexity": round(s_feats["shape_complexity"], 2),
-                "shape_category": s_feats["shape_category"],
-                "scene_tags": scene_tags,
-                "f_number": exif_meta.get("f_number"),
-                "focal_length": exif_meta.get("focal_length"),
-                "iso": exif_meta.get("iso"),
-                "exposure_time": exif_meta.get("exposure_time"),
-                "date_taken": exif_meta.get("date_taken"),
-                "time_taken": exif_meta.get("time_taken"),
-                "hour_taken": exif_meta.get("hour_taken"),
-                "year_month": exif_meta.get("year_month"),
-                "full_path": str(img_file),
-                "thumbnail_path": f"thumbnails/{fname}",
-                "tags": all_tags,
-                "book_sequence_index": len(label_catalog_by_filename) + 1
-            }
-
-            label_catalog_by_filename[fname] = cat_entry
-            total_added += 1
-
-            if (idx + 1) % 50 == 0 or (idx + 1) == len(files):
-                print(f"  Processed {idx + 1}/{len(files)}...")
-
-        # Save dedicated album catalog
-        final_label_catalog = list(label_catalog_by_filename.values())
         with open(label_cat_path, "w", encoding="utf-8") as f:
-            json.dump(final_label_catalog, f, indent=2, ensure_ascii=False)
+            json.dump(final_list, f, indent=2, ensure_ascii=False, default=_json_serialize_fallback)
 
-    print("\n" + "=" * 65)
-    print(f"SUCCESS: In-place import complete! ({total_added} photos processed)")
-    print(f"Thumbnails stored locally in: images/thumbnails/")
-    print(f"Album catalogs saved to: images/catalogs/<album>.json")
-    print("=" * 65)
+    progress_dialog.close()
+    total_time = time.perf_counter() - t_start_all
+
+    try:
+        root = tk.Tk()
+        root.withdraw()
+        root.attributes("-topmost", True)
+        messagebox.showinfo(
+            "Expo Curator - Import Complete",
+            f"Successfully processed {total_added} photos across {len(batches_to_import)} album(s) in {total_time:.1f}s!\n\n"
+            f"Thumbnails and metadata catalogs have been saved.\nYou can now launch Curator.exe.",
+            parent=root,
+        )
+        root.destroy()
+    except Exception:
+        pass
+
 
 
 if __name__ == "__main__":

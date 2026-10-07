@@ -21,10 +21,110 @@ from expo.importer.importer import classify_shape_sublabel, classify_scene_heuri
 SUPPORTED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff"}
 
 
+def classify_single_image_worker(task: dict[str, Any]) -> dict[str, Any] | None:
+    """Worker function executed in parallel for catalog sub-classification."""
+    item = task["item"]
+    processed_dir_str = task["processed_dir"]
+    thumbnails_dir_str = task["thumbnails_dir"]
+
+    fname = item["file_name"]
+    processed_dir = Path(processed_dir_str)
+    thumbnails_dir = Path(thumbnails_dir_str)
+
+    # Locate image file
+    img_path = None
+    if (processed_dir / fname).exists():
+        img_path = processed_dir / fname
+    elif (thumbnails_dir / fname).exists():
+        img_path = thumbnails_dir / fname
+    elif "full_path" in item and Path(item["full_path"]).exists():
+        img_path = Path(item["full_path"])
+
+    if not img_path:
+        return None
+
+    try:
+        # Fast read with OpenCV
+        data = np.fromfile(str(img_path), dtype=np.uint8)
+        img_bgr = cv2.imdecode(data, cv2.IMREAD_COLOR)
+        if img_bgr is None:
+            return None
+
+        h, w = img_bgr.shape[:2]
+        aspect_ratio = round(float(w) / float(h), 4)
+
+        # 1. Shape sub-label
+        shape_sublabel = classify_shape_sublabel(aspect_ratio)
+
+        # 2. Color features
+        c_feats = extract_color_features(img_bgr, n_clusters=5)
+
+        # 3. Shape complexity features
+        s_feats = extract_shape_features(img_bgr)
+
+        # 4. Scene heuristics
+        scene_tags = classify_scene_heuristics(
+            img_bgr,
+            mean_val=c_feats["mean_brightness"],
+            mean_sat=c_feats["mean_saturation"],
+            edge_density=s_feats["edge_density"],
+            aspect_ratio=aspect_ratio,
+        )
+
+        # Build sub_labels structure
+        sub_labels = {
+            "shape": shape_sublabel,
+            "color": c_feats["color_bucket"],
+            "scenes": scene_tags,
+        }
+
+        # Combine all tags (preserve main labels like exhibition_guru, fidel, etc.)
+        current_tags = set(item.get("tags", []))
+        current_tags.add(shape_sublabel)
+        current_tags.add(c_feats["color_bucket"])
+        current_tags.update(scene_tags)
+        all_tags = sorted(list(current_tags))
+
+        # Copy item and update fields
+        updated_item = dict(item)
+        updated_item["orientation"] = shape_sublabel
+        updated_item["shape_sublabel"] = shape_sublabel
+        updated_item["color_bucket"] = c_feats["color_bucket"]
+        updated_item["dominant_hue"] = c_feats["dominant_hue"]
+        updated_item["dominant_saturation"] = round(c_feats["dominant_saturation"], 4)
+        updated_item["dominant_value"] = round(c_feats["dominant_value"], 4)
+        updated_item["mean_hue"] = round(c_feats["mean_hue"], 2)
+        updated_item["mean_saturation"] = round(c_feats["mean_saturation"], 3)
+        updated_item["mean_brightness"] = round(c_feats["mean_brightness"], 3)
+        updated_item["dominant_rgb"] = [round(float(v), 1) for v in c_feats["dominant_rgb"]]
+        updated_item["is_monochrome"] = c_feats["is_monochrome"]
+        updated_item["color_sort_key"] = round(c_feats["color_sort_key"], 2)
+        updated_item["edge_density"] = round(s_feats["edge_density"], 4)
+        updated_item["num_contours"] = s_feats["num_contours"]
+        updated_item["num_significant_contours"] = s_feats["num_significant_contours"]
+        updated_item["circularity"] = round(s_feats["circularity"], 4)
+        updated_item["solidity"] = round(s_feats["solidity"], 4)
+        updated_item["shape_complexity"] = round(s_feats["shape_complexity"], 2)
+        updated_item["shape_category"] = s_feats["shape_category"]
+        updated_item["scene_tags"] = scene_tags
+        updated_item["sub_labels"] = sub_labels
+        updated_item["tags"] = all_tags
+        return updated_item
+    except Exception as e:
+        print(f"Error classifying {fname}: {e}")
+        return None
+
+
 def run_catalog_classification(target_label: str | None = None) -> None:
+    import concurrent.futures
+    import os
+    import time
+
+    num_cores = os.cpu_count() or 4
     print("=" * 65)
     print("        EXPO CURATOR - CATALOG SUB-LABEL CLASSIFIER         ")
     print("=" * 65)
+    print(f"Parallel Multi-Core Engine ({num_cores} CPU Cores Active)")
     print("Extracting sub-labels across catalog:")
     print("  • Shape: vertical, portrait, square, landscape, panoramic")
     print("  • Color: hue sectors, monochrome, brightness")
@@ -96,88 +196,39 @@ def run_catalog_classification(target_label: str | None = None) -> None:
         print("All photos are already classified! Nothing to do.")
         return
 
-    processed_count = 0
-    for item in tqdm(to_process, desc="Sub-classifying"):
-        fname = item["file_name"]
-        
-        # Locate image file
-        img_path = None
-        if (processed_dir / fname).exists():
-            img_path = processed_dir / fname
-        elif (thumbnails_dir / fname).exists():
-            img_path = thumbnails_dir / fname
-        elif "full_path" in item and Path(item["full_path"]).exists():
-            img_path = Path(item["full_path"])
-
-        if not img_path:
-            continue
-
-        # Fast read with OpenCV
-        data = np.fromfile(str(img_path), dtype=np.uint8)
-        img_bgr = cv2.imdecode(data, cv2.IMREAD_COLOR)
-        if img_bgr is None:
-            continue
-
-        h, w = img_bgr.shape[:2]
-        aspect_ratio = round(float(w) / float(h), 4)
-
-        # 1. Shape sub-label
-        shape_sublabel = classify_shape_sublabel(aspect_ratio)
-
-        # 2. Color features
-        c_feats = extract_color_features(img_bgr, n_clusters=5)
-
-        # 3. Shape complexity features
-        s_feats = extract_shape_features(img_bgr)
-
-        # 4. Scene heuristics
-        scene_tags = classify_scene_heuristics(
-            img_bgr,
-            mean_val=c_feats["mean_brightness"],
-            mean_sat=c_feats["mean_saturation"],
-            edge_density=s_feats["edge_density"],
-            aspect_ratio=aspect_ratio,
-        )
-
-        # Build sub_labels structure
-        sub_labels = {
-            "shape": shape_sublabel,
-            "color": c_feats["color_bucket"],
-            "scenes": scene_tags,
+    tasks = [
+        {
+            "item": it,
+            "processed_dir": str(processed_dir),
+            "thumbnails_dir": str(thumbnails_dir),
         }
+        for it in to_process
+    ]
 
-        # Combine all tags (preserve main labels like exhibition_guru, fidel, etc.)
-        current_tags = set(item.get("tags", []))
-        current_tags.add(shape_sublabel)
-        current_tags.add(c_feats["color_bucket"])
-        current_tags.update(scene_tags)
-        all_tags = sorted(list(current_tags))
+    t0 = time.perf_counter()
+    processed_map: dict[str, dict] = {}
+    completed = 0
+    chunk_size = max(1, len(tasks) // (num_cores * 4))
 
-        # Update catalog record
-        item["orientation"] = shape_sublabel
-        item["shape_sublabel"] = shape_sublabel
-        item["color_bucket"] = c_feats["color_bucket"]
-        item["dominant_hue"] = c_feats["dominant_hue"]
-        item["dominant_saturation"] = round(c_feats["dominant_saturation"], 4)
-        item["dominant_value"] = round(c_feats["dominant_value"], 4)
-        item["mean_hue"] = round(c_feats["mean_hue"], 2)
-        item["mean_saturation"] = round(c_feats["mean_saturation"], 3)
-        item["mean_brightness"] = round(c_feats["mean_brightness"], 3)
-        item["dominant_rgb"] = [round(float(v), 1) for v in c_feats["dominant_rgb"]]
-        item["is_monochrome"] = c_feats["is_monochrome"]
-        item["color_sort_key"] = round(c_feats["color_sort_key"], 2)
-        item["edge_density"] = round(s_feats["edge_density"], 4)
-        item["num_contours"] = s_feats["num_contours"]
-        item["num_significant_contours"] = s_feats["num_significant_contours"]
-        item["circularity"] = round(s_feats["circularity"], 4)
-        item["solidity"] = round(s_feats["solidity"], 4)
-        item["shape_complexity"] = round(s_feats["shape_complexity"], 2)
-        item["shape_category"] = s_feats["shape_category"]
-        item["scene_tags"] = scene_tags
-        item["sub_labels"] = sub_labels
-        item["tags"] = all_tags
+    with concurrent.futures.ProcessPoolExecutor(max_workers=num_cores) as executor:
+        for res in executor.map(classify_single_image_worker, tasks, chunksize=chunk_size):
+            completed += 1
+            if res:
+                processed_map[res["file_name"]] = res
 
-        processed_count += 1
+            if completed % 25 == 0 or completed == len(tasks):
+                elapsed = time.perf_counter() - t0
+                rate = completed / elapsed if elapsed > 0 else 0
+                remaining = (len(tasks) - completed) / rate if rate > 0 else 0
+                print(f"  [{completed}/{len(tasks)}] {rate:.1f} photos/sec | ETA: {remaining:.1f}s", end="\r")
+
+    print()
+
+    # Merge updated records back into full catalog
+    for i, it in enumerate(catalog):
+        fn = it["file_name"]
+        if fn in processed_map:
+            catalog[i] = processed_map[fn]
 
     # Save full catalog
     with open(catalog_json_path, "w", encoding="utf-8") as f:
@@ -198,8 +249,10 @@ def run_catalog_classification(target_label: str | None = None) -> None:
             for row in catalog:
                 writer.writerow(row)
 
+    total_time = time.perf_counter() - t0
+    avg_rate = completed / total_time if total_time > 0 else 0
     print("\n" + "=" * 65)
-    print(f"SUCCESS: Sub-classification complete for {processed_count} photos!")
+    print(f"SUCCESS: Parallel sub-classification complete for {completed} photos in {total_time:.1f}s ({avg_rate:.1f} img/s)!")
     print(f"Updated images/full_catalog.json, full_catalog.csv, and images/catalogs/exhibition_guru.json")
     print("=" * 65)
 

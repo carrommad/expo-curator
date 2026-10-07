@@ -1,4 +1,44 @@
-from expo.shared.color import extract_color_features
-from expo.shared.shapes import extract_shape_features
+from expo.shared.paths import (
+    BASE_DIR,
+    BOOKLET_METADATA_PATH,
+    BOOKLETS_DIR,
+    CANVASES_DIR,
+    CATALOGS_DIR,
+    HIGH_RES_DIR,
+    IMAGES_DIR,
+    OUTPUT_DIR,
+    SAVED_CANVASES_CSV_PATH,
+    SAVED_CANVASES_JSON_PATH,
+    SAVED_SETS_CSV_PATH,
+    SAVED_SETS_JSON_PATH,
+    SAVED_WALLS_CSV_PATH,
+    SAVED_WALLS_JSON_PATH,
+    THUMBNAILS_DIR,
+    VIEWER_DIR,
+    ensure_app_directories,
+    get_base_dir,
+    get_viewer_dir,
+)
 
-__all__ = ["extract_color_features", "extract_shape_features"]
+__all__ = [
+    "get_base_dir",
+    "get_viewer_dir",
+    "ensure_app_directories",
+    "BASE_DIR",
+    "VIEWER_DIR",
+    "IMAGES_DIR",
+    "CATALOGS_DIR",
+    "THUMBNAILS_DIR",
+    "OUTPUT_DIR",
+    "BOOKLETS_DIR",
+    "HIGH_RES_DIR",
+    "CANVASES_DIR",
+    "SAVED_SETS_JSON_PATH",
+    "SAVED_SETS_CSV_PATH",
+    "SAVED_CANVASES_JSON_PATH",
+    "SAVED_CANVASES_CSV_PATH",
+    "SAVED_WALLS_JSON_PATH",
+    "SAVED_WALLS_CSV_PATH",
+    "BOOKLET_METADATA_PATH",
+]
+
