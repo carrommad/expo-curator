@@ -1,6 +1,8 @@
 # Standalone Executable Packaging
 > **Target:** c:/Users/cromero/Desktop/expo (branch: v3-standalone-executable)
 
+- 2026-10-07T19:33:00+02:00: Recompiled standalone single-file executables ([Curator.exe](file:///C:/Users/cromero/Desktop/standalone/Curator.exe) at 26.9MB, [Importer.exe](file:///C:/Users/cromero/Desktop/standalone/Importer.exe) at 71.4MB) deployed to `C:\Users\cromero\Desktop\standalone\`, and pushed all 3 branches (`v1-stable-simple`, `v2-performance-parallelization`, `v3-standalone-executable`) to GitHub `origin`. Status: Done.
+
 - 2026-10-07T19:29:00+02:00: Renamed branches to `v1-stable-simple`, `v2-performance-parallelization`, and `v3-standalone-executable` (primary latest branch). Checked out `v3-standalone-executable`. Status: Done.
 
 - 2026-10-07T18:56:00+02:00: Synchronized `🛑 Exit App` shutdown button, 4-second background heartbeat watchdog, and `--noconsole` packaging configurations across all branches (`feature/standalone-executable`, `feature/performance-parallelization`, and `main`). Status: Done.
