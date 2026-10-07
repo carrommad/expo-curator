@@ -10,7 +10,7 @@ from typing import Any
 
 import cv2
 import numpy as np
-from PIL import ExifTags, Image
+from PIL import ExifTags, Image, ImageOps
 
 # Adjust sys.path to import from expo package
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -204,28 +204,22 @@ def classify_scene_heuristics(
 
 
 def create_thumbnail(src_path: Path, dest_path: Path, max_dim: int = 500) -> bool:
-    """Generate lightweight fast thumbnail (~50KB) locally."""
+    """Generate lightweight fast thumbnail (~50KB) locally with proper EXIF auto-orientation."""
     try:
         dest_path.parent.mkdir(parents=True, exist_ok=True)
-        img = cv2.imread(str(src_path))
-        if img is None:
-            return False
-        h, w = img.shape[:2]
-        if max(h, w) > max_dim:
-            scale = max_dim / float(max(h, w))
-            resized = cv2.resize(img, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_AREA)
-        else:
-            resized = img
-
-        ext = dest_path.suffix.lower()
-        if ext in (".jpg", ".jpeg"):
-            cv2.imwrite(str(dest_path), resized, [int(cv2.IMWRITE_JPEG_QUALITY), 85])
-        elif ext == ".png":
-            cv2.imwrite(str(dest_path), resized, [int(cv2.IMWRITE_PNG_COMPRESSION), 4])
-        elif ext == ".webp":
-            cv2.imwrite(str(dest_path), resized, [int(cv2.IMWRITE_WEBP_QUALITY), 85])
-        else:
-            cv2.imwrite(str(dest_path), resized)
+        with Image.open(src_path) as img:
+            img = ImageOps.exif_transpose(img)
+            img = img.convert("RGB")
+            img.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
+            ext = dest_path.suffix.lower()
+            if ext in (".jpg", ".jpeg"):
+                img.save(dest_path, "JPEG", quality=85, optimize=True)
+            elif ext == ".png":
+                img.save(dest_path, "PNG", optimize=True)
+            elif ext == ".webp":
+                img.save(dest_path, "WEBP", quality=85)
+            else:
+                img.save(dest_path)
         return True
     except Exception as e:
         print(f"Warning: Failed to thumbnail {src_path.name}: {e}")
