@@ -115,11 +115,19 @@ function getDimensionsInPixels(sizeKey, isPortrait = false, fileName = null) {
   };
 }
 
-function openExhibitionWallForSet(sourceType, index) {
-  const set = sourceType === 'saved' ? savedSets[index] : currentSets[index];
+function openExhibitionWallForSet(sourceTypeOrSet, index = 0) {
+  let set = null;
+  if (typeof sourceTypeOrSet === "object" && sourceTypeOrSet !== null) {
+    set = sourceTypeOrSet;
+  } else if (sourceTypeOrSet === "saved") {
+    set = savedSets[index];
+  } else {
+    set = currentSets[index];
+  }
+
   if (!set || !set.images || !set.images.length) return;
 
-  const setName = set.name || set.suggestedName || `Set_${index + 1}`;
+  const setName = set.name || set.suggestedName || (typeof set.id === "string" ? set.id : `Set_${index + 1}`);
   selectedWallItemIdx = null;
   
   // Check if we have an existing saved wall layout for this set

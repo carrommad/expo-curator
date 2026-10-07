@@ -76,10 +76,25 @@ async function initApp() {
     // Auto-restore Exhibition Wall Studio if user reloads while inside it
     if (savedWallSet) {
       setTimeout(() => {
-        // Search savedSets, savedWalls or currentSets for the matching set
-        const targetSet = (savedSets && savedSets.find(s => s.name === savedWallSet || s.suggestedName === savedWallSet)) ||
-                          (savedWalls && savedWalls.find(w => w.setName === savedWallSet)) ||
-                          (currentSets && currentSets.find(s => s.name === savedWallSet || s.suggestedName === savedWallSet));
+        // 1. Search savedSets first
+        let targetSet = savedSets && savedSets.find(s => s.name === savedWallSet || s.suggestedName === savedWallSet || s.id === savedWallSet);
+        
+        // 2. If saved wall layout exists with items, reconstruct set object
+        if (!targetSet && savedWalls) {
+          const wall = savedWalls.find(w => w.setName === savedWallSet || w.id === savedWallSet);
+          if (wall && wall.items) {
+            targetSet = {
+              name: wall.setName,
+              images: wall.items.map(it => ({ file_name: it.file_name, rotation: it.rotation || 0 }))
+            };
+          }
+        }
+
+        // 3. Fallback to live suggestions in currentSets
+        if (!targetSet && currentSets) {
+          targetSet = currentSets.find(s => s.name === savedWallSet || s.suggestedName === savedWallSet || s.id === savedWallSet);
+        }
+
         if (targetSet && typeof openExhibitionWallForSet === "function") {
           openExhibitionWallForSet(targetSet, 0);
         }

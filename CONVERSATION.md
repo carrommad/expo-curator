@@ -1,6 +1,8 @@
 # Project Start
 > **Target:** c:/Users/cromero/Desktop/expo (branch: main)
 
+- 2026-10-07T13:19:00+02:00: Fixed Exhibition Wall reload restore logic in state.js and wall-studio.js so reloading while editing a saved set directly restores the exact saved set (prioritizing savedSets & savedWalls before live currentSets); bumped cache buster to v=20261007ak. Status: Done.
+
 - 2026-10-07T13:17:00+02:00: Standardized saved sets navigation URL hash to `#savedSets` with full bidirectional support for `#saved` and `#savedSets` across tab switches and page reloads; bumped cache buster to v=20261007aj. Status: Done.
 
 - 2026-10-07T13:15:00+02:00: Committed and pushed changes to main (commit e887ad9): Exhibition Wall physical rulers & metric calibration, dynamic portrait/landscape standard sizes, uncropped 1:1 natural sizing, Ultra-HD 3x 2-page PDF booklet export, and full page reload state persistence across tabs and Exhibition Wall Studio. Status: Done.
