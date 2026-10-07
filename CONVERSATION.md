@@ -1,6 +1,8 @@
 # Standalone Executable Packaging
 > **Target:** c:/Users/cromero/Desktop/expo (branch: feature/standalone-executable)
 
+- 2026-10-07T19:24:00+02:00: Verified and fully synchronized all EXIF auto-orientation, wall frame 90° rotation, headless launcher batch scripts, in-app exit controls, and image cachebuster fixes across all repository branches (`feature/performance-parallelization`, `feature/standalone-executable`, and `main`). Status: Done.
+
 - 2026-10-07T19:06:00+02:00: Updated both [Curator.bat](file:///c:/Users/cromero/Desktop/expo/Curator.bat) and [Importer.bat](file:///c:/Users/cromero/Desktop/expo/Importer.bat) to launch via `pythonw.exe` without opening CMD terminal windows, synced across all branches (`feature/standalone-executable`, `feature/performance-parallelization`, and `main`). Status: Done.
 
 - 2026-10-07T19:03:00+02:00: Synchronized full `src/expo` package structure (including [paths.py](file:///c:/Users/cromero/Desktop/expo/src/expo/shared/paths.py), [curator_app.py](file:///c:/Users/cromero/Desktop/expo/src/expo/curator_app.py), and [importer_app.py](file:///c:/Users/cromero/Desktop/expo/src/expo/importer_app.py)) across `feature/performance-parallelization` and `main`, fixing `ModuleNotFoundError: No module named 'expo.shared.paths'` on launcher startup, and verified `http://localhost:8095` serving `200 OK`. Status: Done.
