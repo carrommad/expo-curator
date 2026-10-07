@@ -49,34 +49,7 @@ function initCharts() {
 
   const elColor = document.getElementById("colorWheelChart");
   if (elColor && activeBuckets.length > 0) {
-    // Custom plugin to render exact count values directly on the polar slices
-    const sliceDataLabelsPlugin = {
-      id: "sliceDataLabels",
-      afterDraw(chart) {
-        const { ctx } = chart;
-        const meta = chart.getDatasetMeta(0);
-        if (!meta || !meta.data) return;
-
-        ctx.save();
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.font = "bold 11px 'Plus Jakarta Sans', sans-serif";
-
-        meta.data.forEach((element, i) => {
-          const val = chart.data.datasets[0].data[i];
-          if (!val || val === 0) return;
-          const { x, y } = element.tooltipPosition();
-          
-          // Outer subtle text glow / backdrop for contrast
-          ctx.strokeStyle = "rgba(0, 0, 0, 0.85)";
-          ctx.lineWidth = 3;
-          ctx.strokeText(val, x, y);
-          ctx.fillStyle = "#ffffff";
-          ctx.fillText(val, x, y);
-        });
-        ctx.restore();
-      }
-    };
+    const isLargeMode = (typeof currentGlobalViewMode !== "undefined" && currentGlobalViewMode === "large");
 
     activeChartInstances.color = new Chart(elColor, {
       type: "polarArea",
@@ -89,12 +62,15 @@ function initCharts() {
           borderColor: "#18191e"
         }]
       },
-      plugins: [sliceDataLabelsPlugin],
       options: {
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
-          legend: { display: false },
+          legend: {
+            display: isLargeMode,
+            position: "right",
+            labels: { color: "#e5e7eb", font: { size: 11 }, boxWidth: 14, padding: 8 }
+          },
           tooltip: {
             callbacks: {
               label: (context) => ` ${context.label}: ${context.raw} photos`
@@ -153,12 +129,12 @@ function initCharts() {
           legend: {
             display: true,
             position: "top",
-            labels: { color: "#e5e7eb", font: { size: 10 }, boxWidth: 10, padding: 6 }
+            labels: { color: "#e5e7eb", font: { size: 11 }, boxWidth: 12, padding: 8 }
           }
         },
         scales: {
-          x: { stacked: true, ticks: { color: "#9ca3af", font: { size: 10 } }, grid: { display: false } },
-          y: { stacked: true, ticks: { color: "#9ca3af", font: { size: 10 } }, grid: { color: "rgba(255,255,255,0.08)" } }
+          x: { stacked: true, ticks: { color: "#9ca3af" }, grid: { display: false } },
+          y: { stacked: true, ticks: { color: "#9ca3af" }, grid: { color: "rgba(255,255,255,0.08)" } }
         }
       }
     });
@@ -190,13 +166,7 @@ function initCharts() {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: {
-          legend: {
-            display: true,
-            position: "bottom",
-            labels: { color: "#e5e7eb", font: { size: 10 }, boxWidth: 10, padding: 6 }
-          }
-        }
+        plugins: { legend: { position: "bottom", labels: { color: "#e5e7eb" } } }
       }
     });
   }
@@ -402,7 +372,7 @@ function initCharts() {
               color: "#9ca3af",
               font: { size: 10 },
               maxTicksLimit: 12,
-              callback: function(val, index) {
+              callback: function (val, index) {
                 return index % 2 === 0 ? hourLabels[index] : "";
               }
             },

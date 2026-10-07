@@ -147,9 +147,13 @@ function setGlobalDisplayMode(mode) {
     }
   });
 
-  // Trigger resize on active chart instances if switching mode
+  // Trigger resize and legend update on active chart instances if switching mode
   if (typeof activeChartInstances !== "undefined") {
     setTimeout(() => {
+      if (activeChartInstances.color && activeChartInstances.color.options && activeChartInstances.color.options.plugins) {
+        activeChartInstances.color.options.plugins.legend.display = (mode === "large");
+        activeChartInstances.color.update();
+      }
       Object.values(activeChartInstances).forEach(chart => {
         if (chart && typeof chart.resize === "function") chart.resize();
       });
