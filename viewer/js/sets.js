@@ -210,7 +210,7 @@ function renderSetsUI() {
 
           <!-- Unobstructed Photo Frame -->
           <div class="photo-cell" id="slot_${setIndex}_${imgIdx}">
-            <img src="/image/${encodeURIComponent(img.file_name)}" alt="${img.file_name}" onclick="openModal('${img.file_name}')" loading="lazy" style="transform: rotate(${rot}deg);" />
+            <img src="/image/${encodeURIComponent(img.file_name)}?v=rot1" alt="${img.file_name}" onclick="openModal('${img.file_name}')" loading="lazy" style="transform: rotate(${rot}deg);" />
             <div class="photo-badge-row">
               <div class="color-dot" style="background-color: ${rgb};" title="Hue: ${img.dominant_hue}°"></div>
             </div>

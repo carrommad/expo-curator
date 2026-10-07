@@ -122,7 +122,7 @@ function renderSavedCanvasesUI() {
       return `
         <div class="masked-img-box ${maskClass} ${customClass}" style="height:${customHeight};position:relative;">
           <img 
-            src="/image/${encodeURIComponent(imgFileName)}" 
+            src="/image/${encodeURIComponent(imgFileName)}?v=rot1" 
             alt="${imgFileName}" 
             class="draggable-frame"
             style="${transformStyle}" 

@@ -43,7 +43,7 @@ function renderGallery(items = catalogData, reset = true) {
       .join("");
 
     item.innerHTML = `
-      <img src="/image/${encodeURIComponent(img.file_name)}" alt="${img.file_name}" loading="lazy" decoding="async" />
+      <img src="/image/${encodeURIComponent(img.file_name)}?v=rot1" alt="${img.file_name}" loading="lazy" decoding="async" />
       <div class="gallery-caption">
         <div class="fn">${img.file_name}</div>
         <div class="meta-subtext" style="color:var(--text-dim);font-size:0.7rem;margin-top:2px;">${img.color_bucket} • ${img.orientation}</div>
