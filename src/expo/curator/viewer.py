@@ -621,6 +621,7 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
 
         if path == "/api/export_canvases_pdf":
             try:
+                import concurrent.futures
                 from PIL import Image, ImageDraw, ImageFont, ImageColor
 
                 data = json.loads(body.decode("utf-8"))
@@ -634,9 +635,8 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
 
                 # Ultra-High Definition 4K Canvas Dimensions: 3840 x 2400 (Native Print Quality Spread)
                 CANVAS_W, CANVAS_H = 3840, 2400
-                pages = []
 
-                for c in canvases:
+                def render_single_spread(c: dict) -> Image.Image:
                     bg_color_str = c.get("bgColor") or "#F4F1EA"
                     try:
                         bg_rgb = ImageColor.getrgb(bg_color_str)
@@ -664,10 +664,8 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                             with Image.open(src) as im:
                                 im = im.convert("RGB")
                                 if f_data and f_data.get("rotation"):
-                                    # Counter-clockwise rotation in PIL
                                     im = im.rotate(-f_data["rotation"], expand=True)
 
-                                # Calculate cover size
                                 im_w, im_h = im.size
                                 scale = max(box_w / im_w, box_h / im_h)
                                 if f_data and f_data.get("scale"):
@@ -676,7 +674,6 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                                 nw, nh = int(im_w * scale), int(im_h * scale)
                                 im_resized = im.resize((nw, nh), Image.Resampling.LANCZOS)
 
-                                # Center crop with f_data offset
                                 cx = (nw - box_w) // 2
                                 cy = (nh - box_h) // 2
                                 if f_data:
@@ -692,7 +689,6 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                             print(f"Error placing photo {fname}: {p_err}")
 
                     framing = c.get("framing", {})
-                    # Layout compositions scaled to 3840 x 2400
                     scale_f = 3840.0 / 2400.0
                     if layout == "bleed-double" and len(imgs) > 0:
                         place_photo(imgs[0], 0, 0, CANVAS_W, CANVAS_H, framing.get("img_0"))
@@ -701,14 +697,11 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                         gap = int(50 * scale_f)
                         off_x = int(120 * scale_f)
                         off_y = int(150 * scale_f)
-                        # Left page
                         place_photo(imgs[0], off_x, off_y, lw, lh, framing.get("img_0"))
                         place_photo(imgs[1], off_x, off_y + lh + gap, lw, lh, framing.get("img_1"))
-                        # Right page
                         place_photo(imgs[2], CANVAS_W // 2 + off_x, off_y, lw, lh, framing.get("img_2"))
                         place_photo(imgs[3], CANVAS_W // 2 + off_x, off_y + lh + gap, lw, lh, framing.get("img_3"))
                     else:
-                        # hero-duo / default: Hero on left, stack-2 on right
                         off_x = int(120 * scale_f)
                         if len(imgs) > 0:
                             place_photo(imgs[0], off_x, int(350 * scale_f), int(960 * scale_f), int(900 * scale_f), framing.get("img_0"))
@@ -717,7 +710,11 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                         if len(imgs) > 2:
                             place_photo(imgs[2], CANVAS_W // 2 + off_x, int(150 * scale_f) + int(560 * scale_f) + int(50 * scale_f), int(960 * scale_f), int(560 * scale_f), framing.get("img_2"))
 
-                    pages.append(page)
+                    return page
+
+                # Parallel multi-threaded spread generation
+                with concurrent.futures.ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 4)) as pool:
+                    pages = list(pool.map(render_single_spread, canvases))
 
                 if pages:
                     # Save multi-page high-resolution 300 DPI PDF

@@ -269,7 +269,10 @@ function renderStats() {
   document.getElementById("tabSavedCanvasesCount").textContent = savedCanvases.length;
 }
 
-// Tab Switching with persistence
+let savedCanvasesDirty = true;
+let savedSetsDirty = true;
+
+// Tab Switching with persistence & instant non-blocking transitions
 function switchTab(tab) {
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
   document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
@@ -280,7 +283,10 @@ function switchTab(tab) {
   } else if (tab === "savedCanvases") {
     document.getElementById("tabSavedCanvasesBtn").classList.add("active");
     document.getElementById("viewSavedCanvases").classList.add("active");
-    renderSavedCanvasesUI();
+    if (savedCanvasesDirty) {
+      renderSavedCanvasesUI();
+      savedCanvasesDirty = false;
+    }
   } else if (tab === "museum") {
     document.getElementById("tabMuseumBtn").classList.add("active");
     document.getElementById("viewMuseum").classList.add("active");
@@ -288,13 +294,18 @@ function switchTab(tab) {
     tab = "savedSets";
     document.getElementById("tabSavedBtn").classList.add("active");
     document.getElementById("viewSaved").classList.add("active");
-    renderSavedSetsUI();
+    if (savedSetsDirty) {
+      renderSavedSetsUI();
+      savedSetsDirty = false;
+    }
   } else if (tab === "analytics") {
     document.getElementById("tabAnalyticsBtn").classList.add("active");
     document.getElementById("viewAnalytics").classList.add("active");
     if (!chartsInitialized) {
-      initCharts();
-      chartsInitialized = true;
+      requestAnimationFrame(() => {
+        initCharts();
+        chartsInitialized = true;
+      });
     }
   } else if (tab === "gallery") {
     document.getElementById("tabGalleryBtn").classList.add("active");

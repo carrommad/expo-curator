@@ -1,7 +1,17 @@
-# Project Start
-> **Target:** c:/Users/cromero/Desktop/expo (branch: main)
+# Performance & Parallelization
+> **Target:** c:/Users/cromero/Desktop/expo (branch: feature/performance-parallelization)
 
-- 2026-10-07T13:19:00+02:00: Fixed Exhibition Wall reload restore logic in state.js and wall-studio.js so reloading while editing a saved set directly restores the exact saved set (prioritizing savedSets & savedWalls before live currentSets); bumped cache buster to v=20261007ak. Status: Done.
+- 2026-10-07T13:39:15+02:00: Removed PROPOSAL.md and amended previous commit (`03458c6`) without editing message. Status: Done.
+
+- 2026-10-07T13:37:00+02:00: Parallelized 4K PDF booklet generator using `ThreadPoolExecutor` across CPU cores, implemented dirty-state non-blocking DOM tab switching, and deferred Chart.js execution using `requestAnimationFrame`; bumped cache buster to v=20261007am. Status: Done.
+
+- 2026-10-07T13:34:00+02:00: Committed parallel multi-core ProcessPoolExecutor ingestion and sub-classification (commit `84a606a`) across all CPU cores. Status: Done.
+
+- 2026-10-07T13:33:00+02:00: Committed independent performance optimizations (commit `3cda97e`): multi-threaded `ThreadingTCPServer` on port 8095, in-memory catalog caching with mtime-invalidation, progressive chunked gallery rendering, and debounced search. Status: Done.
+
+- 2026-10-07T13:22:30+02:00: Created development branch `feature/performance-parallelization`, preserved PROPOSAL.md in the new branch, and removed PROPOSAL.md from main branch. Status: Done.
+
+# Project Start
 
 - 2026-10-07T13:17:00+02:00: Standardized saved sets navigation URL hash to `#savedSets` with full bidirectional support for `#saved` and `#savedSets` across tab switches and page reloads; bumped cache buster to v=20261007aj. Status: Done.
 
