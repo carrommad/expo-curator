@@ -1,6 +1,8 @@
 # Standalone Executable Packaging
 > **Target:** c:/Users/cromero/Desktop/expo (branch: feature/standalone-executable)
 
+- 2026-10-07T18:56:00+02:00: Synchronized `🛑 Exit App` shutdown button, 4-second background heartbeat watchdog, and `--noconsole` packaging configurations across all branches (`feature/standalone-executable`, `feature/performance-parallelization`, and `main`). Status: Done.
+
 - 2026-10-07T18:54:00+02:00: Built `Curator.exe` (26.9MB) and `Importer.exe` (71.2MB) with EXIF auto-transposition and wall studio 90-degree frame rotation fixes, and deployed binaries to `C:\Users\cromero\Desktop\standalone\`. Status: Done.
 
 - 2026-10-07T18:50:00+02:00: Fixed Exhibition Wall 90-degree frame rotation in [wall-studio.js](file:///c:/Users/cromero/Desktop/expo/viewer/js/wall-studio.js) by dynamically swapping frame width and height, recentering the frame, and calculating effective target aspect ratio across all branches (`feature/standalone-executable`, `feature/performance-parallelization`, and `main`). Status: Done.
