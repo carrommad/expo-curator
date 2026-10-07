@@ -1,7 +1,92 @@
-# Project Start
-> **Target:** c:/Users/cromero/Desktop/expo (branch: main)
+# Standalone Executable Packaging
+> **Target:** c:/Users/cromero/Desktop/expo (branch: feature/standalone-executable)
 
-- 2026-10-07T13:19:00+02:00: Fixed Exhibition Wall reload restore logic in state.js and wall-studio.js so reloading while editing a saved set directly restores the exact saved set (prioritizing savedSets & savedWalls before live currentSets); bumped cache buster to v=20261007ak. Status: Done.
+- 2026-10-07T18:46:00+02:00: Applied EXIF orientation auto-transpose (`ImageOps.exif_transpose`) in [importer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/importer/importer.py) and [viewer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/curator/viewer.py) across all branches (`feature/standalone-executable`, `feature/performance-parallelization`, and `main`), cleared thumbnail cache, and initiated executable rebuild. Status: In Progress.
+
+- 2026-10-07T18:35:00+02:00: Fixed JSON serialization error (`TypeError: Object of type bool is not JSON serializable`) by explicitly converting `numpy.bool_` to Python `bool` in [color.py](file:///c:/Users/cromero/Desktop/expo/src/expo/shared/color.py) and adding a robust NumPy type fallback serializer in [importer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/importer/importer.py), rebuilt `Importer.exe`, and updated `C:\Users\cromero\Desktop\standalone\Importer.exe`. Status: Done.
+
+- 2026-10-07T18:31:00+02:00: Fixed missing `VIEWER_DIR` import in [importer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/importer/importer.py) that was causing `pick_folder_gui` to fail on icon resolution, rebuilt `Importer.exe`, verified running state, and updated `C:\Users\cromero\Desktop\standalone\Importer.exe`. Status: Done.
+
+- 2026-10-07T18:26:00+02:00: Fixed socket connection termination in [viewer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/curator/viewer.py) by safely suppressing `log_message` under `--noconsole` mode (`sys.stderr` is `None`), rebuilt and verified `Curator.exe` serving `200 OK` on root and API endpoints, and refreshed `C:\Users\cromero\Desktop\standalone\`. Status: Done.
+
+- 2026-10-07T18:04:00+02:00: Fixed Tkinter window pump and dialog display in [importer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/importer/importer.py) so folder picker opens properly in `--noconsole` mode; tuned heartbeat watchdog in [viewer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/curator/viewer.py) to prevent premature timeouts; recompiled single-file binaries and deployed to `C:\Users\cromero\Desktop\standalone\`. Status: Done.
+
+- 2026-10-07T17:40:00+02:00: Registered explicit Windows `AppUserModelID` (`expo.curator.importer.v1` and `expo.curator.studio.v1`) and bound native `.ico` bitmap to all Tkinter dialog and progress windows in [importer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/importer/importer.py), [importer_app.py](file:///c:/Users/cromero/Desktop/expo/src/expo/importer_app.py), and [curator_app.py](file:///c:/Users/cromero/Desktop/expo/src/expo/curator_app.py); bundled `viewer/` assets into `Importer.exe` to guarantee icon resolution; refreshed `C:\Users\cromero\Desktop\standalone\`. Status: Done.
+
+- 2026-10-07T17:34:00+02:00: Added visual native Tkinter progress dialog window to [importer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/importer/importer.py) displaying album name, filename, progress bar, percentage, and ingestion rate; switched to thread pool worker pool to avoid frozen process spawn deadlocks; extended [viewer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/curator/viewer.py) browser watchdog grace period to 60s; rebuilt binaries and updated `C:\Users\cromero\Desktop\standalone\`. Status: Done.
+
+- 2026-10-07T17:28:00+02:00: Decoupled eager package imports in [__init__.py](file:///c:/Users/cromero/Desktop/expo/src/expo/__init__.py), [shared/__init__.py](file:///c:/Users/cromero/Desktop/expo/src/expo/shared/__init__.py), and [curator/__init__.py](file:///c:/Users/cromero/Desktop/expo/src/expo/curator/__init__.py) fixing startup `ModuleNotFoundError: pandas/cv2`; replaced `sklearn.cluster.MiniBatchKMeans` with native `cv2.kmeans` in [color.py](file:///c:/Users/cromero/Desktop/expo/src/expo/shared/color.py), reducing `Importer.exe` from 121.9MB to 71.2MB and `Curator.exe` to 26.9MB; updated `C:\Users\cromero\Desktop\standalone\`. Status: Done.
+
+- 2026-10-07T17:19:00+02:00: Organized packaging scripts and testing utilities into dedicated [executables/](file:///c:/Users/cromero/Desktop/expo/executables/) directory ([build_executables.py](file:///c:/Users/cromero/Desktop/expo/executables/build_executables.py), [make_icons.py](file:///c:/Users/cromero/Desktop/expo/executables/make_icons.py), [test_run.py](file:///c:/Users/cromero/Desktop/expo/executables/test_run.py)) and updated documentation in [README.md](file:///c:/Users/cromero/Desktop/expo/README.md). Status: Done.
+
+- 2026-10-07T17:18:00+02:00: Optimized binary sizes (Curator.exe reduced from ~180MB to 29.9MB, Importer.exe to 116.2MB), added in-app 'Exit App' shutdown button and 4-second heartbeat background watchdog auto-shutdown in [viewer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/curator/viewer.py), [state.js](file:///c:/Users/cromero/Desktop/expo/viewer/js/state.js), and [index.html](file:///c:/Users/cromero/Desktop/expo/viewer/index.html), generated cross-browser Sol de Mayo favicon fallback icons ([favicon.ico](file:///c:/Users/cromero/Desktop/expo/viewer/favicon.ico), [favicon.png](file:///c:/Users/cromero/Desktop/expo/viewer/favicon.png)) in [make_icons.py](file:///c:/Users/cromero/Desktop/expo/executables/make_icons.py), rebuilt binaries, and refreshed `C:\Users\cromero\Desktop\standalone\`. Status: Done.
+
+- 2026-10-07T15:13:10+02:00: Designed and embedded custom multi-resolution Windows icons into standalone binaries (Gallery Frame for `Curator.exe` and Photo Stack for `Importer.exe`) via [make_icons.py](file:///c:/Users/cromero/Desktop/expo/make_icons.py) and [build_executables.py](file:///c:/Users/cromero/Desktop/expo/build_executables.py), preserving Sol de Mayo exclusively on the browser tab, and updated `C:\Users\cromero\Desktop\standalone\`. Status: Done.
+
+- 2026-10-07T15:00:30+02:00: Created custom Uruguay Sun of May (*Sol de Mayo*) vector SVG favicon ([favicon.svg](file:///c:/Users/cromero/Desktop/expo/viewer/favicon.svg)) and linked in [index.html](file:///c:/Users/cromero/Desktop/expo/viewer/index.html) across all branches. Status: Done.
+
+
+- 2026-10-07T14:58:45+02:00: Converted `Importer.exe` to pure GUI dialogs (native info popup + File Explorer Browse dialog + completion messagebox) with `--noconsole` in [importer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/importer/importer.py) and [build_executables.py](file:///c:/Users/cromero/Desktop/expo/build_executables.py), updated [README.md](file:///c:/Users/cromero/Desktop/expo/README.md), rebuilt, and updated `C:\Users\cromero\Desktop\standalone\`. Status: Done.
+
+
+- 2026-10-07T14:47:45+02:00: Configured `--noconsole` flag in [build_executables.py](file:///c:/Users/cromero/Desktop/expo/build_executables.py) for `Curator.exe` to suppress the black CMD terminal window, rebuilt, and updated `C:\Users\cromero\Desktop\standalone\Curator.exe`. Status: Done.
+
+
+- 2026-10-07T14:38:00+02:00: Copied standalone binaries `Curator.exe` and `Importer.exe` to `C:\Users\cromero\Desktop\standalone\`. Status: Done.
+
+
+- 2026-10-07T14:37:45+02:00: Added `*.spec` and `uv.lock` to [.gitignore](file:///c:/Users/cromero/Desktop/expo/.gitignore) and cleaned transient packaging artifacts. Status: Done.
+
+
+- 2026-10-07T14:35:50+02:00: Documented standalone USB executable distribution, automatic directory bootstrapping, build commands, and script references in [README.md](file:///c:/Users/cromero/Desktop/expo/README.md) (commit `ed0bfa3`). Status: Done.
+
+
+- 2026-10-07T14:33:30+02:00: Renamed `Import.bat` to `Importer.bat` across all repository branches (`feature/standalone-executable`, `feature/performance-parallelization`, and `main`). Status: Done.
+
+
+- 2026-10-07T14:30:30+02:00: Built and verified standalone Windows binaries for `Curator.exe` and `Importer.exe` in both `onefile` and `onedir` formats with shared runtime path resolution ([paths.py](file:///c:/Users/cromero/Desktop/expo/src/expo/shared/paths.py)), static viewer asset bundling, and automatic folder bootstrapping on launch (commit `6d53a57`). Status: Done.
+
+- 2026-10-07T14:16:45+02:00: Created branch `feature/standalone-executable` to implement and evaluate one-file and one-dir portable Windows distribution bundles with automatic directory bootstrap. Status: Done.
+
+
+# Performance & Parallelization
+> **Target:** c:/Users/cromero/Desktop/expo (branch: feature/performance-parallelization)
+
+- 2026-10-07T14:14:00+02:00: Implemented dynamic on-demand web thumbnail generation and disk caching in `viewer.py` with in-memory path indexing and long-lived browser caching headers; enlarged Photo Gallery List mode thumbnail images to 96x72px (commit `55cf496`); bumped cache buster to v=20261007bc. Status: Done.
+
+- 2026-10-07T14:08:00+02:00: Enlarged Photo Gallery List mode thumbnail images to 84x64px across the 6-column grid with calibrated card padding and tag badges (commit `9df4388`); bumped cache buster to v=20261007bb. Status: Done.
+
+- 2026-10-07T14:07:00+02:00: Expanded Photo Gallery List mode to a 6-column grid (`repeat(6, minmax(0, 1fr))`) and enlarged thumbnail images to 60x46px (commit `f837361`); bumped cache buster to v=20261007ba. Status: Done.
+
+- 2026-10-07T14:06:00+02:00: Switched Photo Gallery List mode to a 5-column grid (`repeat(5, minmax(0, 1fr))`) and filtered tag badges to display strictly album tags, excluding all scene, color, and geometric sub-labels (commit `47bdad2`); bumped cache buster to v=20261007az. Status: Done.
+
+- 2026-10-07T14:04:00+02:00: Configured Photo Gallery List mode into a 4-column grid (`repeat(4, minmax(0, 1fr))`) showing enlarged 58x44px preview icons and exclusively album tags (commit `6d49568`); bumped cache buster to v=20261007ay. Status: Done.
+
+- 2026-10-07T14:02:00+02:00: Enlarged Analytics List mode charts (`min-height: 310px; max-height: 330px;`) to cover full vertical viewport at 80% zoom, and transformed Photo Gallery List mode into a 3-column grid with enlarged 64x50px thumbnail icons and streamlined tags (commit `3690950`); bumped cache buster to v=20261007ax. Status: Done.
+
+- 2026-10-07T13:58:00+02:00: Reverted custom CSS zoom overrides and padding reductions from `base.css`, restoring original crisp default typography (`font-size: 16px`) and spacing (commit `d9eef23`); bumped cache buster to v=20261007av. Status: Done.
+
+- 2026-10-07T13:56:00+02:00: Calibrated layout typography (`font-size: 14px`), compacted header & toolbar vertical padding, and calibrated 4x2 Analytics List chart wrappers (`140px-155px`) so all 8 charts fit on a single screen with zero horizontal and zero vertical scroll at 100% browser zoom (commit `f4bc4ad`); bumped cache buster to v=20261007au. Status: Done.
+
+- 2026-10-07T13:53:00+02:00: Applied `zoom: 0.80` and `font-size: 13.5px` directly to root `html` element so that default 100% browser zoom displays at 80% without manual browser zoom-out; updated master style loader cache busters to v=20261007at (commit `26e7072`). Status: Done.
+
+- 2026-10-07T13:52:00+02:00: Enabled radial scale circumference tick numbers on Color Wheel, removed numbers from inside the color slices, and configured legend to display in Large mode while staying hidden in List mode (commit `215ab38`); bumped cache buster to v=20261007as. Status: Done.
+
+- 2026-10-07T13:49:00+02:00: Calibrated default layout scale (`zoom: 0.80`) across `.app-layout` and expanded 4x2 Analytics List chart wrappers (`min-height: 200px; max-height: 220px;`) to fully occupy vertical viewport with zero vertical scroll (commit `30c6dfb`); bumped cache buster to v=20261007ap. Status: Done.
+
+- 2026-10-07T13:47:00+02:00: Removed text legend on Color Wheel chart in Image Analytics to expand chart area and eliminate text clipping; refined orientation and shape legends for compact 4x2 List view (commit `0368b48`); bumped cache buster to v=20261007ao. Status: Done.
+
+- 2026-10-07T13:45:00+02:00: Calibrated default layout scale (`zoom: 0.85`) across app layout and configured Image Analytics List view into a compact 4-column x 2-row panoramic grid (125px-140px height) with zero horizontal scroll (commit `8ef0290`); bumped cache buster to v=20261007an. Status: Done.
+
+- 2026-10-07T13:37:00+02:00: Parallelized 4K PDF booklet generator using `ThreadPoolExecutor` across CPU cores, implemented dirty-state non-blocking DOM tab switching, and deferred Chart.js execution using `requestAnimationFrame`; bumped cache buster to v=20261007am. Status: Done.
+
+- 2026-10-07T13:34:00+02:00: Committed parallel multi-core ProcessPoolExecutor ingestion and sub-classification (commit `84a606a`) across all CPU cores. Status: Done.
+
+- 2026-10-07T13:33:00+02:00: Committed independent performance optimizations (commit `3cda97e`): multi-threaded `ThreadingTCPServer` on port 8095, in-memory catalog caching with mtime-invalidation, progressive chunked gallery rendering, and debounced search. Status: Done.
+
+- 2026-10-07T13:22:30+02:00: Created development branch `feature/performance-parallelization`, preserved PROPOSAL.md in the new branch, and removed PROPOSAL.md from main branch. Status: Done.
+
+# Project Start
 
 - 2026-10-07T13:17:00+02:00: Standardized saved sets navigation URL hash to `#savedSets` with full bidirectional support for `#saved` and `#savedSets` across tab switches and page reloads; bumped cache buster to v=20261007aj. Status: Done.
 
