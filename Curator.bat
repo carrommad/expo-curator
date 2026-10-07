@@ -1,14 +1,16 @@
 @echo off
-title Expo Curator Studio
-cd /d "C:\Users\cromero\Desktop\expo\src"
+setlocal
+cd /d "%~dp0"
 
-:: Check if server is already running on port 8085
-curl -s -m 1 http://localhost:8085/api/catalog >nul 2>&1
-if %ERRORLEVEL% equ 0 (
-    start http://localhost:8085/
-    exit /b 0
+if exist ".venv\Scripts\pythonw.exe" (
+    set "PYTHON_EXE=.venv\Scripts\pythonw.exe"
+) else if exist ".venv\Scripts\python.exe" (
+    set "PYTHON_EXE=.venv\Scripts\python.exe"
+) else (
+    set "PYTHON_EXE=pythonw"
 )
 
-start "" /b "C:\Users\cromero\Desktop\expo\.venv\Scripts\python.exe" -m expo.curator.viewer --port 8085
-timeout /t 2 /nobreak >nul
-start http://localhost:8085/
+set "PYTHONPATH=src"
+start "" "%PYTHON_EXE%" -m expo.curator_app
+exit /b 0
+
