@@ -1,6 +1,8 @@
 # Standalone Executable Packaging
 > **Target:** c:/Users/cromero/Desktop/expo (branch: feature/standalone-executable)
 
+- 2026-10-07T18:46:00+02:00: Applied EXIF orientation auto-transpose (`ImageOps.exif_transpose`) in [importer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/importer/importer.py) and [viewer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/curator/viewer.py) across all branches (`feature/standalone-executable`, `feature/performance-parallelization`, and `main`), cleared thumbnail cache, and initiated executable rebuild. Status: In Progress.
+
 - 2026-10-07T18:35:00+02:00: Fixed JSON serialization error (`TypeError: Object of type bool is not JSON serializable`) by explicitly converting `numpy.bool_` to Python `bool` in [color.py](file:///c:/Users/cromero/Desktop/expo/src/expo/shared/color.py) and adding a robust NumPy type fallback serializer in [importer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/importer/importer.py), rebuilt `Importer.exe`, and updated `C:\Users\cromero\Desktop\standalone\Importer.exe`. Status: Done.
 
 - 2026-10-07T18:31:00+02:00: Fixed missing `VIEWER_DIR` import in [importer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/importer/importer.py) that was causing `pick_folder_gui` to fail on icon resolution, rebuilt `Importer.exe`, verified running state, and updated `C:\Users\cromero\Desktop\standalone\Importer.exe`. Status: Done.
