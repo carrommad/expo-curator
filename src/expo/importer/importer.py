@@ -247,6 +247,13 @@ def pick_folder_gui() -> Path | None:
         root.withdraw()
         root.attributes("-topmost", True)
 
+        icon_p = VIEWER_DIR / "importer.ico"
+        if icon_p.exists():
+            try:
+                root.iconbitmap(str(icon_p))
+            except Exception:
+                pass
+
         # Inform user before file dialog
         messagebox.showinfo(
             "Expo Curator - Photo Importer",
@@ -440,6 +447,13 @@ def run_import_cli():
             self.root.resizable(False, False)
             self.root.attributes("-topmost", True)
             self.root.configure(bg="#0F172A")
+
+            icon_p = VIEWER_DIR / "importer.ico"
+            if icon_p.exists():
+                try:
+                    self.root.iconbitmap(str(icon_p))
+                except Exception:
+                    pass
 
             # Center window on screen
             self.root.update_idletasks()

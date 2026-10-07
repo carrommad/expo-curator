@@ -94,6 +94,8 @@ def build_app(app_name: str, entry_script: Path, mode: str = "onefile") -> None:
     else:
         # Importer: Image analysis, OpenCV, Pillow (zero sklearn/scipy)
         cmd.extend([
+            "--add-data",
+            f"{VIEWER_DIR};viewer",
             "--collect-all",
             "PIL",
             "--collect-all",
