@@ -1,7 +1,10 @@
 # Standalone Executable Packaging
 > **Target:** c:/Users/cromero/Desktop/expo (branch: feature/standalone-executable)
 
+- 2026-10-07T14:37:45+02:00: Added `*.spec` and `uv.lock` to [.gitignore](file:///c:/Users/cromero/Desktop/expo/.gitignore) and cleaned transient packaging artifacts. Status: Done.
+
 - 2026-10-07T14:35:50+02:00: Documented standalone USB executable distribution, automatic directory bootstrapping, build commands, and script references in [README.md](file:///c:/Users/cromero/Desktop/expo/README.md) (commit `ed0bfa3`). Status: Done.
+
 
 - 2026-10-07T14:33:30+02:00: Renamed `Import.bat` to `Importer.bat` across all repository branches (`feature/standalone-executable`, `feature/performance-parallelization`, and `main`). Status: Done.
 
