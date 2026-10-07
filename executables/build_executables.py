@@ -92,14 +92,12 @@ def build_app(app_name: str, entry_script: Path, mode: str = "onefile") -> None:
             "matplotlib",
         ])
     else:
-        # Importer: Image analysis, OpenCV, Scikit-Learn clustering, Pillow
+        # Importer: Image analysis, OpenCV, Pillow (zero sklearn/scipy)
         cmd.extend([
             "--collect-all",
             "PIL",
             "--collect-all",
             "cv2",
-            "--collect-all",
-            "sklearn",
             "--hidden-import",
             "expo",
             "--hidden-import",
@@ -114,6 +112,10 @@ def build_app(app_name: str, entry_script: Path, mode: str = "onefile") -> None:
             "expo.importer",
             "--hidden-import",
             "expo.importer.importer",
+            "--exclude-module",
+            "sklearn",
+            "--exclude-module",
+            "scipy",
             "--exclude-module",
             "reportlab",
             "--exclude-module",

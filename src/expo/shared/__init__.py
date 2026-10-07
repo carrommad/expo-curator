@@ -1,4 +1,3 @@
-from expo.shared.color import extract_color_features
 from expo.shared.paths import (
     BASE_DIR,
     BOOKLET_METADATA_PATH,
@@ -20,11 +19,8 @@ from expo.shared.paths import (
     get_base_dir,
     get_viewer_dir,
 )
-from expo.shared.shapes import extract_shape_features
 
 __all__ = [
-    "extract_color_features",
-    "extract_shape_features",
     "get_base_dir",
     "get_viewer_dir",
     "ensure_app_directories",
@@ -37,7 +33,6 @@ __all__ = [
     "BOOKLETS_DIR",
     "HIGH_RES_DIR",
     "CANVASES_DIR",
-    "WALLS_DIR",
     "SAVED_SETS_JSON_PATH",
     "SAVED_SETS_CSV_PATH",
     "SAVED_CANVASES_JSON_PATH",
