@@ -49,6 +49,35 @@ function initCharts() {
 
   const elColor = document.getElementById("colorWheelChart");
   if (elColor && activeBuckets.length > 0) {
+    // Custom plugin to render exact count values directly on the polar slices
+    const sliceDataLabelsPlugin = {
+      id: "sliceDataLabels",
+      afterDraw(chart) {
+        const { ctx } = chart;
+        const meta = chart.getDatasetMeta(0);
+        if (!meta || !meta.data) return;
+
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "bold 11px 'Plus Jakarta Sans', sans-serif";
+
+        meta.data.forEach((element, i) => {
+          const val = chart.data.datasets[0].data[i];
+          if (!val || val === 0) return;
+          const { x, y } = element.tooltipPosition();
+          
+          // Outer subtle text glow / backdrop for contrast
+          ctx.strokeStyle = "rgba(0, 0, 0, 0.85)";
+          ctx.lineWidth = 3;
+          ctx.strokeText(val, x, y);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(val, x, y);
+        });
+        ctx.restore();
+      }
+    };
+
     activeChartInstances.color = new Chart(elColor, {
       type: "polarArea",
       data: {
@@ -60,6 +89,7 @@ function initCharts() {
           borderColor: "#18191e"
         }]
       },
+      plugins: [sliceDataLabelsPlugin],
       options: {
         responsive: true,
         maintainAspectRatio: false,
@@ -71,7 +101,18 @@ function initCharts() {
             }
           }
         },
-        scales: { r: { grid: { color: "rgba(255,255,255,0.08)" }, ticks: { display: false } } }
+        scales: {
+          r: {
+            grid: { color: "rgba(255,255,255,0.08)" },
+            ticks: {
+              display: true,
+              color: "#9ca3af",
+              backdropColor: "transparent",
+              font: { size: 9 },
+              z: 10
+            }
+          }
+        }
       }
     });
   }
