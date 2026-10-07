@@ -903,21 +903,21 @@ def run_server(port: int = PORT):
         print(f"Expo Studio Viewer (Multi-Threaded) running at {url}")
         
         def _open_browser():
-            time.sleep(0.6)
+            time.sleep(0.8)
             try:
                 webbrowser.open(url)
-            except Exception:
-                pass
+            except Exception as b_err:
+                print("Webbrowser launch notice:", b_err)
 
         def _heartbeat_watchdog():
             global _LAST_HEARTBEAT_TIME, _HEARTBEAT_ACTIVE
-            # Allow 30 seconds for initial launch and browser load
-            time.sleep(25)
+            # Allow 60 seconds grace period for initial launch, OS boot, and browser load
+            time.sleep(60)
             _HEARTBEAT_ACTIVE = True
             while True:
-                time.sleep(3)
-                # If no heartbeat received for > 12 seconds, assume browser closed
-                if _HEARTBEAT_ACTIVE and (time.time() - _LAST_HEARTBEAT_TIME > 12):
+                time.sleep(5)
+                # If no heartbeat received for > 30 seconds after active, assume browser closed
+                if _HEARTBEAT_ACTIVE and (time.time() - _LAST_HEARTBEAT_TIME > 30):
                     print("\nAll Curator browser tabs closed. Shutting down background server...")
                     os._exit(0)
 

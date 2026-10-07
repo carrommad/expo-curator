@@ -428,59 +428,183 @@ def run_import_cli():
     total_added = 0
     t_start_all = time.perf_counter()
 
+    # Native Visual Progress Window
+    import tkinter as tk
+    from tkinter import ttk, messagebox
+
+    class ImportProgressDialog:
+        def __init__(self, total_images: int):
+            self.root = tk.Tk()
+            self.root.title("Expo Curator - Ingesting Photos")
+            self.root.geometry("460x220")
+            self.root.resizable(False, False)
+            self.root.attributes("-topmost", True)
+            self.root.configure(bg="#0F172A")
+
+            # Center window on screen
+            self.root.update_idletasks()
+            w, h = 460, 220
+            sw = self.root.winfo_screenwidth()
+            sh = self.root.winfo_screenheight()
+            self.root.geometry(f"{w}x{h}+{(sw-w)//2}+{(sh-h)//2}")
+
+            # Title label
+            self.lbl_title = tk.Label(
+                self.root,
+                text="Ingesting External Photos",
+                font=("Segoe UI", 13, "bold"),
+                bg="#0F172A",
+                fg="#F8FAFC",
+            )
+            self.lbl_title.pack(anchor="w", padx=24, pady=(18, 4))
+
+            # Current Album / Status label
+            self.lbl_status = tk.Label(
+                self.root,
+                text="Starting ingestion engine...",
+                font=("Segoe UI", 9),
+                bg="#0F172A",
+                fg="#38BDF8",
+            )
+            self.lbl_status.pack(anchor="w", padx=24, pady=(0, 10))
+
+            # Progress Bar
+            style = ttk.Style(self.root)
+            style.theme_use("clam")
+            style.configure(
+                "Custom.Horizontal.TProgressbar",
+                troughcolor="#1E293B",
+                background="#0284C7",
+                bordercolor="#334155",
+                lightcolor="#38BDF8",
+                darkcolor="#0284C7",
+            )
+            self.progress = ttk.Progressbar(
+                self.root,
+                style="Custom.Horizontal.TProgressbar",
+                orient="horizontal",
+                mode="determinate",
+                maximum=max(1, total_images),
+            )
+            self.progress.pack(fill="x", padx=24, pady=(0, 10))
+
+            # Detail file name label
+            self.lbl_file = tk.Label(
+                self.root,
+                text="",
+                font=("Consolas", 8),
+                bg="#0F172A",
+                fg="#94A3B8",
+                anchor="w",
+            )
+            self.lbl_file.pack(fill="x", padx=24, pady=(0, 2))
+
+            # Stats / Speed label
+            self.lbl_stats = tk.Label(
+                self.root,
+                text="0% • 0 / 0 photos",
+                font=("Segoe UI", 9, "bold"),
+                bg="#0F172A",
+                fg="#E2E8F0",
+            )
+            self.lbl_stats.pack(anchor="w", padx=24, pady=(0, 12))
+
+            self.root.update()
+
+        def update_progress(self, current: int, total: int, album: str, fname: str, rate: float):
+            pct = int((current / max(1, total)) * 100)
+            self.lbl_status.config(text=f"Album: {album}")
+            self.lbl_file.config(text=f"File: {fname}")
+            self.lbl_stats.config(text=f"{pct}% • {current} / {total} photos ({rate:.1f} photos/sec)")
+            self.progress["value"] = current
+            self.root.update()
+
+        def close(self):
+            try:
+                self.root.destroy()
+            except Exception:
+                pass
+
+    # Count total images across all selected album batches
+    all_tasks = []
     for folder_path, main_label in batches_to_import:
         label_key = re.sub(r"[^\w]+", "_", main_label.lower()).strip("_") or "imported_album"
-        label_cat_path = catalogs_dir / f"{label_key}.json"
-
-        # Load existing entries for this label if present
-        label_catalog_by_filename: dict[str, dict] = {}
-        if label_cat_path.exists():
-            try:
-                with open(label_cat_path, "r", encoding="utf-8") as f:
-                    for item in json.load(f):
-                        label_catalog_by_filename[item["file_name"]] = item
-            except Exception:
-                label_catalog_by_filename = {}
-
         files = [f for f in folder_path.iterdir() if f.is_file() and f.suffix.lower() in SUPPORTED_EXTENSIONS]
-        if not files:
-            continue
-
-        tasks = [
-            {
+        for img_file in files:
+            all_tasks.append({
                 "file_path": str(img_file),
                 "main_label": main_label,
                 "label_key": label_key,
                 "thumbnails_dir": str(thumbnails_dir),
-            }
-            for img_file in files
-        ]
+                "folder_path": folder_path,
+            })
 
-        t0 = time.perf_counter()
-        completed = 0
-        chunk_size = max(1, len(tasks) // (num_cores * 4))
+    if not all_tasks:
+        try:
+            root = tk.Tk()
+            root.withdraw()
+            root.attributes("-topmost", True)
+            messagebox.showwarning(
+                "Expo Curator - Photo Importer",
+                f"No supported images (.jpg, .png, .webp, .tiff) were found in:\n{drive_path}",
+                parent=root,
+            )
+            root.destroy()
+        except Exception:
+            pass
+        return
 
-        with concurrent.futures.ProcessPoolExecutor(max_workers=num_cores) as executor:
-            for result in executor.map(process_single_image_worker, tasks, chunksize=chunk_size):
-                completed += 1
+    progress_dialog = ImportProgressDialog(len(all_tasks))
+    total_added = 0
+    t_start_all = time.perf_counter()
+
+    catalogs_by_label: dict[str, dict[str, dict]] = {}
+
+    for folder_path, main_label in batches_to_import:
+        label_key = re.sub(r"[^\w]+", "_", main_label.lower()).strip("_") or "imported_album"
+        label_cat_path = catalogs_dir / f"{label_key}.json"
+        if label_cat_path.exists():
+            try:
+                with open(label_cat_path, "r", encoding="utf-8") as f:
+                    catalogs_by_label[label_key] = {item["file_name"]: item for item in json.load(f)}
+            except Exception:
+                catalogs_by_label[label_key] = {}
+        else:
+            catalogs_by_label[label_key] = {}
+
+    completed_count = 0
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(12, os.cpu_count() * 2 or 4)) as executor:
+        future_to_task = {executor.submit(process_single_image_worker, task): task for task in all_tasks}
+        for future in concurrent.futures.as_completed(future_to_task):
+            task = future_to_task[future]
+            completed_count += 1
+            try:
+                result = future.result()
                 if result:
-                    label_catalog_by_filename[result["file_name"]] = result
+                    l_key = task["label_key"]
+                    catalogs_by_label[l_key][result["file_name"]] = result
                     total_added += 1
+            except Exception as e:
+                print("Worker error:", e)
 
-        # Re-index sequence & Save dedicated album catalog
-        final_label_catalog = list(label_catalog_by_filename.values())
-        for idx, item in enumerate(final_label_catalog):
+            elapsed = time.perf_counter() - t_start_all
+            curr_rate = completed_count / elapsed if elapsed > 0 else 0
+            fname = Path(task["file_path"]).name
+            progress_dialog.update_progress(completed_count, len(all_tasks), task["main_label"], fname, curr_rate)
+
+    # Save all updated album catalogs
+    for label_key, label_dict in catalogs_by_label.items():
+        label_cat_path = catalogs_dir / f"{label_key}.json"
+        final_list = list(label_dict.values())
+        for idx, item in enumerate(final_list):
             item["book_sequence_index"] = idx + 1
-
         with open(label_cat_path, "w", encoding="utf-8") as f:
-            json.dump(final_label_catalog, f, indent=2, ensure_ascii=False)
+            json.dump(final_list, f, indent=2, ensure_ascii=False)
 
+    progress_dialog.close()
     total_time = time.perf_counter() - t_start_all
-    avg_rate = total_added / total_time if total_time > 0 else 0
 
     try:
-        import tkinter as tk
-        from tkinter import messagebox
         root = tk.Tk()
         root.withdraw()
         root.attributes("-topmost", True)
