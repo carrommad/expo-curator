@@ -10,6 +10,7 @@ from typing import Any
 
 import cv2
 import numpy as np
+from PIL import ExifTags, Image
 
 # Adjust sys.path to import from expo package
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -20,6 +21,80 @@ from expo.shared.color import extract_color_features
 from expo.shared.shapes import extract_shape_features
 
 SUPPORTED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff"}
+
+
+def extract_exif_metadata(file_path: Path) -> dict[str, Any]:
+    """Extract camera EXIF shot configuration and temporal metadata."""
+    info: dict[str, Any] = {
+        "f_number": None,
+        "focal_length": None,
+        "iso": None,
+        "exposure_time": None,
+        "date_taken": None,
+        "time_taken": None,
+        "hour_taken": None,
+        "year_month": None,
+    }
+    try:
+        img = Image.open(file_path)
+        exif = img.getexif()
+        if not exif:
+            return info
+        ifd = exif.get_ifd(ExifTags.IFD.Exif)
+
+        # Aperture / FNumber (33437)
+        fn = ifd.get(33437) or exif.get(33437)
+        if fn is not None:
+            try:
+                info["f_number"] = round(float(fn), 1)
+            except Exception:
+                pass
+
+        # Focal Length (37386)
+        fl = ifd.get(37386) or exif.get(37386)
+        if fl is not None:
+            try:
+                info["focal_length"] = round(float(fl), 1)
+            except Exception:
+                pass
+
+        # ISO (34855)
+        iso = ifd.get(34855) or exif.get(34855)
+        if iso is not None:
+            try:
+                info["iso"] = int(iso)
+            except Exception:
+                pass
+
+        # Shutter / Exposure Time (33434)
+        et = ifd.get(33434) or exif.get(33434)
+        if et is not None:
+            try:
+                et_val = float(et)
+                info["exposure_time"] = f"1/{int(round(1 / et_val))}" if (0 < et_val < 0.5) else str(round(et_val, 2))
+            except Exception:
+                pass
+
+        # Date & Time (36867 / 306)
+        dt = ifd.get(36867) or exif.get(306)
+        if dt:
+            dt_str = str(dt).strip()
+            parts = dt_str.split(" ")
+            if len(parts) == 2:
+                d_part = parts[0].replace(":", "-")
+                t_part = parts[1]
+                info["date_taken"] = d_part
+                info["time_taken"] = t_part
+                try:
+                    info["hour_taken"] = int(t_part.split(":")[0])
+                except Exception:
+                    pass
+                ym_parts = d_part.split("-")
+                if len(ym_parts) >= 2:
+                    info["year_month"] = f"{ym_parts[0]}-{ym_parts[1]}"
+    except Exception:
+        pass
+    return info
 
 
 def condensate_folder_name(name: str) -> str:
@@ -85,23 +160,34 @@ def classify_scene_heuristics(
         tags.append("abstract")
 
     # Architecture / Urban vs Nature heuristics
-    # Architecture has strong straight lines / orthogonal edges
+    # Architecture has strong structural straight orthogonal lines (facades, buildings, windows)
     gray = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
-    edges = cv2.Canny(gray, 50, 150)
-    lines = cv2.HoughLinesP(edges, 1, np.pi / 180, threshold=80, minLineLength=40, maxLineGap=10)
+    edges = cv2.Canny(gray, 60, 160)
+    lines = cv2.HoughLinesP(edges, 1, np.pi / 180, threshold=85, minLineLength=50, maxLineGap=8)
+    
     num_lines = len(lines) if lines is not None else 0
+    ortho_lines = 0
+    if lines is not None:
+        for l in lines:
+            x1, y1, x2, y2 = l.flatten()
+            angle = float(np.abs(np.arctan2(y2 - y1, x2 - x1) * 180.0 / np.pi))
+            if angle < 12 or angle > 168 or (78 < angle < 102):
+                ortho_lines += 1
 
-    if num_lines > 25 and edge_density > 0.025:
+    # Strict Architecture: high orthogonal line count with substantial edge structure
+    if ortho_lines >= 30 and edge_density > 0.03:
         tags.append("architecture")
         tags.append("urban")
-    elif num_lines > 12:
+    elif ortho_lines >= 18 and num_lines >= 28:
+        tags.append("urban")
+    elif num_lines >= 40 and edge_density > 0.04:
         tags.append("urban")
 
     # Nature: dominant green/earth tones with organic texture
     hsv = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2HSV)
-    green_mask = cv2.inRange(hsv, (35, 30, 20), (85, 255, 255))
+    green_mask = cv2.inRange(hsv, (30, 25, 20), (90, 255, 255))
     green_ratio = float(np.count_nonzero(green_mask)) / float(img_bgr.shape[0] * img_bgr.shape[1])
-    if green_ratio > 0.18:
+    if green_ratio > 0.15:
         tags.append("nature")
 
     # Fast face / people detection (Haar Cascade bundled in OpenCV)
@@ -357,6 +443,9 @@ def run_import_cli():
                 aspect_ratio=aspect_ratio
             )
 
+            # 5. Camera & temporal EXIF metadata
+            exif_meta = extract_exif_metadata(img_file)
+
             # Assemble tag set
             tags_set = set([main_label, label_key, shape_sublabel, c_feats["color_bucket"]])
             tags_set.update(scene_tags)
@@ -386,6 +475,14 @@ def run_import_cli():
                 "shape_complexity": round(s_feats["shape_complexity"], 2),
                 "shape_category": s_feats["shape_category"],
                 "scene_tags": scene_tags,
+                "f_number": exif_meta.get("f_number"),
+                "focal_length": exif_meta.get("focal_length"),
+                "iso": exif_meta.get("iso"),
+                "exposure_time": exif_meta.get("exposure_time"),
+                "date_taken": exif_meta.get("date_taken"),
+                "time_taken": exif_meta.get("time_taken"),
+                "hour_taken": exif_meta.get("hour_taken"),
+                "year_month": exif_meta.get("year_month"),
                 "full_path": str(img_file),
                 "thumbnail_path": f"thumbnails/{fname}",
                 "tags": all_tags,

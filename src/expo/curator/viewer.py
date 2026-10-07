@@ -621,8 +621,8 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                 pdf_dir.mkdir(parents=True, exist_ok=True)
                 pdf_path = pdf_dir / f"{safe_title}.pdf"
 
-                # Tablet Landscape Canvas Dimensions: 2400 x 1500 (16:10 / 16:9 friendly spread)
-                CANVAS_W, CANVAS_H = 2400, 1500
+                # Ultra-High Definition 4K Canvas Dimensions: 3840 x 2400 (Native Print Quality Spread)
+                CANVAS_W, CANVAS_H = 3840, 2400
                 pages = []
 
                 for c in canvases:
@@ -681,36 +681,40 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                             print(f"Error placing photo {fname}: {p_err}")
 
                     framing = c.get("framing", {})
-                    # Layout compositions
+                    # Layout compositions scaled to 3840 x 2400
+                    scale_f = 3840.0 / 2400.0
                     if layout == "bleed-double" and len(imgs) > 0:
                         place_photo(imgs[0], 0, 0, CANVAS_W, CANVAS_H, framing.get("img_0"))
                     elif layout == "grid-four" and len(imgs) >= 4:
-                        # 2 on left, 2 on right
-                        lw, lh = 960, 560
-                        gap = 50
+                        lw, lh = int(960 * scale_f), int(560 * scale_f)
+                        gap = int(50 * scale_f)
+                        off_x = int(120 * scale_f)
+                        off_y = int(150 * scale_f)
                         # Left page
-                        place_photo(imgs[0], 120, 150, lw, lh, framing.get("img_0"))
-                        place_photo(imgs[1], 120, 150 + lh + gap, lw, lh, framing.get("img_1"))
+                        place_photo(imgs[0], off_x, off_y, lw, lh, framing.get("img_0"))
+                        place_photo(imgs[1], off_x, off_y + lh + gap, lw, lh, framing.get("img_1"))
                         # Right page
-                        place_photo(imgs[2], CANVAS_W // 2 + 120, 150, lw, lh, framing.get("img_2"))
-                        place_photo(imgs[3], CANVAS_W // 2 + 120, 150 + lh + gap, lw, lh, framing.get("img_3"))
+                        place_photo(imgs[2], CANVAS_W // 2 + off_x, off_y, lw, lh, framing.get("img_2"))
+                        place_photo(imgs[3], CANVAS_W // 2 + off_x, off_y + lh + gap, lw, lh, framing.get("img_3"))
                     else:
                         # hero-duo / default: Hero on left, stack-2 on right
+                        off_x = int(120 * scale_f)
                         if len(imgs) > 0:
-                            place_photo(imgs[0], 120, 350, 960, 900, framing.get("img_0"))
+                            place_photo(imgs[0], off_x, int(350 * scale_f), int(960 * scale_f), int(900 * scale_f), framing.get("img_0"))
                         if len(imgs) > 1:
-                            place_photo(imgs[1], CANVAS_W // 2 + 120, 150, 960, 560, framing.get("img_1"))
+                            place_photo(imgs[1], CANVAS_W // 2 + off_x, int(150 * scale_f), int(960 * scale_f), int(560 * scale_f), framing.get("img_1"))
                         if len(imgs) > 2:
-                            place_photo(imgs[2], CANVAS_W // 2 + 120, 150 + 560 + 50, 960, 560, framing.get("img_2"))
+                            place_photo(imgs[2], CANVAS_W // 2 + off_x, int(150 * scale_f) + int(560 * scale_f) + int(50 * scale_f), int(960 * scale_f), int(560 * scale_f), framing.get("img_2"))
 
                     pages.append(page)
 
                 if pages:
-                    # Save multi-page PDF
+                    # Save multi-page high-resolution 300 DPI PDF
                     pages[0].save(
                         str(pdf_path),
                         "PDF",
-                        resolution=150.0,
+                        resolution=300.0,
+                        quality=100,
                         save_all=True,
                         append_images=pages[1:] if len(pages) > 1 else [],
                     )

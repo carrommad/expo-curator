@@ -234,10 +234,13 @@
           </div>
         </div>
 
-        <div class="analytics-grid">
-          <div class="chart-card">
+        <div class="analytics-grid view-mode-large" id="analyticsCardsGrid">
+          <div class="chart-card draggable-card" draggable="true" data-chart-id="colorWheel">
             <div class="chart-header">
-              <h3>Color Wheel Distribution</h3>
+              <div class="card-drag-bar">
+                <span class="drag-handle-dots" title="Drag to reorder">⠿</span>
+                <h3>Color Wheel Distribution</h3>
+              </div>
               <p>Image count clustered along the 360° chromatic hue circle</p>
             </div>
             <div class="chart-wrapper">
@@ -245,9 +248,12 @@
             </div>
           </div>
 
-          <div class="chart-card">
+          <div class="chart-card draggable-card" draggable="true" data-chart-id="shapeComplexity">
             <div class="chart-header">
-              <h3>Geometric Shapes & Complexity</h3>
+              <div class="card-drag-bar">
+                <span class="drag-handle-dots" title="Drag to reorder">⠿</span>
+                <h3>Geometric Shapes & Complexity</h3>
+              </div>
               <p>Aspect ratios stacked with contour complexity tiers</p>
             </div>
             <div class="chart-wrapper">
@@ -255,9 +261,12 @@
             </div>
           </div>
 
-          <div class="chart-card">
+          <div class="chart-card draggable-card" draggable="true" data-chart-id="orientation">
             <div class="chart-header">
-              <h3>Orientation & Aspect Ratios</h3>
+              <div class="card-drag-bar">
+                <span class="drag-handle-dots" title="Drag to reorder">⠿</span>
+                <h3>Orientation & Aspect Ratios</h3>
+              </div>
               <p>Horizontal, Vertical, Panoramic, and Square distribution</p>
             </div>
             <div class="chart-wrapper">
@@ -265,9 +274,12 @@
             </div>
           </div>
 
-          <div class="chart-card">
+          <div class="chart-card draggable-card" draggable="true" data-chart-id="tags">
             <div class="chart-header">
-              <h3>Tag Overlap Breakdown</h3>
+              <div class="card-drag-bar">
+                <span class="drag-handle-dots" title="Drag to reorder">⠿</span>
+                <h3>Tag Overlap Breakdown</h3>
+              </div>
               <p>Selection, Fidel, Mini, and Filtered collections</p>
             </div>
             <div class="chart-wrapper">
@@ -275,9 +287,12 @@
             </div>
           </div>
 
-          <div class="chart-card">
+          <div class="chart-card draggable-card" draggable="true" data-chart-id="sceneSubject">
             <div class="chart-header">
-              <h3>Scene & Subject Breakdown</h3>
+              <div class="card-drag-bar">
+                <span class="drag-handle-dots" title="Drag to reorder">⠿</span>
+                <h3>Scene & Subject Breakdown</h3>
+              </div>
               <p>Thematic composition: Urban, Architecture, Nature, Lowlight, Abstract</p>
             </div>
             <div class="chart-wrapper">
@@ -285,33 +300,42 @@
             </div>
           </div>
 
-          <div class="chart-card">
+          <div class="chart-card draggable-card" draggable="true" data-chart-id="shotConfig">
             <div class="chart-header">
-              <h3>Exposure & Tonal Key Distribution</h3>
-              <p>Low-Key shadows to High-Key highlights brightness spectrum</p>
+              <div class="card-drag-bar">
+                <span class="drag-handle-dots" title="Drag to reorder">⠿</span>
+                <h3>Shot Configuration Distribution</h3>
+              </div>
+              <p>Aperture & Focal Length distribution across captured images</p>
             </div>
             <div class="chart-wrapper">
-              <canvas id="tonalExposureChart"></canvas>
+              <canvas id="shotConfigChart"></canvas>
             </div>
           </div>
 
-          <div class="chart-card">
+          <div class="chart-card draggable-card" draggable="true" data-chart-id="timeOfDay">
             <div class="chart-header">
-              <h3>Color Saturation & Vibrancy Profile</h3>
-              <p>Muted, Pastel, Balanced, Deep Rich, and Ultra Vibrant color dynamics</p>
+              <div class="card-drag-bar">
+                <span class="drag-handle-dots" title="Drag to reorder">⠿</span>
+                <h3>Time of Day Breakdown</h3>
+              </div>
+              <p>Most common hours of taken pictures (24h diurnal cycle)</p>
             </div>
             <div class="chart-wrapper">
-              <canvas id="saturationVibrancyChart"></canvas>
+              <canvas id="timeOfDayChart"></canvas>
             </div>
           </div>
 
-          <div class="chart-card">
+          <div class="chart-card draggable-card" draggable="true" data-chart-id="captureTimeline">
             <div class="chart-header">
-              <h3>Curatorial Strategy Composition</h3>
-              <p>Saved exhibition compositions categorized by curatorial harmony</p>
+              <div class="card-drag-bar">
+                <span class="drag-handle-dots" title="Drag to reorder">⠿</span>
+                <h3>Capture Timeline & Dates</h3>
+              </div>
+              <p>Photographic session activity and capture volume over time</p>
             </div>
             <div class="chart-wrapper">
-              <canvas id="curatorialStrategyChart"></canvas>
+              <canvas id="captureTimelineChart"></canvas>
             </div>
           </div>
         </div>
@@ -367,7 +391,7 @@
           </div>
         </div>
 
-        <div class="gallery-grid" id="galleryContainer"></div>
+        <div class="gallery-grid view-mode-large" id="galleryContainer"></div>
       </section>
     </main>
 
@@ -513,9 +537,11 @@
 
         <!-- The Interactive Exhibition Wall Space -->
         <div id="exhibitionWallViewport" class="exhibition-wall-viewport">
-          <div class="wall-guide-measurements">
-            <span class="wall-height-tag">← 3.00m Physical Exhibition Wall Height →</span>
-          </div>
+          <!-- Physical Metric Rulers (Vertical Left & Horizontal Bottom) -->
+          <div id="wallRulerVertical" class="wall-ruler wall-ruler-vertical"></div>
+          <div id="wallRulerHorizontal" class="wall-ruler wall-ruler-horizontal"></div>
+          <div class="wall-ruler-corner-badge">0,0</div>
+
           <div id="wallCanvasBoard" class="wall-canvas-board">
             <!-- Freely positioned photo nodes dynamically rendered here -->
           </div>
@@ -752,17 +778,19 @@
   <!-- Hidden SVG for real-time hardware feComponentTransfer curve filters -->
   <svg id="wallFiltersSvg" style="display:none;" width="0" height="0"></svg>
 
-  <link rel="stylesheet" href="css/booklet.css?v=20261007o">
+  <link rel="stylesheet" href="css/booklet.css?v=20261007ai">
+  <link rel="stylesheet" href="css/sets-gallery.css?v=20261007ai">
+  <link rel="stylesheet" href="css/wall-studio.css?v=20261007ai">
   <!-- Modular Studio Logic -->
-  <script src="js/state.js?v=20261007o"></script>
-  <script src="js/booklet.js?v=20261007o"></script>
-  <script src="js/saved-canvases.js?v=20261007o"></script>
-  <script src="js/sets.js?v=20261007o"></script>
-  <script src="js/analytics.js?v=20261007o"></script>
-  <script src="js/gallery.js?v=20261007o"></script>
-  <script src="js/wall-studio.js?v=20261007o"></script>
-  <script src="js/color-curves.js?v=20261007o"></script>
-  <script src="app.js?v=20261007o"></script>
+  <script src="js/state.js?v=20261007ai"></script>
+  <script src="js/booklet.js?v=20261007ai"></script>
+  <script src="js/saved-canvases.js?v=20261007ai"></script>
+  <script src="js/sets.js?v=20261007ai"></script>
+  <script src="js/analytics.js?v=20261007ai"></script>
+  <script src="js/gallery.js?v=20261007ai"></script>
+  <script src="js/wall-studio.js?v=20261007ai"></script>
+  <script src="js/color-curves.js?v=20261007ai"></script>
+  <script src="app.js?v=20261007ai"></script>
 </body>
 
 </html>

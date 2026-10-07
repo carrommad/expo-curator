@@ -298,11 +298,11 @@ function renderSavedSetsUI() {
           <span style="font-size:0.75rem;color:var(--text-muted);">${new Date(set.saved_at).toLocaleDateString()}</span>
         </div>
         <div style="display:flex;gap:0.5rem;align-items:center;">
-          <button class="btn btn-ghost btn-view-large" style="padding:0.35rem 0.65rem;font-size:0.8rem;border:1px solid rgba(255,255,255,0.15);" onclick="scrollToItemInLargeView('saved', 'saved_set_card_${sIdx}')" title="Open and inspect this saved set in full Large mode">
-            👁️ View
-          </button>
           <button class="btn-export ${set.exported ? 'exported' : ''}" style="padding:0.35rem 0.65rem;font-size:0.8rem;" onclick="toggleExportIndividualSavedSet(${sIdx})">
             ${set.exported ? '✓ Exported' : '💾 Export'}
+          </button>
+          <button class="btn btn-ghost btn-view-large" style="padding:0.35rem 0.65rem;font-size:0.8rem;border:1px solid rgba(255,255,255,0.15);" onclick="scrollToItemInLargeView('saved', 'saved_set_card_${sIdx}')" title="Open and inspect this saved set in full Large mode">
+            👁️ View
           </button>
           <button class="btn btn-ghost" style="padding:0.35rem 0.65rem;font-size:0.8rem;" onclick="openExhibitionWallForSet('saved', ${sIdx})">
             🏛️ Exhibition Wall

@@ -63,11 +63,11 @@ function renderSavedCanvasesUI() {
             <span style="font-size:0.75rem;background:rgba(255,255,255,0.08);padding:2px 6px;border-radius:4px;">SHAPE: ${canvas.shapeMask.toUpperCase()}</span>
           </div>
           <div style="display:flex;gap:0.5rem;align-items:center;margin-left:auto;">
-            <button class="btn btn-ghost btn-view-large" style="padding:0.35rem 0.65rem;font-size:0.8rem;border:1px solid rgba(255,255,255,0.15);" onclick="scrollToItemInLargeView('savedCanvases', 'saved_canvas_card_${idx}')" title="Open and inspect this saved canvas in full Large mode">
-              👁️ View
-            </button>
             <button class="btn-export ${canvas.exported ? 'exported' : ''}" style="padding:0.35rem 0.65rem;font-size:0.8rem;" onclick="toggleExportIndividualCanvas(${idx})">
               ${canvas.exported ? '✓ Exported' : '💾 Export'}
+            </button>
+            <button class="btn btn-ghost btn-view-large" style="padding:0.35rem 0.65rem;font-size:0.8rem;border:1px solid rgba(255,255,255,0.15);" onclick="scrollToItemInLargeView('savedCanvases', 'saved_canvas_card_${idx}')" title="Open and inspect this saved canvas in full Large mode">
+              👁️ View
             </button>
             <button class="btn btn-ghost" style="padding:0.35rem 0.65rem;font-size:0.8rem;" onclick="exportSingleCanvasPdf(${idx})" title="Export this 2-page canvas to tablet-ready PDF">
               📄 Save as PDF
@@ -608,7 +608,7 @@ async function toggleExportIndividualCanvas(idx) {
 
 async function captureSpreadForPdf(viewportEl) {
   return await html2canvas(viewportEl, {
-    scale: 2,
+    scale: 3,
     useCORS: true,
     logging: false,
     allowTaint: true,
@@ -707,6 +707,7 @@ async function exportSingleCanvasPdf(idx) {
 
   try {
     const { jsPDF } = window.jspdf;
+    // High-resolution spread capture preserving exact layouts, typography tags, and custom crops
     const sampleCanvas = await captureSpreadForPdf(viewport);
     const targetHalfW = Math.floor(sampleCanvas.width / 2);
     const targetFullH = sampleCanvas.height;
@@ -718,19 +719,20 @@ async function exportSingleCanvasPdf(idx) {
       format: [targetHalfW, targetFullH]
     });
 
-    // Draw Page 1 and Page 2 directly from the sampleCanvas
+    // Page 1 (Left Page)
     const leftCanvas = document.createElement("canvas");
     leftCanvas.width = targetHalfW;
     leftCanvas.height = targetFullH;
     leftCanvas.getContext("2d").drawImage(sampleCanvas, 0, 0, targetHalfW, targetFullH, 0, 0, targetHalfW, targetFullH);
-    pdf.addImage(leftCanvas.toDataURL("image/jpeg", 0.96), 'JPEG', 0, 0, targetHalfW, targetFullH);
+    pdf.addImage(leftCanvas.toDataURL("image/jpeg", 0.98), 'JPEG', 0, 0, targetHalfW, targetFullH);
 
+    // Page 2 (Right Page)
     const rightCanvas = document.createElement("canvas");
     rightCanvas.width = targetHalfW;
     rightCanvas.height = targetFullH;
     rightCanvas.getContext("2d").drawImage(sampleCanvas, targetHalfW, 0, targetHalfW, targetFullH, 0, 0, targetHalfW, targetFullH);
     pdf.addPage([targetHalfW, targetFullH], orientation);
-    pdf.addImage(rightCanvas.toDataURL("image/jpeg", 0.96), 'JPEG', 0, 0, targetHalfW, targetFullH);
+    pdf.addImage(rightCanvas.toDataURL("image/jpeg", 0.98), 'JPEG', 0, 0, targetHalfW, targetFullH);
 
     pdf.save(`${safeTitle}_2Page_Booklet.pdf`);
   } catch (err) {
@@ -776,7 +778,7 @@ async function exportBookletPdf() {
         if (!isFirst) {
           pdf.addPage([targetHalfW, targetFullH], orientation);
         }
-        pdf.addImage(leftCanvas.toDataURL("image/jpeg", 0.96), 'JPEG', 0, 0, targetHalfW, targetFullH);
+        pdf.addImage(leftCanvas.toDataURL("image/jpeg", 0.98), 'JPEG', 0, 0, targetHalfW, targetFullH);
 
         // Right Page
         const rightCanvas = document.createElement("canvas");
@@ -784,7 +786,7 @@ async function exportBookletPdf() {
         rightCanvas.height = targetFullH;
         rightCanvas.getContext("2d").drawImage(cCanvas, targetHalfW, 0, targetHalfW, targetFullH, 0, 0, targetHalfW, targetFullH);
         pdf.addPage([targetHalfW, targetFullH], orientation);
-        pdf.addImage(rightCanvas.toDataURL("image/jpeg", 0.96), 'JPEG', 0, 0, targetHalfW, targetFullH);
+        pdf.addImage(rightCanvas.toDataURL("image/jpeg", 0.98), 'JPEG', 0, 0, targetHalfW, targetFullH);
 
         isFirst = false;
       }

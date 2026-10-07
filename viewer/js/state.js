@@ -51,11 +51,35 @@ async function initApp() {
     // Restore panel display modes (Large, Small, List)
     loadSavedPanelDisplayModes();
 
-    // Restore active tab from URL hash or localStorage
-    const hashTab = window.location.hash ? window.location.hash.replace("#", "") : "";
-    const savedTab = hashTab || localStorage.getItem("curator_active_tab");
-    if (savedTab) {
-      switchTab(savedTab);
+    // Restore active tab or modal from URL hash or localStorage
+    const hash = window.location.hash ? window.location.hash.replace("#", "") : "";
+    let savedWallSet = localStorage.getItem("curator_active_wall_set");
+    let activeTab = "museum";
+
+    if (hash.startsWith("wall:")) {
+      savedWallSet = decodeURIComponent(hash.substring(5));
+      activeTab = localStorage.getItem("curator_active_tab") || "museum";
+    } else if (hash) {
+      activeTab = hash;
+    } else {
+      activeTab = localStorage.getItem("curator_active_tab") || "museum";
+    }
+
+    if (activeTab) {
+      switchTab(activeTab);
+    }
+
+    // Auto-restore Exhibition Wall Studio if user reloads while inside it
+    if (savedWallSet) {
+      setTimeout(() => {
+        // Search savedSets, savedWalls or currentSets for the matching set
+        const targetSet = (savedSets && savedSets.find(s => s.name === savedWallSet || s.suggestedName === savedWallSet)) ||
+                          (savedWalls && savedWalls.find(w => w.setName === savedWallSet)) ||
+                          (currentSets && currentSets.find(s => s.name === savedWallSet || s.suggestedName === savedWallSet));
+        if (targetSet && typeof openExhibitionWallForSet === "function") {
+          openExhibitionWallForSet(targetSet, 0);
+        }
+      }, 150);
     }
   } catch (err) {
     console.error("Initialization error:", err);
@@ -71,7 +95,9 @@ const panelContainerIds = {
   museum: "setsContainer",
   saved: "savedSetsContainer",
   booklet: "canvasesContainer",
-  savedCanvases: "savedCanvasesContainer"
+  savedCanvases: "savedCanvasesContainer",
+  analytics: "analyticsCardsGrid",
+  gallery: "galleryContainer"
 };
 
 function getActiveTabKey() {
@@ -100,6 +126,15 @@ function setGlobalDisplayMode(mode) {
       c.classList.add(`view-mode-${mode}`);
     }
   });
+
+  // Trigger resize on active chart instances if switching mode
+  if (typeof activeChartInstances !== "undefined") {
+    setTimeout(() => {
+      Object.values(activeChartInstances).forEach(chart => {
+        if (chart && typeof chart.resize === "function") chart.resize();
+      });
+    }, 50);
+  }
 
   // Update top nav toggle active button
   const globalNav = document.getElementById("globalNavViewToggles");

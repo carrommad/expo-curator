@@ -237,138 +237,290 @@ function initCharts() {
     });
   }
 
-  // 6. Exposure & Tonal Key Distribution (Low-Key to High-Key Spectrum)
-  const tonalTiers = [
-    { label: "Low-Key (<25%)", min: 0.0, max: 0.25, color: "#475569" },
-    { label: "Dark Tones (25-45%)", min: 0.25, max: 0.45, color: "#64748b" },
-    { label: "Balanced Midtones (45-65%)", min: 0.45, max: 0.65, color: "#3b82f6" },
-    { label: "Light Tones (65-85%)", min: 0.65, max: 0.85, color: "#38bdf8" },
-    { label: "High-Key (>85%)", min: 0.85, max: 1.01, color: "#f1f5f9" }
-  ];
-
-  const activeTiers = tonalTiers.map(t => ({
-    ...t,
-    count: activeCatalog.filter(d => {
-      const b = (d.dominant_value !== undefined ? d.dominant_value : d.mean_brightness) || 0;
-      return b >= t.min && b < t.max;
-    }).length
-  })).filter(t => t.count > 0);
-
-  const elTonal = document.getElementById("tonalExposureChart");
-  if (elTonal && activeTiers.length > 0) {
-    activeChartInstances.tonal = new Chart(elTonal, {
-      type: "bar",
-      data: {
-        labels: activeTiers.map(t => t.label),
-        datasets: [{
-          label: "Photos",
-          data: activeTiers.map(t => t.count),
-          backgroundColor: activeTiers.map(t => t.color),
-          borderRadius: 6
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: {
-          x: { ticks: { color: "#9ca3af" }, grid: { display: false } },
-          y: { ticks: { color: "#9ca3af" }, grid: { color: "rgba(255,255,255,0.08)" } }
-        }
-      }
-    });
-  }
-
-  // 7. Color Saturation & Vibrancy Profile (Muted to Ultra-Vibrant Spectrum)
-  const elSatVib = document.getElementById("saturationVibrancyChart");
-  if (elSatVib && activeCatalog.length > 0) {
-    const vibrancyTiers = [
-      { key: "grayscale", label: "Monochrome / Grayscale (<5%)", min: 0.0, max: 0.05, color: "#64748b" },
-      { key: "muted", label: "Subtle / Muted (5–25%)", min: 0.05, max: 0.25, color: "#a1a1aa" },
-      { key: "balanced", label: "Balanced Natural (25–50%)", min: 0.25, max: 0.50, color: "#38bdf8" },
-      { key: "rich", label: "Deep Rich (50–75%)", min: 0.50, max: 0.75, color: "#818cf8" },
-      { key: "vibrant", label: "High Vibrancy (>75%)", min: 0.75, max: 1.01, color: "#f43f5e" }
+  // 6. Shot Configuration Distribution (Aperture & Focal Length)
+  const elShotConfig = document.getElementById("shotConfigChart");
+  if (elShotConfig) {
+    const apertureBuckets = [
+      { label: "f/1.4 - f/2.8", min: 0, max: 2.85 },
+      { label: "f/3.2 - f/4.5", min: 2.85, max: 4.55 },
+      { label: "f/5.0 - f/6.3", min: 4.55, max: 6.35 },
+      { label: "f/7.1 - f/9.0", min: 6.35, max: 9.05 },
+      { label: "f/10 - f/16", min: 9.05, max: 16.05 },
+      { label: "f/18 - f/36+", min: 16.05, max: 999.0 }
     ];
 
-    const activeTiers = vibrancyTiers.map(t => ({
-      ...t,
-      count: activeCatalog.filter(d => {
-        const sat = (d.dominant_saturation !== undefined ? d.dominant_saturation : 0.4);
-        return sat >= t.min && sat < t.max;
-      }).length
-    })).filter(t => t.count > 0);
+    const activeApertureBuckets = apertureBuckets.map(b => {
+      const photos = activeCatalog.filter(d => d.f_number !== undefined && d.f_number !== null && d.f_number >= b.min && d.f_number < b.max);
+      return {
+        ...b,
+        count: photos.length,
+        wideCount: photos.filter(d => (d.focal_length || 0) < 35).length,
+        standardCount: photos.filter(d => (d.focal_length || 0) >= 35 && (d.focal_length || 0) <= 70).length,
+        teleCount: photos.filter(d => (d.focal_length || 0) > 70).length
+      };
+    }).filter(b => b.count > 0);
 
-    activeChartInstances.saturation = new Chart(elSatVib, {
+    const labels = activeApertureBuckets.length > 0 ? activeApertureBuckets.map(b => b.label) : apertureBuckets.map(b => b.label);
+    const wideData = activeApertureBuckets.map(b => b.wideCount);
+    const standardData = activeApertureBuckets.map(b => b.standardCount);
+    const teleData = activeApertureBuckets.map(b => b.teleCount);
+
+    activeChartInstances.shotConfig = new Chart(elShotConfig, {
       type: "bar",
       data: {
-        labels: activeTiers.map(t => t.label),
-        datasets: [{
-          label: "Photos",
-          data: activeTiers.map(t => t.count),
-          backgroundColor: activeTiers.map(t => t.color),
-          borderRadius: 6
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: {
-          x: { ticks: { color: "#9ca3af", font: { size: 10 } }, grid: { display: false } },
-          y: { ticks: { color: "#9ca3af" }, grid: { color: "rgba(255,255,255,0.08)" } }
-        }
-      }
-    });
-  }
-
-  // 8. Curatorial Strategy Composition (Saved Sets & Generation Strategy Breakdown)
-  const elStrategy = document.getElementById("curatorialStrategyChart");
-  if (elStrategy) {
-    const strategies = [
-      { key: "chromatic", label: "Chromatic Gradient", color: "#3b82f6" },
-      { key: "monochrome", label: "Monochrome Tonal", color: "#71717a" },
-      { key: "contrast", label: "Color Contrast", color: "#ef4444" },
-      { key: "shape", label: "Shape Symmetry", color: "#10b981" },
-      { key: "random", label: "Dynamic Eclectic", color: "#f59e0b" }
-    ];
-
-    const strategyCounts = {};
-    const setsPool = (typeof savedSets !== "undefined" && savedSets.length > 0) ? savedSets : (typeof currentSets !== "undefined" ? currentSets : []);
-    setsPool.forEach(s => {
-      const st = s.strategy || "chromatic";
-      strategyCounts[st] = (strategyCounts[st] || 0) + 1;
-    });
-
-    const activeStrategies = strategies.map(st => ({
-      ...st,
-      count: strategyCounts[st.key] || 0
-    })).filter(st => st.count > 0);
-
-    const stratLabels = activeStrategies.length > 0 ? activeStrategies.map(st => st.label) : strategies.map(st => st.label);
-    const stratCounts = activeStrategies.length > 0 ? activeStrategies.map(st => st.count) : [1, 1, 1, 1, 1];
-    const stratColors = activeStrategies.length > 0 ? activeStrategies.map(st => st.color) : strategies.map(st => st.color);
-
-    activeChartInstances.strategy = new Chart(elStrategy, {
-      type: "doughnut",
-      data: {
-        labels: stratLabels,
-        datasets: [{
-          data: stratCounts,
-          backgroundColor: stratColors,
-          borderWidth: 0
-        }]
+        labels: labels,
+        datasets: [
+          { label: "Wide (<35mm)", data: wideData, backgroundColor: "#38bdf8", borderRadius: 4 },
+          { label: "Standard (35-70mm)", data: standardData, backgroundColor: "#3b82f6", borderRadius: 4 },
+          { label: "Telephoto (>70mm)", data: teleData, backgroundColor: "#a855f7", borderRadius: 4 }
+        ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
           legend: {
-            position: "bottom",
-            labels: { color: "#e5e7eb", font: { size: 10 }, boxWidth: 10, padding: 6 }
+            display: true,
+            position: "top",
+            labels: { color: "#e5e7eb", font: { size: 11 }, boxWidth: 12, padding: 8 }
+          }
+        },
+        scales: {
+          x: { stacked: true, ticks: { color: "#9ca3af" }, grid: { display: false } },
+          y: { stacked: true, ticks: { color: "#9ca3af" }, grid: { color: "rgba(255,255,255,0.08)" } }
+        }
+      }
+    });
+  }
+
+  // 7. Time of Day Breakdown (24-Hour Continuous Diurnal Capture Curve)
+  const elTimeOfDay = document.getElementById("timeOfDayChart");
+  if (elTimeOfDay) {
+    const hours = Array.from({ length: 24 }, (_, i) => i);
+    const hourLabels = hours.map(h => `${String(h).padStart(2, "0")}:00`);
+    const hourCounts = hours.map(h => activeCatalog.filter(d => d.hour_taken === h).length);
+
+    // Create custom diurnal continuous gradient: Night (indigo) -> Dawn/Sunrise (amber) -> Midday (cyan) -> Golden Hour (orange) -> Dusk/Night (purple)
+    const ctx = elTimeOfDay.getContext("2d");
+    let gradientFill = "rgba(59, 130, 246, 0.2)";
+    if (ctx) {
+      const g = ctx.createLinearGradient(0, 0, elTimeOfDay.width || 400, 0);
+      g.addColorStop(0.0, "rgba(99, 102, 241, 0.25)");   // 00:00 Night
+      g.addColorStop(0.25, "rgba(245, 158, 11, 0.25)");  // 06:00 Dawn
+      g.addColorStop(0.50, "rgba(56, 189, 248, 0.3)");   // 12:00 Midday
+      g.addColorStop(0.75, "rgba(249, 115, 22, 0.3)");   // 18:00 Golden hour
+      g.addColorStop(1.0, "rgba(129, 140, 248, 0.25)");  // 23:00 Night
+      gradientFill = g;
+    }
+
+    activeChartInstances.timeOfDay = new Chart(elTimeOfDay, {
+      type: "line",
+      data: {
+        labels: hourLabels,
+        datasets: [{
+          label: "Photos Taken",
+          data: hourCounts,
+          borderColor: "#38bdf8",
+          backgroundColor: gradientFill,
+          fill: true,
+          tension: 0.4,
+          pointRadius: 3,
+          pointHoverRadius: 6,
+          pointBackgroundColor: "#38bdf8",
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              title: (items) => `${items[0].label} – ${String(Number(items[0].label.split(":")[0]) + 1).padStart(2, "0")}:00`,
+              label: (context) => ` ${context.parsed.y} photos captured`
+            }
+          }
+        },
+        scales: {
+          x: {
+            ticks: {
+              color: "#9ca3af",
+              font: { size: 10 },
+              maxTicksLimit: 12,
+              callback: function(val, index) {
+                return index % 2 === 0 ? hourLabels[index] : "";
+              }
+            },
+            grid: { display: false }
+          },
+          y: {
+            ticks: { color: "#9ca3af", precision: 0 },
+            grid: { color: "rgba(255,255,255,0.08)" }
           }
         }
       }
     });
+  }
+
+  // 8. Capture Timeline & Dates (Monthly Session Timeline)
+  const elTimeline = document.getElementById("captureTimelineChart");
+  if (elTimeline) {
+    const dateCounts = {};
+    activeCatalog.forEach(d => {
+      if (d.year_month) {
+        dateCounts[d.year_month] = (dateCounts[d.year_month] || 0) + 1;
+      } else if (d.date_taken) {
+        const ym = d.date_taken.slice(0, 7);
+        dateCounts[ym] = (dateCounts[ym] || 0) + 1;
+      }
+    });
+
+    const sortedMonths = Object.keys(dateCounts).sort();
+    const timelineLabels = sortedMonths.map(ym => {
+      const [y, m] = ym.split("-");
+      const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const mIdx = parseInt(m, 10) - 1;
+      return `${monthNames[mIdx] || m} ${y}`;
+    });
+    const timelineCounts = sortedMonths.map(ym => dateCounts[ym]);
+
+    activeChartInstances.timeline = new Chart(elTimeline, {
+      type: "line",
+      data: {
+        labels: timelineLabels.length > 0 ? timelineLabels : ["No Date Data"],
+        datasets: [{
+          label: "Images Captured",
+          data: timelineCounts.length > 0 ? timelineCounts : [0],
+          borderColor: "#10b981",
+          backgroundColor: "rgba(16, 185, 129, 0.15)",
+          fill: true,
+          tension: 0.35,
+          pointRadius: 4,
+          pointBackgroundColor: "#10b981",
+          pointHoverRadius: 6,
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (context) => ` ${context.parsed.y} photos`
+            }
+          }
+        },
+        scales: {
+          x: { ticks: { color: "#9ca3af", font: { size: 10 } }, grid: { display: false } },
+          y: { ticks: { color: "#9ca3af", grid: { color: "rgba(255,255,255,0.08)" } } }
+        }
+      }
+    });
+  }
+
+  // Restore saved card positions and setup drag-and-drop
+  restoreAnalyticsCardOrder();
+  setupAnalyticsDragAndDrop();
+}
+
+// ==========================================================
+// DRAGGABLE ANALYTICS CHARTS GRID
+// ==========================================================
+function setupAnalyticsDragAndDrop() {
+  const grid = document.getElementById("analyticsCardsGrid");
+  if (!grid || grid.dataset.dragInitialized) return;
+  grid.dataset.dragInitialized = "true";
+
+  let draggedCard = null;
+
+  grid.addEventListener("dragstart", (e) => {
+    const card = e.target.closest(".draggable-card");
+    if (!card) return;
+    draggedCard = card;
+    card.classList.add("dragging");
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", card.dataset.chartId || "");
+  });
+
+  grid.addEventListener("dragend", (e) => {
+    const card = e.target.closest(".draggable-card");
+    if (card) card.classList.remove("dragging");
+    grid.querySelectorAll(".draggable-card").forEach(c => c.classList.remove("drag-over"));
+    draggedCard = null;
+    saveAnalyticsCardOrder();
+  });
+
+  grid.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    const targetCard = e.target.closest(".draggable-card");
+    if (!targetCard || targetCard === draggedCard) return;
+
+    grid.querySelectorAll(".draggable-card").forEach(c => {
+      if (c !== targetCard) c.classList.remove("drag-over");
+    });
+    targetCard.classList.add("drag-over");
+  });
+
+  grid.addEventListener("dragleave", (e) => {
+    const targetCard = e.target.closest(".draggable-card");
+    if (targetCard && !targetCard.contains(e.relatedTarget)) {
+      targetCard.classList.remove("drag-over");
+    }
+  });
+
+  grid.addEventListener("drop", (e) => {
+    e.preventDefault();
+    const targetCard = e.target.closest(".draggable-card");
+    if (!targetCard || !draggedCard || targetCard === draggedCard) return;
+
+    targetCard.classList.remove("drag-over");
+
+    const cards = Array.from(grid.querySelectorAll(".draggable-card"));
+    const draggedIdx = cards.indexOf(draggedCard);
+    const targetIdx = cards.indexOf(targetCard);
+
+    if (draggedIdx < targetIdx) {
+      targetCard.after(draggedCard);
+    } else {
+      targetCard.before(draggedCard);
+    }
+
+    saveAnalyticsCardOrder();
+  });
+}
+
+function saveAnalyticsCardOrder() {
+  const grid = document.getElementById("analyticsCardsGrid");
+  if (!grid) return;
+  const cardIds = Array.from(grid.querySelectorAll(".draggable-card"))
+    .map(c => c.dataset.chartId)
+    .filter(Boolean);
+  try {
+    localStorage.setItem("expo_analytics_card_order", JSON.stringify(cardIds));
+  } catch (err) {
+    console.warn("Could not save analytics card order to localStorage", err);
+  }
+}
+
+function restoreAnalyticsCardOrder() {
+  const grid = document.getElementById("analyticsCardsGrid");
+  if (!grid) return;
+  try {
+    const savedOrder = JSON.parse(localStorage.getItem("expo_analytics_card_order") || "[]");
+    if (!Array.isArray(savedOrder) || savedOrder.length === 0) return;
+
+    savedOrder.forEach(chartId => {
+      const card = grid.querySelector(`.draggable-card[data-chart-id="${chartId}"]`);
+      if (card) {
+        grid.appendChild(card);
+      }
+    });
+  } catch (err) {
+    console.warn("Could not restore analytics card order from localStorage", err);
   }
 }
 

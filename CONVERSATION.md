@@ -1,6 +1,46 @@
 # Project Start
 > **Target:** c:/Users/cromero/Desktop/expo (branch: main)
 
+- 2026-10-07T13:12:00+02:00: Restored exact 2-page spread client capture with typography tags and high-resolution 3x scale in saved-canvases.js, and implemented full reload persistence for active tabs and Exhibition Wall Studio in state.js; bumped cache buster to v=20261007ai. Status: Done.
+
+- 2026-10-07T13:07:00+02:00: Upgraded PDF exports to prioritized backend master generator producing 4K (3840x2400) 300 DPI multi-page spreads directly from original raw photo files with Lanczos resampling; bumped cache buster to v=20261007ah. Status: Done.
+
+- 2026-10-07T13:05:00+02:00: Calibrated 'Original 1:1' natural mode to 100% exact full fit without padding (pan slack = 1.0) and auto-synchronized frame dimensions to true photo aspect ratio on image load; bumped cache buster to v=20261007ag. Status: Done.
+
+- 2026-10-07T13:04:00+02:00: Fixed portrait orientation detection in wall-studio.js using natural image aspect ratio (`_natAspect`), rotation state, and metadata, dynamically refreshing size dropdown options upon image load and rotation; bumped cache buster to v=20261007af. Status: Done.
+
+- 2026-10-07T13:00:00+02:00: Added dynamic orientation-aware standard size options for vertical (20x30, 30x40, 40x50, 45x60, 50x70, 30x60, 30x90) and landscape photos in Exhibition Wall; bumped cache buster to v=20261007ae. Status: Done.
+
+- 2026-10-07T12:58:00+02:00: Fixed natural orientation sizing in wall-studio.js so portrait images (2:3) scale to 30x45cm matching the physical print area of landscape images (45x30cm); bumped cache buster to v=20261007ad. Status: Done.
+
+- 2026-10-07T12:55:00+02:00: Updated Exhibition Wall default layout to initialize all unsaved sets in 'Original 1:1' (natural) proportions using each photo's true uncropped aspect ratio; bumped cache buster to v=20261007ac. Status: Done.
+
+- 2026-10-07T12:51:00+02:00: Fixed Exhibition Wall scale calibration in wall-studio.js: tied getPhysicalPxPerCm directly to wallCanvasBoard height (excluding 28px bottom ruler), ensuring 60x30cm frames align precisely with 0.60m width and 0.30m height ticks; bumped cache buster to v=20261007ab. Status: Done.
+
+- 2026-10-07T12:46:00+02:00: Reordered action buttons in Saved Sets and Saved Canvases cards, placing the Export/Exported button at the leftmost position; bumped cache buster to v=20261007aa. Status: Done.
+
+- 2026-10-07T12:43:00+02:00: Replaced horizontal arrow text tag with physical metric rulers on vertical left (0 to 2.00m) and horizontal bottom edges with tick marks and metric labels; bumped cache buster to v=20261007z. Status: Done.
+
+- 2026-10-07T12:38:00+02:00: Calibrated Exhibition Wall to 2.00m physical height reference and unified frame sizes to exact centimeter metrics (20x20cm, 30x20cm, 60x30cm, etc.); bumped cache buster to v=20261007y. Status: Done.
+
+- 2026-10-07T12:35:00+02:00: Completed full visual re-indexing of all 476 photos via downsampled Hough transform heuristics in importer.py; scene tags finalized (Urban: 203, Architecture: 154, Nature: 90, Abstract: 94, Lowlight: 7). Status: Done.
+
+- 2026-10-07T12:30:00+02:00: Calibrated scene classification heuristics in importer.py requiring orthogonal building geometry (>=18-30 structural line grids); re-indexed catalog tags and bumped cache buster to v=20261007w. Status: Done.
+
+- 2026-10-07T12:25:00+02:00: Configured Photo Gallery List mode into a responsive 2-column grid of dense rows with compact thumbnails and micro-tags; bumped cache buster to v=20261007v. Status: Done.
+
+- 2026-10-07T12:23:00+02:00: Adjusted Image Analytics List mode to a strict vertical-only 2-column compact layout with zero horizontal overflow (`width: 100%`, `min-width: 0`); bumped cache buster to v=20261007u. Status: Done.
+
+- 2026-10-07T12:22:00+02:00: Restored generous 2-column layout for Large mode in Image Analytics; configured List mode into a miniature 4-column compact dashboard (140px height) and auto-dispatched Chart.js resize triggers; bumped cache buster to v=20261007t. Status: Done.
+
+- 2026-10-07T12:19:00+02:00: Enabled universal List view mode support in Image Analytics (compact single-column stream) and Photo Gallery (dense row table view with micro-tags); synchronized state.js panel IDs; bumped cache buster to v=20261007s. Status: Done.
+
+- 2026-10-07T12:17:00+02:00: Added drag-and-drop rearrangement to Image Analytics cards with grab handles, visual drop indicators, and persistent layout storage in localStorage; bumped cache buster to v=20261007r. Status: Done.
+
+- 2026-10-07T12:14:00+02:00: Upgraded Time of Day Breakdown to a continuous 24-hour diurnal spline area curve (00:00 to 23:00) with dynamic multi-stop linear gradient shading; bumped cache buster to v=20261007q. Status: Done.
+
+- 2026-10-07T12:12:00+02:00: Replaced Tonal Key, Saturation, and Curatorial Strategy charts with EXIF metadata-driven charts (Shot Configuration Distribution [Aperture & Focal Length], Time of Day Breakdown [24h Diurnal cycle], and Capture Timeline & Dates); re-indexed catalog with EXIF and bumped cache buster to v=20261007p. Status: Done.
+
 - 2026-10-07T01:11:00+02:00: Replaced Harmonic Sequence Flow chart with Color Saturation & Vibrancy Profile bar chart categorizing images across Monochrome, Muted, Balanced, Deep Rich, and High Vibrancy; bumped cache buster to v=20261007o. Status: Done.
 
 - 2026-10-07T01:07:00+02:00: Sorted Book Harmonic Sequence Flow strictly by chromatic rainbow spectrum (0° Red -> 60° Yellow -> 120° Green -> 180° Cyan -> 240° Blue -> 300° Magenta -> 360° Red) with dynamic gradient area fills; bumped cache buster to v=20261007n. Status: Done.

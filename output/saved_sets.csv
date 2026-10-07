@@ -1,7 +1,4 @@
 set_name,strategy,group_size,image_position,file_name,color_bucket,dominant_hue,shape_category,saved_at
-Triptych_MONOCHROME_monochrome_#3,monochrome,3,1,DSC02662.JPG,orange,28,dense / intricate,2026-10-05T21:25:29.254Z
-Triptych_MONOCHROME_monochrome_#3,monochrome,3,2,DSC02748.JPG,monochrome,0,moderate / structured,2026-10-05T21:25:29.254Z
-Triptych_MONOCHROME_monochrome_#3,monochrome,3,3,DSC02653.JPG,red,16,minimal / smooth,2026-10-05T21:25:29.254Z
 Triptych_MONOCHROME_monochrome_#3 (Copy),monochrome,3,1,DSC02662.JPG,orange,28,dense / intricate,2026-10-05T21:34:13.182Z
 Triptych_MONOCHROME_monochrome_#3 (Copy),monochrome,3,2,DSC00753.JPG,monochrome,76,minimal / smooth,2026-10-05T21:34:13.182Z
 Triptych_MONOCHROME_monochrome_#3 (Copy),monochrome,3,3,DSC02653.JPG,red,16,minimal / smooth,2026-10-05T21:34:13.182Z
@@ -20,15 +17,9 @@ Triptych_CHROMATIC_purple_#4,chromatic,3,3,P1040554.JPG,purple,308,moderate / st
 Triptych_CHROMATIC_green_#5,chromatic,3,1,P1030807.JPG,green,94,moderate / structured,2026-10-05T23:24:52.193Z
 Triptych_CHROMATIC_green_#5,chromatic,3,2,DSC00341.JPG,green,94,moderate / structured,2026-10-05T23:24:52.193Z
 Triptych_CHROMATIC_green_#5,chromatic,3,3,P1040178.JPG,green,94,dense / intricate,2026-10-05T23:24:52.193Z
-Triptych_CHROMATIC_green_#5 (Copy),chromatic,3,1,P1030807.JPG,green,94,moderate / structured,2026-10-05T23:30:49.312Z
-Triptych_CHROMATIC_green_#5 (Copy),chromatic,3,2,DSC00187.JPG,blue,240,dense / intricate,2026-10-05T23:30:49.312Z
-Triptych_CHROMATIC_green_#5 (Copy),chromatic,3,3,P1040178.JPG,green,94,dense / intricate,2026-10-05T23:30:49.312Z
 Triptych_CHROMATIC_blue_#3,chromatic,3,1,DSC02705.JPG,blue,216,minimal / smooth,2026-10-05T23:19:26.589Z
 Triptych_CHROMATIC_blue_#3,chromatic,3,2,DSC01351.JPG,blue,216,minimal / smooth,2026-10-05T23:19:26.589Z
 Triptych_CHROMATIC_blue_#3,chromatic,3,3,DSC01343.JPG,blue,216,moderate / structured,2026-10-05T23:19:26.589Z
 Triptych_CHROMATIC_red_#1,chromatic,3,1,DSC02972.JPG,red,12,minimal / smooth,2026-10-05T23:25:27.391Z
 Triptych_CHROMATIC_red_#1,chromatic,3,2,DSC02671.JPG,red,12,minimal / smooth,2026-10-05T23:25:27.391Z
 Triptych_CHROMATIC_red_#1,chromatic,3,3,DSC03000.JPG,red,12,moderate / structured,2026-10-05T23:25:27.391Z
-Triptych_CHROMATIC_blue_#1,chromatic,3,1,P1040172.JPG,blue,194,minimal / smooth,2026-10-06T12:18:26.872Z
-Triptych_CHROMATIC_blue_#1,chromatic,3,2,P1040243.JPG,blue,194,minimal / smooth,2026-10-06T12:18:26.872Z
-Triptych_CHROMATIC_blue_#1,chromatic,3,3,P1040362.JPG,blue,194,minimal / smooth,2026-10-06T12:18:26.872Z

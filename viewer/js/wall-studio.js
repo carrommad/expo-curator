@@ -39,6 +39,82 @@ window.addEventListener("keyup", (e) => {
   }
 });
 
+// Wall physical reference: 2.00m (200 cm) wall height
+const WALL_PHYSICAL_HEIGHT_CM = 200.0;
+
+function getPhysicalPxPerCm() {
+  const board = document.getElementById("wallCanvasBoard");
+  if (board && board.clientHeight > 100) {
+    return board.clientHeight / WALL_PHYSICAL_HEIGHT_CM;
+  }
+  const vp = document.getElementById("exhibitionWallViewport");
+  const boardH = vp && vp.clientHeight > 300 ? vp.clientHeight - 28 : 692;
+  return boardH / WALL_PHYSICAL_HEIGHT_CM;
+}
+
+// Exact Physical Metric Sizes in Centimeters [width_cm, height_cm] (landscape orientation)
+const STANDARD_SIZES_CM = {
+  "20x20": { w: 20, h: 20, isSquare: true },
+  "30x20": { w: 30, h: 20 },
+  "40x30": { w: 40, h: 30 },
+  "50x40": { w: 50, h: 40 },
+  "60x45": { w: 60, h: 45 },
+  "70x50": { w: 70, h: 50 },
+  "60x30": { w: 60, h: 30 },
+  "90x30": { w: 90, h: 30 }
+};
+
+function getDimensionsInPixels(sizeKey, isPortrait = false, fileName = null) {
+  const pxPerCm = getPhysicalPxPerCm();
+
+  if (sizeKey === "natural" || !STANDARD_SIZES_CM[sizeKey]) {
+    // Natural uncropped 1:1 aspect ratio with standard 45cm long edge (e.g. 45x30cm landscape or 30x45cm portrait)
+    let aspect = 1.5;
+    if (fileName) {
+      const catItem = catalogData.find(c => c.file_name === fileName);
+      if (catItem && catItem.aspect_ratio) {
+        aspect = catItem.aspect_ratio;
+      } else if (isPortrait) {
+        aspect = 2 / 3;
+      }
+    } else if (isPortrait) {
+      aspect = 2 / 3;
+    }
+
+    let wCm = 45;
+    let hCm = 30;
+
+    if (aspect >= 1.0) {
+      // Landscape or square: Long edge is width (45cm)
+      wCm = 45;
+      hCm = Math.round(45 / aspect);
+    } else {
+      // Portrait: Long edge is height (45cm), width scales with aspect ratio (w = 45 * aspect = 30cm for 2:3)
+      hCm = 45;
+      wCm = Math.round(45 * aspect);
+    }
+
+    return {
+      w: Math.round(wCm * pxPerCm),
+      h: Math.round(hCm * pxPerCm)
+    };
+  }
+
+  const spec = STANDARD_SIZES_CM[sizeKey];
+  let wCm = spec.w;
+  let hCm = spec.h;
+
+  if (isPortrait && !spec.isSquare) {
+    wCm = spec.h;
+    hCm = spec.w;
+  }
+
+  return {
+    w: Math.round(wCm * pxPerCm),
+    h: Math.round(hCm * pxPerCm)
+  };
+}
+
 function openExhibitionWallForSet(sourceType, index) {
   const set = sourceType === 'saved' ? savedSets[index] : currentSets[index];
   if (!set || !set.images || !set.images.length) return;
@@ -61,20 +137,27 @@ function openExhibitionWallForSet(sourceType, index) {
       }
     });
   } else {
-    // Generate fresh default exhibition layout with full natural proportions
-    const count = set.images.length;
+    // Generate fresh default exhibition layout with authentic natural 1:1 proportions
+    const vp = document.getElementById("exhibitionWallViewport");
+    const board = document.getElementById("wallCanvasBoard");
+    const boardW = (board && board.clientWidth > 100) ? board.clientWidth : (vp && vp.clientWidth > 400 ? vp.clientWidth - 42 : 1400);
+    const boardH = (board && board.clientHeight > 100) ? board.clientHeight : (vp && vp.clientHeight > 300 ? vp.clientHeight - 28 : 720);
+
     let totalSpan = 0;
     const items = set.images.map((img, idx) => {
       const catItem = catalogData.find(c => c.file_name === img.file_name);
       const isPortrait = catItem ? catItem.orientation === "portrait" : false;
-      const baseW = isPortrait ? 280 : 420;
-      const baseH = isPortrait ? 420 : 280;
-      totalSpan += (baseW + 50);
+      
+      // Default to "natural" (Original 1:1) uncropped aspect ratio
+      const sizeKey = "natural";
+      const dims = getDimensionsInPixels(sizeKey, isPortrait, img.file_name);
+      totalSpan += (dims.w + 50);
 
       return {
         file_name: img.file_name,
-        width: baseW,
-        height: baseH,
+        standardSize: sizeKey,
+        width: dims.w,
+        height: dims.h,
         shape: "rectangle",
         rotation: img.rotation || 0,
         cropZoom: 1.0,
@@ -83,32 +166,13 @@ function openExhibitionWallForSet(sourceType, index) {
       };
     });
 
-    totalSpan -= 40;
-    // Compute container viewport bounds or fallback to standard 1400x700
-    const vp = document.getElementById("exhibitionWallViewport");
-    const boardW = vp && vp.clientWidth > 400 ? vp.clientWidth : 1400;
-    const boardH = vp && vp.clientHeight > 300 ? vp.clientHeight : 720;
+    totalSpan -= 50;
 
-    // Scale down photos if totalSpan exceeds 85% of board width
-    const maxAvailableWidth = boardW * 0.85;
-    let scaleRatio = 1.0;
-    if (totalSpan > maxAvailableWidth) {
-      scaleRatio = maxAvailableWidth / totalSpan;
-    }
-
-    let adjustedTotalSpan = 0;
-    items.forEach(item => {
-      item.width = Math.round(item.width * scaleRatio);
-      item.height = Math.round(item.height * scaleRatio);
-      adjustedTotalSpan += item.width + Math.round(40 * scaleRatio);
-    });
-    adjustedTotalSpan -= Math.round(40 * scaleRatio);
-
-    let curX = Math.max(40, Math.round((boardW - adjustedTotalSpan) / 2));
+    let curX = Math.max(40, Math.round((boardW - totalSpan) / 2));
     items.forEach((item) => {
       item.x = curX;
       item.y = Math.round((boardH - item.height) / 2);
-      curX += item.width + Math.round(40 * scaleRatio);
+      curX += item.width + 50;
     });
 
     activeWallConfig = {
@@ -127,6 +191,13 @@ function openExhibitionWallForSet(sourceType, index) {
   document.getElementById("exhibitionWallViewport").style.backgroundColor = activeWallConfig.bgColor;
   document.getElementById("wallModal").style.display = "flex";
 
+  try {
+    localStorage.setItem("curator_active_wall_set", activeWallConfig.setName);
+    if (history.replaceState) {
+      history.replaceState(null, null, "#wall:" + encodeURIComponent(activeWallConfig.setName));
+    }
+  } catch (e) {}
+
   // Select first item by default
   selectWallItem(0);
   renderWallBoard();
@@ -135,12 +206,42 @@ function openExhibitionWallForSet(sourceType, index) {
 function closeWallModal() {
   document.getElementById("wallModal").style.display = "none";
   selectedWallItemIdx = null;
+  try {
+    localStorage.removeItem("curator_active_wall_set");
+    const activeTab = localStorage.getItem("curator_active_tab") || "museum";
+    if (history.replaceState) {
+      history.replaceState(null, null, "#" + activeTab);
+    }
+  } catch (e) {}
 }
 
 function updateWallBg(color) {
   activeWallConfig.bgColor = color;
   document.getElementById("wallBgColor").value = color;
   document.getElementById("exhibitionWallViewport").style.backgroundColor = color;
+}
+
+function isWallItemPortrait(item) {
+  if (!item) return false;
+  // If user has rotated photo 90 or 270 degrees, orientation flips
+  const rot = (item.rotation || 0) % 180;
+  const isRotated90 = (rot === 90 || rot === 270);
+
+  const catItem = (typeof catalogData !== 'undefined' && catalogData) ? catalogData.find(c => c.file_name === item.file_name) : null;
+  let basePortrait = false;
+  if (item._natAspect != null) {
+    basePortrait = item._natAspect < 0.95;
+  } else if (catItem) {
+    if (catItem.aspect_ratio != null) {
+      basePortrait = catItem.aspect_ratio < 0.95;
+    } else if (catItem.orientation) {
+      basePortrait = catItem.orientation.toLowerCase().includes("portrait") || catItem.orientation.toLowerCase().includes("vertical");
+    }
+  } else if (item.width && item.height) {
+    basePortrait = item.height > item.width;
+  }
+
+  return isRotated90 ? !basePortrait : basePortrait;
 }
 
 function selectWallItem(idx) {
@@ -155,6 +256,39 @@ function selectWallItem(idx) {
     document.getElementById("selectedImageLabel").textContent = `PHOTO #${idx + 1}`;
     if (document.getElementById("selectedImageShape")) {
       document.getElementById("selectedImageShape").value = item.shape || "rectangle";
+    }
+
+    const sizeSelect = document.getElementById("selectedImageStandardSize");
+    if (sizeSelect) {
+      const isPortrait = isWallItemPortrait(item);
+
+      let optionsHtml = `<option value="natural">Original 1:1</option>`;
+      optionsHtml += `<option value="20x20">20 × 20 cm (1:1)</option>`;
+
+      if (isPortrait) {
+        optionsHtml += `
+          <option value="30x20">20 × 30 cm (2:3)</option>
+          <option value="40x30">30 × 40 cm (3:4)</option>
+          <option value="50x40">40 × 50 cm (4:5)</option>
+          <option value="60x45">45 × 60 cm (3:4)</option>
+          <option value="70x50">50 × 70 cm (5:7)</option>
+          <option value="60x30">30 × 60 cm (1:2 Pillar)</option>
+          <option value="90x30">30 × 90 cm (1:3 Column)</option>
+        `;
+      } else {
+        optionsHtml += `
+          <option value="30x20">30 × 20 cm (3:2)</option>
+          <option value="40x30">40 × 30 cm (4:3)</option>
+          <option value="50x40">50 × 40 cm (5:4)</option>
+          <option value="60x45">60 × 45 cm (4:3)</option>
+          <option value="70x50">70 × 50 cm (7:5)</option>
+          <option value="60x30">60 × 30 cm (2:1 Panorama)</option>
+          <option value="90x30">90 × 30 cm (3:1 Strip)</option>
+        `;
+      }
+
+      sizeSelect.innerHTML = optionsHtml;
+      sizeSelect.value = item.standardSize || "natural";
     }
   } else if (controlsEl) {
     controlsEl.style.display = "none";
@@ -177,28 +311,16 @@ function applyShapeToSelected(shape) {
 function applyStandardSizeToSelected(sizeKey) {
   if (selectedWallItemIdx === null || !activeWallConfig.items[selectedWallItemIdx]) return;
   const item = activeWallConfig.items[selectedWallItemIdx];
-  const catItem = catalogData.find(c => c.file_name === item.file_name);
-  const isPortrait = catItem ? catItem.orientation === "portrait" : false;
+  const isPortrait = isWallItemPortrait(item);
 
-  // Proportional standard sizes fitted cleanly to wall
-  const sizeMap = {
-    "natural": isPortrait ? { w: 200, h: 300 } : { w: 300, h: 200 },
-    "20x20": { w: 220, h: 220 },
-    "30x20": isPortrait ? { w: 180, h: 270 } : { w: 270, h: 180 },
-    "40x30": isPortrait ? { w: 210, h: 280 } : { w: 280, h: 210 },
-    "50x40": isPortrait ? { w: 220, h: 275 } : { w: 275, h: 220 },
-    "60x45": isPortrait ? { w: 240, h: 320 } : { w: 320, h: 240 },
-    "70x50": isPortrait ? { w: 250, h: 350 } : { w: 350, h: 250 },
-    "60x30": isPortrait ? { w: 160, h: 320 } : { w: 320, h: 160 },
-    "90x30": isPortrait ? { w: 130, h: 390 } : { w: 390, h: 130 }
-  };
-
-  const dim = sizeMap[sizeKey] || sizeMap["natural"];
+  const dim = getDimensionsInPixels(sizeKey, isPortrait, item.file_name);
+  item.standardSize = sizeKey;
   item.width = dim.w;
   item.height = dim.h;
   item.cropZoom = 1.0;
   item.cropX = 0;
   item.cropY = 0;
+  clampCropItem(item);
   renderWallBoard();
 }
 
@@ -221,6 +343,7 @@ function applyRotateToSelected() {
   if (selectedWallItemIdx === null || !activeWallConfig.items[selectedWallItemIdx]) return;
   const item = activeWallConfig.items[selectedWallItemIdx];
   item.rotation = ((item.rotation || 0) + 90) % 360;
+  selectWallItem(selectedWallItemIdx);
   renderWallBoard();
 }
 
@@ -245,51 +368,100 @@ function resetCropOnSelected() {
 function resetWallArrangement() {
   if (!activeWallConfig.items.length) return;
   const count = activeWallConfig.items.length;
-  let totalSpan = 0;
+  const vp = document.getElementById("exhibitionWallViewport");
+  const board = document.getElementById("wallCanvasBoard");
+  const boardW = (board && board.clientWidth > 100) ? board.clientWidth : (vp && vp.clientWidth > 400 ? vp.clientWidth - 42 : 1400);
+  const boardH = (board && board.clientHeight > 100) ? board.clientHeight : (vp && vp.clientHeight > 300 ? vp.clientHeight - 28 : 720);
 
-  activeWallConfig.items.forEach(item => {
+  let totalSpan = 0;
+  activeWallConfig.items.forEach((item) => {
     const catItem = catalogData.find(c => c.file_name === item.file_name);
     const isPortrait = catItem ? catItem.orientation === "portrait" : false;
-    item.width = isPortrait ? 220 : 330;
-    item.height = isPortrait ? 330 : 220;
+    const sizeKey = "natural";
+    const dims = getDimensionsInPixels(sizeKey, isPortrait, item.file_name);
+    item.standardSize = sizeKey;
+    item.width = dims.w;
+    item.height = dims.h;
     item.shape = "rectangle";
     item.rotation = 0;
     item.cropZoom = 1.0;
     item.cropX = 0;
     item.cropY = 0;
-    totalSpan += item.width + 40;
+    totalSpan += item.width + 50;
   });
 
-  totalSpan -= 40;
-  const vp = document.getElementById("exhibitionWallViewport");
-  const boardW = vp && vp.clientWidth > 400 ? vp.clientWidth : 1400;
-  const boardH = vp && vp.clientHeight > 300 ? vp.clientHeight : 720;
+  totalSpan -= 50;
 
-  const maxAvailableWidth = boardW * 0.85;
-  let scaleRatio = 1.0;
-  if (totalSpan > maxAvailableWidth) {
-    scaleRatio = maxAvailableWidth / totalSpan;
-  }
-
-  let adjustedTotalSpan = 0;
-  activeWallConfig.items.forEach(item => {
-    item.width = Math.round(item.width * scaleRatio);
-    item.height = Math.round(item.height * scaleRatio);
-    adjustedTotalSpan += item.width + Math.round(40 * scaleRatio);
-  });
-  adjustedTotalSpan -= Math.round(40 * scaleRatio);
-
-  let curX = Math.max(40, Math.round((boardW - adjustedTotalSpan) / 2));
+  let curX = Math.max(40, Math.round((boardW - totalSpan) / 2));
   activeWallConfig.items.forEach((item) => {
     item.x = curX;
     item.y = Math.round((boardH - item.height) / 2);
-    curX += item.width + Math.round(40 * scaleRatio);
+    curX += item.width + 50;
   });
 
   renderWallBoard();
 }
 
+function renderWallRulers() {
+  const vRuler = document.getElementById("wallRulerVertical");
+  const hRuler = document.getElementById("wallRulerHorizontal");
+  if (!vRuler || !hRuler) return;
+
+  const vp = document.getElementById("exhibitionWallViewport");
+  const board = document.getElementById("wallCanvasBoard");
+  const boardH = (board && board.clientHeight > 100) ? board.clientHeight : (vp ? vp.clientHeight - 28 : 720);
+  const boardW = (board && board.clientWidth > 100) ? board.clientWidth : (vp ? vp.clientWidth - 42 : 1400);
+
+  const pxPerCm = boardH / WALL_PHYSICAL_HEIGHT_CM; // boardH represents 200cm (2.00m)
+
+  // 1. Render Vertical Ruler (from 0 at bottom to 2.00m at top)
+  let vHtml = "";
+  // Ticks every 10cm from 0 to 200cm
+  for (let cm = 0; cm <= 200; cm += 10) {
+    const bottomPx = cm * pxPerCm;
+    const isMeter = (cm % 100 === 0);
+    const isDeci = (cm % 50 === 0);
+    const tickClass = isMeter ? "major" : (isDeci ? "major" : "minor");
+    
+    vHtml += `<div class="wall-ruler-tick ${tickClass}" style="bottom:${Math.round(bottomPx)}px;"></div>`;
+    
+    // Labels at 0.5m, 1.0m, 1.5m, 2.0m
+    if (cm > 0 && (cm % 50 === 0)) {
+      const mLabel = (cm / 100).toFixed(1) + "m";
+      vHtml += `<div class="wall-ruler-label" style="bottom:${Math.round(bottomPx)}px;">${mLabel}</div>`;
+    }
+  }
+  vRuler.innerHTML = vHtml;
+
+  // 2. Render Horizontal Ruler (from 0 on left to wall width in cm/meters)
+  let hHtml = "";
+  const totalWidthCm = boardW / pxPerCm;
+  for (let cm = 0; cm <= totalWidthCm; cm += 10) {
+    const leftPx = cm * pxPerCm;
+    const isMeter = (cm % 100 === 0);
+    const isDeci = (cm % 50 === 0);
+    const tickClass = isMeter ? "major" : (isDeci ? "major" : "minor");
+
+    hHtml += `<div class="wall-ruler-tick ${tickClass}" style="left:${Math.round(leftPx)}px;"></div>`;
+
+    if (cm > 0 && (cm % 50 === 0)) {
+      const mLabel = (cm % 100 === 0) ? (cm / 100).toFixed(1) + "m" : (cm / 100).toFixed(1) + "m";
+      hHtml += `<div class="wall-ruler-label" style="left:${Math.round(leftPx)}px;">${mLabel}</div>`;
+    }
+  }
+  hRuler.innerHTML = hHtml;
+}
+
+// Window resize handler to keep rulers sharp & responsive
+window.addEventListener("resize", () => {
+  const modal = document.getElementById("wallModal");
+  if (modal && modal.style.display !== "none") {
+    renderWallRulers();
+  }
+});
+
 function renderWallBoard() {
+  renderWallRulers();
   const board = document.getElementById("wallCanvasBoard");
   board.innerHTML = "";
 
@@ -387,8 +559,31 @@ function onWallImgLoad(imgEl, idx) {
   const item = activeWallConfig && activeWallConfig.items[idx];
   if (!item || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
   const nat = imgEl.naturalWidth / imgEl.naturalHeight;
-  if (item._natAspect && Math.abs(item._natAspect - nat) < 0.01) return;
+  const aspectChanged = !item._natAspect || Math.abs(item._natAspect - nat) > 0.01;
   item._natAspect = nat;
+
+  // If item is in natural mode and aspect ratio was measured, sync frame size to exact true image aspect ratio
+  if ((!item.standardSize || item.standardSize === "natural") && aspectChanged) {
+    const isPortrait = isWallItemPortrait(item);
+    const pxPerCm = getPhysicalPxPerCm();
+    let wCm = 45;
+    let hCm = 30;
+    if (nat >= 1.0) {
+      wCm = 45;
+      hCm = Math.round(45 / nat);
+    } else {
+      hCm = 45;
+      wCm = Math.round(45 * nat);
+    }
+    item.width = Math.round(wCm * pxPerCm);
+    item.height = Math.round(hCm * pxPerCm);
+    const node = document.querySelector(`.wall-photo-node[data-idx="${idx}"]`);
+    if (node) {
+      node.style.width = `${item.width}px`;
+      node.style.height = `${item.height}px`;
+    }
+  }
+
   clampCropItem(item);
   const base = getWallImgBaseDims(item);
   imgEl.style.left = `${base.left}px`;
@@ -396,6 +591,11 @@ function onWallImgLoad(imgEl, idx) {
   imgEl.style.width = `${base.w}px`;
   imgEl.style.height = `${base.h}px`;
   imgEl.style.transform = `translate(${item.cropX}px, ${item.cropY}px) rotate(${item.rotation || 0}deg) scale(${Math.max(1.0, item.cropZoom || 1.0)})`;
+
+  // If this item is currently selected, re-populate the size dropdown with accurate portrait/landscape options
+  if (selectedWallItemIdx === idx) {
+    selectWallItem(idx);
+  }
 }
 
 // Base (zoom=1) cover dimensions of the image inside its frame
@@ -419,8 +619,11 @@ function getWallImgBaseDims(item) {
     w = frameW;
     h = frameW / Math.max(0.01, imgAspect);
   }
-  // Allow an inherent padding factor (1.15x) so user can always pan vertically & horizontally even when zoom is 1.0
-  const panSlack = 1.25;
+  
+  // For standard preset crops (e.g. 1:1 square, 1:2 pillar), allow a slight pan slack (1.1x) for flexible composition.
+  // For 'natural' (Original 1:1), keep slack strictly at 1.0 so 100% of the authentic photo is uncropped and visible.
+  const isNatural = (!item.standardSize || item.standardSize === "natural");
+  const panSlack = isNatural ? 1.0 : 1.15;
   const finalW = Math.round(w * panSlack);
   const finalH = Math.round(h * panSlack);
   return { 

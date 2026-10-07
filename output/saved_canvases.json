@@ -48,7 +48,8 @@
       null,
       null
     ],
-    "saved_at": "2026-10-06T15:00:13.485Z"
+    "saved_at": "2026-10-06T15:00:13.485Z",
+    "exported": true
   },
   {
     "id": "canvas_1791298878017",
@@ -101,7 +102,8 @@
       null,
       null
     ],
-    "saved_at": "2026-10-06T15:01:22.426Z"
+    "saved_at": "2026-10-06T15:01:22.426Z",
+    "exported": true
   },
   {
     "id": "canvas_1791312778330",
@@ -162,6 +164,7 @@
       null,
       null
     ],
-    "saved_at": "2026-10-06T18:53:10.496Z"
+    "saved_at": "2026-10-06T18:53:10.496Z",
+    "exported": true
   }
 ]
