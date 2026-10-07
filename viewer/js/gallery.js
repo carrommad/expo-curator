@@ -1,46 +1,98 @@
 // ==========================================================
-// CATALOG GALLERY
+// CATALOG GALLERY (Progressive Chunked Rendering & Debounce)
 // ==========================================================
-function renderGallery(items = catalogData) {
-  const container = document.getElementById("galleryContainer");
-  container.innerHTML = "";
+let currentGalleryFilteredItems = [];
+let galleryRenderedCount = 0;
+const GALLERY_CHUNK_SIZE = 60;
+let galleryScrollListenerAttached = false;
 
-  items.slice(0, 100).forEach(img => {
+function renderGallery(items = catalogData, reset = true) {
+  const container = document.getElementById("galleryContainer");
+  if (!container) return;
+
+  if (reset) {
+    container.innerHTML = "";
+    currentGalleryFilteredItems = items;
+    galleryRenderedCount = 0;
+  }
+
+  const nextItems = currentGalleryFilteredItems.slice(
+    galleryRenderedCount,
+    galleryRenderedCount + GALLERY_CHUNK_SIZE
+  );
+
+  if (nextItems.length === 0 && reset) {
+    container.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding: 40px; color: var(--text-muted);">No matching photos found in catalog.</div>';
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+  nextItems.forEach(img => {
     const item = document.createElement("div");
     item.className = "gallery-item";
     item.onclick = () => openModal(img.file_name);
 
-    const tagsHtml = (img.tags || []).map(t => `<span class="micro-tag">${t}</span>`).join("");
+    const excludedSubLabels = new Set([
+      "vertical", "horizontal", "panoramic", "square", "portrait", "landscape",
+      "red", "orange", "yellow", "green", "blue", "purple", "monochrome",
+      "abstract", "architecture", "lowlight", "nature", "urban", "high_detail", "minimalist"
+    ]);
+    const albumTags = (img.tags || []).filter(t => !excludedSubLabels.has(t.toLowerCase().trim()));
+    const tagsHtml = albumTags
+      .map(t => `<span class="micro-tag">${t.replace(/_/g, " ")}</span>`)
+      .join("");
+
     item.innerHTML = `
-      <img src="/image/${encodeURIComponent(img.file_name)}" alt="${img.file_name}" loading="lazy" />
+      <img src="/image/${encodeURIComponent(img.file_name)}?v=rot1" alt="${img.file_name}" loading="lazy" decoding="async" />
       <div class="gallery-caption">
         <div class="fn">${img.file_name}</div>
-        <div style="color:var(--text-dim);font-size:0.7rem;margin-top:2px;">${img.color_bucket} • ${img.orientation}</div>
+        <div class="meta-subtext" style="color:var(--text-dim);font-size:0.7rem;margin-top:2px;">${img.color_bucket} • ${img.orientation}</div>
         <div class="gallery-tags-row">${tagsHtml}</div>
       </div>
     `;
-    container.appendChild(item);
+    frag.appendChild(item);
   });
+
+  container.appendChild(frag);
+  galleryRenderedCount += nextItems.length;
+
+  // Attach infinite scroll observer if not already active
+  if (!galleryScrollListenerAttached) {
+    window.addEventListener("scroll", () => {
+      const activeTab = localStorage.getItem("curator_active_tab");
+      if (activeTab !== "gallery") return;
+      if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 400) {
+        if (galleryRenderedCount < currentGalleryFilteredItems.length) {
+          renderGallery(currentGalleryFilteredItems, false);
+        }
+      }
+    }, { passive: true });
+    galleryScrollListenerAttached = true;
+  }
 }
 
+let galleryDebounceTimer = null;
 function filterGallery() {
-  const q = document.getElementById("gallerySearch").value.toLowerCase();
-  const tagSel = document.getElementById("galleryTagFilter") ? document.getElementById("galleryTagFilter").value : "all";
-  const bucket = document.getElementById("galleryBucketFilter").value;
-  const shape = document.getElementById("galleryShapeFilter").value;
+  if (galleryDebounceTimer) clearTimeout(galleryDebounceTimer);
+  galleryDebounceTimer = setTimeout(() => {
+    const q = document.getElementById("gallerySearch").value.toLowerCase();
+    const tagSel = document.getElementById("galleryTagFilter") ? document.getElementById("galleryTagFilter").value : "all";
+    const bucket = document.getElementById("galleryBucketFilter").value;
+    const shape = document.getElementById("galleryShapeFilter").value;
 
-  let filtered = catalogData.filter(d => {
-    const matchesQ = d.file_name.toLowerCase().includes(q) || (d.tags && d.tags.some(t => t.toLowerCase().includes(q)));
-    const matchesTag = tagSel === "all" || (d.tags && d.tags.includes(tagSel));
-    const matchesBucket = bucket === "all" || d.color_bucket === bucket;
-    const matchesShape = shape === "all" || 
-      d.shape_category === shape || 
-      (d.orientation && d.orientation.toLowerCase() === shape) ||
-      (d.shape_sublabel && d.shape_sublabel.toLowerCase() === shape);
-    return matchesQ && matchesTag && matchesBucket && matchesShape;
-  });
+    let filtered = catalogData.filter(d => {
+      const matchesQ = !q || d.file_name.toLowerCase().includes(q) || (d.tags && d.tags.some(t => t.toLowerCase().includes(q)));
+      const matchesTag = tagSel === "all" || (d.tags && d.tags.includes(tagSel));
+      const matchesBucket = bucket === "all" || d.color_bucket === bucket;
+      const matchesShape = shape === "all" || 
+        d.shape_category === shape || 
+        (d.orientation && d.orientation.toLowerCase() === shape) ||
+        (d.shape_sublabel && d.shape_sublabel.toLowerCase() === shape);
+      return matchesQ && matchesTag && matchesBucket && matchesShape;
+    });
 
-  renderGallery(filtered);
+    renderGallery(filtered, true);
+  }, 100);
 }
 
 function sortGallery() {

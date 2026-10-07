@@ -49,6 +49,8 @@ function initCharts() {
 
   const elColor = document.getElementById("colorWheelChart");
   if (elColor && activeBuckets.length > 0) {
+    const isLargeMode = (typeof currentGlobalViewMode !== "undefined" && currentGlobalViewMode === "large");
+
     activeChartInstances.color = new Chart(elColor, {
       type: "polarArea",
       data: {
@@ -63,8 +65,30 @@ function initCharts() {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { position: "right", labels: { color: "#e5e7eb" } } },
-        scales: { r: { grid: { color: "rgba(255,255,255,0.08)" }, ticks: { display: false } } }
+        plugins: {
+          legend: {
+            display: isLargeMode,
+            position: "right",
+            labels: { color: "#e5e7eb", font: { size: 11 }, boxWidth: 14, padding: 8 }
+          },
+          tooltip: {
+            callbacks: {
+              label: (context) => ` ${context.label}: ${context.raw} photos`
+            }
+          }
+        },
+        scales: {
+          r: {
+            grid: { color: "rgba(255,255,255,0.08)" },
+            ticks: {
+              display: true,
+              color: "#9ca3af",
+              backdropColor: "transparent",
+              font: { size: 9 },
+              z: 10
+            }
+          }
+        }
       }
     });
   }
@@ -348,7 +372,7 @@ function initCharts() {
               color: "#9ca3af",
               font: { size: 10 },
               maxTicksLimit: 12,
-              callback: function(val, index) {
+              callback: function (val, index) {
                 return index % 2 === 0 ? hourLabels[index] : "";
               }
             },
