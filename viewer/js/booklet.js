@@ -324,6 +324,20 @@ function updateCanvasField(idx, field, val) {
   }
 }
 
+function duplicateActiveCanvas(idx) {
+  const original = activeCanvases[idx];
+  if (!original) return;
+
+  const duplicate = {
+    ...JSON.parse(JSON.stringify(original)),
+    id: "canvas_" + Date.now(),
+    title: `${original.title || `Canvas #${idx + 1}`} (Copy)`
+  };
+
+  activeCanvases.splice(idx + 1, 0, duplicate);
+  renderCanvasesUI();
+}
+
 // ==========================================================
 // RENDER CANVASES UI
 // ==========================================================
@@ -373,6 +387,9 @@ function renderCanvasesUI() {
         <div class="canvas-ctrl-row-1">
           <input type="text" class="canvas-title-edit" value="${canvas.title}" onchange="updateCanvasField(${idx}, 'title', this.value)" title="Spread Title (editable)" placeholder="Enter Canvas Name..." />
           <div style="display:flex;gap:0.5rem;align-items:center;">
+            <button class="btn btn-ghost" style="padding:0.35rem 0.75rem;font-size:0.8rem;border:1px solid rgba(255,255,255,0.15);" onclick="duplicateActiveCanvas(${idx})" title="Duplicate this canvas into an editable copy">
+              📋 Duplicate
+            </button>
             <button class="btn btn-ghost btn-view-large" style="padding:0.35rem 0.75rem;font-size:0.8rem;border:1px solid rgba(255,255,255,0.15);" onclick="scrollToItemInLargeView('booklet', 'canvas_card_${idx}')" title="Open and inspect this canvas in full Large mode">
               👁️ View
             </button>

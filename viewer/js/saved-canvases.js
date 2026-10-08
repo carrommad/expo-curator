@@ -72,9 +72,6 @@ function renderSavedCanvasesUI() {
             <button class="btn btn-ghost" style="padding:0.35rem 0.65rem;font-size:0.8rem;" onclick="exportSingleCanvasPdf(${idx})" title="Export this 2-page canvas to tablet-ready PDF">
               📄 Save as PDF
             </button>
-            <button class="btn btn-ghost" style="padding:0.35rem 0.65rem;font-size:0.8rem;" onclick="duplicateSavedCanvas(${idx})">
-              📋 Duplicate Canvas
-            </button>
             <button class="btn btn-ghost" style="color:#ef4444;padding:0.35rem 0.65rem;font-size:0.8rem;" onclick="removeSavedCanvas(${idx})">
               ✕ Remove
             </button>
@@ -522,29 +519,6 @@ async function renameSavedCanvas(idx, val) {
   } catch (err) {
     console.error("Failed saving renamed canvas:", err);
   }
-
-  renderStats();
-  renderSavedCanvasesUI();
-}
-
-async function duplicateSavedCanvas(idx) {
-  const original = savedCanvases[idx];
-  if (!original) return;
-
-  const duplicate = {
-    ...JSON.parse(JSON.stringify(original)),
-    id: Date.now(),
-    title: `${original.title || `Canvas #${idx + 1}`} (Copy)`,
-    saved_at: new Date().toISOString()
-  };
-
-  savedCanvases.splice(idx + 1, 0, duplicate);
-
-  await fetch("/api/saved_canvases", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(savedCanvases, null, 2)
-  });
 
   renderStats();
   renderSavedCanvasesUI();

@@ -1,3 +1,8 @@
+# Move Duplicate Canvas to Booklet Studio
+> **Target:** viewer/js/booklet.js, viewer/js/saved-canvases.js
+
+- 2026-10-08T21:56:00+02:00: Moved `📋 Duplicate` canvas button from Saved Canvases to live 2-Page Canvas Studio ([booklet.js](file:///c:/Users/cromero/Desktop/expo/viewer/js/booklet.js)), enabling direct cloning into editable live canvases with incremented copy title, and removed it from [saved-canvases.js](file:///c:/Users/cromero/Desktop/expo/viewer/js/saved-canvases.js). Status: Done.
+
 # Standalone Executable Packaging
 > **Target:** c:/Users/cromero/Desktop/expo (branch: v3-standalone-executable)
 
