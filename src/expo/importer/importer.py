@@ -30,8 +30,11 @@ ensure_app_directories()
 
 
 def extract_exif_metadata(file_path: Path) -> dict[str, Any]:
-    """Extract camera EXIF shot configuration and temporal metadata."""
+    """Extract camera EXIF shot configuration, hardware, and temporal metadata."""
     info: dict[str, Any] = {
+        "camera_make": None,
+        "camera_model": None,
+        "camera_tag": "analog",
         "f_number": None,
         "focal_length": None,
         "iso": None,
@@ -46,6 +49,35 @@ def extract_exif_metadata(file_path: Path) -> dict[str, Any]:
         exif = img.getexif()
         if not exif:
             return info
+
+        # Camera Make (271) & Model (272)
+        make_raw = str(exif.get(271) or "").strip()
+        model_raw = str(exif.get(272) or "").strip()
+        if make_raw or model_raw:
+            info["camera_make"] = make_raw or None
+            info["camera_model"] = model_raw or None
+            combined_cam = f"{make_raw} {model_raw}".lower()
+            if "sony" in combined_cam:
+                info["camera_tag"] = "sony"
+            elif "panasonic" in combined_cam:
+                info["camera_tag"] = "panasonic"
+            elif "canon" in combined_cam:
+                info["camera_tag"] = "canon"
+            elif "nikon" in combined_cam:
+                info["camera_tag"] = "nikon"
+            elif "fuji" in combined_cam:
+                info["camera_tag"] = "fujifilm"
+            elif "leica" in combined_cam:
+                info["camera_tag"] = "leica"
+            elif "olympus" in combined_cam:
+                info["camera_tag"] = "olympus"
+            elif "apple" in combined_cam or "iphone" in combined_cam:
+                info["camera_tag"] = "apple"
+            elif "google" in combined_cam or "pixel" in combined_cam:
+                info["camera_tag"] = "pixel"
+            else:
+                info["camera_tag"] = re.sub(r"[^\w]+", "_", make_raw.lower()).strip("_") or "digital"
+
         ifd = exif.get_ifd(ExifTags.IFD.Exif)
 
         # Aperture / FNumber (33437)
@@ -327,9 +359,10 @@ def process_single_image_worker(task: dict[str, Any]) -> dict[str, Any] | None:
 
         # 5. Camera & temporal EXIF metadata
         exif_meta = extract_exif_metadata(img_file)
+        cam_tag = exif_meta.get("camera_tag") or "analog"
 
         # Assemble tag set
-        tags_set = set([main_label, label_key, shape_sublabel, c_feats["color_bucket"]])
+        tags_set = set([main_label, label_key, shape_sublabel, c_feats["color_bucket"], cam_tag])
         tags_set.update(scene_tags)
         all_tags = sorted(list(tags_set))
 
@@ -357,6 +390,9 @@ def process_single_image_worker(task: dict[str, Any]) -> dict[str, Any] | None:
             "shape_complexity": round(s_feats["shape_complexity"], 2),
             "shape_category": s_feats["shape_category"],
             "scene_tags": scene_tags,
+            "camera_make": exif_meta.get("camera_make"),
+            "camera_model": exif_meta.get("camera_model"),
+            "camera_tag": cam_tag,
             "f_number": exif_meta.get("f_number"),
             "focal_length": exif_meta.get("focal_length"),
             "iso": exif_meta.get("iso"),

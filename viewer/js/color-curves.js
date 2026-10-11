@@ -320,7 +320,7 @@ async function checkAndConfigureRawEngine(fileName) {
   if (btnRaw) {
     btnRaw.style.background = "transparent";
     btnRaw.style.color = "var(--text-secondary)";
-    btnRaw.textContent = "RAW (14-bit)";
+    btnRaw.textContent = "RAW";
   }
 
   try {
@@ -352,7 +352,7 @@ async function switchToneSourceEngine(engine) {
     if (btnRaw) {
       btnRaw.style.background = "var(--accent-primary)";
       btnRaw.style.color = "#fff";
-      btnRaw.textContent = "⏳ Developing RAW...";
+      btnRaw.textContent = "⏳ Developing...";
     }
     if (btnJpeg) {
       btnJpeg.style.background = "transparent";
@@ -364,7 +364,7 @@ async function switchToneSourceEngine(engine) {
     const tempImg = new Image();
     tempImg.onload = () => {
       previewImg.src = rawUrl;
-      if (btnRaw) btnRaw.textContent = "RAW (14-bit Active)";
+      if (btnRaw) btnRaw.textContent = "RAW";
       computeImageHistogram(previewImg);
       applyCurrentColorToPreview();
     };
@@ -381,7 +381,7 @@ async function switchToneSourceEngine(engine) {
     if (btnRaw) {
       btnRaw.style.background = "transparent";
       btnRaw.style.color = "var(--text-secondary)";
-      btnRaw.textContent = "RAW (14-bit)";
+      btnRaw.textContent = "RAW";
     }
     previewImg.src = `/image/${encodeURIComponent(currentActivePhotoFileName)}`;
     computeImageHistogram(previewImg);
