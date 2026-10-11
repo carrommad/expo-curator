@@ -81,6 +81,8 @@
   flex-direction: column;
   padding: 1rem 1.25rem;
   overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
 }
 
 .curve-sidebar-topbar {
@@ -107,6 +109,34 @@
   border-radius: 6px;
   margin-bottom: 0.75rem;
   width: 100%;
+}
+
+.curve-source-btn {
+  flex: 1;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 5px 0;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: center;
+}
+
+#btnSourceJpeg.active {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #fff !important;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+  border: 1px solid rgba(245, 158, 11, 0.6);
+}
+
+#btnSourceRaw.active {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #fff !important;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+  border: 1px solid rgba(16, 185, 129, 0.6);
 }
 
 .curve-tab-btn {

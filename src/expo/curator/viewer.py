@@ -227,7 +227,7 @@ def develop_raw_image(
 ) -> bytes:
     """Decode and demosaic RAW camera file into high quality JPEG bytes."""
     if not HAS_RAW_ENGINE:
-        raise RuntimeError("RAW engine is not installed in this edition. Please use Curator-RAW.exe.")
+        raise RuntimeError("rawpy library is not available in current environment.")
 
     from PIL import Image
     import io
@@ -1002,10 +1002,28 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                             return
 
                         try:
-                            with Image.open(src) as im:
-                                im = im.convert("RGB")
-                                if f_data and f_data.get("rotation"):
-                                    im = im.rotate(-f_data["rotation"], expand=True)
+                            # If RAW was selected for this photo, develop companion RAW
+                            im = None
+                            is_raw_req = False
+                            if f_data:
+                                cfg = f_data.get("colorConfig") or {}
+                                is_raw_req = (cfg.get("sourceEngine") == "raw") or (f_data.get("sourceEngine") == "raw")
+
+                            if is_raw_req and HAS_RAW_ENGINE:
+                                raw_p = find_companion_raw_path(fname)
+                                if raw_p and raw_p.exists():
+                                    try:
+                                        raw_bytes = develop_raw_image(raw_p, half_size=False)
+                                        im = Image.open(io.BytesIO(raw_bytes)).convert("RGB")
+                                    except Exception as raw_err:
+                                        print(f"RAW develop error for {fname}, falling back to JPEG: {raw_err}")
+
+                            if im is None:
+                                with Image.open(src) as orig_im:
+                                    im = orig_im.convert("RGB")
+
+                            if f_data and f_data.get("rotation"):
+                                im = im.rotate(-f_data["rotation"], expand=True)
 
                                 im_w, im_h = im.size
                                 scale = max(box_w / im_w, box_h / im_h)

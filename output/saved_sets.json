@@ -842,5 +842,358 @@
       }
     ],
     "exported": true
+  },
+  {
+    "id": 1791735841057,
+    "name": "Triptych_CHROMATIC_orange_#1",
+    "strategy": "chromatic",
+    "group_size": 3,
+    "saved_at": "2026-10-11T16:24:01.057Z",
+    "images": [
+      {
+        "file_name": "DSC03312.JPG",
+        "dominant_hue": 34,
+        "dominant_saturation": 0.204,
+        "dominant_value": 0.404,
+        "mean_hue": 72.59,
+        "mean_saturation": 0.354,
+        "mean_brightness": 0.486,
+        "dominant_rgb": [
+          103.1,
+          94.2,
+          82.1
+        ],
+        "is_monochrome": false,
+        "color_bucket": "orange",
+        "color_sort_key": 34,
+        "aspect_ratio": 1.5015,
+        "orientation": "horizontal",
+        "shape_sublabel": "horizontal",
+        "edge_density": 0.0256,
+        "num_contours": 29,
+        "num_significant_contours": 0,
+        "circularity": 0,
+        "solidity": 0,
+        "shape_complexity": 5.46,
+        "shape_category": "moderate / structured",
+        "scene_tags": [],
+        "f_number": 4.5,
+        "focal_length": 55,
+        "iso": 2500,
+        "exposure_time": "1/160",
+        "date_taken": "2026-07-29",
+        "time_taken": "20:44:59",
+        "hour_taken": 20,
+        "year_month": "2026-07",
+        "full_path": "C:\\Users\\cromero\\Desktop\\test RAW\\DSC03312.JPG",
+        "thumbnail_path": "thumbnails/DSC03312.JPG",
+        "tags": [
+          "horizontal",
+          "orange",
+          "test"
+        ],
+        "book_sequence_index": 484
+      },
+      {
+        "file_name": "DSC03325.JPG",
+        "dominant_hue": 34,
+        "dominant_saturation": 0.043,
+        "dominant_value": 0.612,
+        "mean_hue": 90.93,
+        "mean_saturation": 0.151,
+        "mean_brightness": 0.486,
+        "dominant_rgb": [
+          156.5,
+          154,
+          149.6
+        ],
+        "is_monochrome": false,
+        "color_bucket": "orange",
+        "color_sort_key": 34,
+        "aspect_ratio": 0.666,
+        "orientation": "vertical",
+        "shape_sublabel": "vertical",
+        "edge_density": 0.0925,
+        "num_contours": 109,
+        "num_significant_contours": 1,
+        "circularity": 0.845,
+        "solidity": 0.962,
+        "shape_complexity": 20.15,
+        "shape_category": "dense / intricate",
+        "scene_tags": [
+          "abstract",
+          "architecture",
+          "urban"
+        ],
+        "f_number": 5,
+        "focal_length": 30,
+        "iso": 1600,
+        "exposure_time": "1/160",
+        "date_taken": "2026-08-02",
+        "time_taken": "15:09:20",
+        "hour_taken": 15,
+        "year_month": "2026-08",
+        "full_path": "C:\\Users\\cromero\\Desktop\\test RAW\\DSC03325.JPG",
+        "thumbnail_path": "thumbnails/DSC03325.JPG",
+        "tags": [
+          "abstract",
+          "architecture",
+          "orange",
+          "test",
+          "urban",
+          "vertical"
+        ],
+        "book_sequence_index": 486,
+        "colorConfig": {
+          "sourceEngine": "raw",
+          "brightness": 100,
+          "contrast": 100,
+          "saturation": 100,
+          "warmth": 0,
+          "tint": 0,
+          "gamma": 1,
+          "curves": {
+            "master": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 0.25,
+                "y": 0.25
+              },
+              {
+                "x": 0.305,
+                "y": 0.7503645833333333
+              },
+              {
+                "x": 0.75,
+                "y": 0.75
+              },
+              {
+                "x": 1,
+                "y": 1
+              }
+            ],
+            "red": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 0.25,
+                "y": 0.25
+              },
+              {
+                "x": 0.5,
+                "y": 0.5
+              },
+              {
+                "x": 0.75,
+                "y": 0.75
+              },
+              {
+                "x": 1,
+                "y": 1
+              }
+            ],
+            "green": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 0.25,
+                "y": 0.25
+              },
+              {
+                "x": 0.5,
+                "y": 0.5
+              },
+              {
+                "x": 0.75,
+                "y": 0.75
+              },
+              {
+                "x": 1,
+                "y": 1
+              }
+            ],
+            "blue": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 0.25,
+                "y": 0.25
+              },
+              {
+                "x": 0.5,
+                "y": 0.5
+              },
+              {
+                "x": 0.75,
+                "y": 0.75
+              },
+              {
+                "x": 1,
+                "y": 1
+              }
+            ]
+          },
+          "filterId": "wall_curve_filter_1"
+        },
+        "sourceEngine": "raw"
+      },
+      {
+        "file_name": "DSC03323.JPG",
+        "dominant_hue": 40,
+        "dominant_saturation": 0.216,
+        "dominant_value": 0.11,
+        "mean_hue": 111.51,
+        "mean_saturation": 0.225,
+        "mean_brightness": 0.282,
+        "dominant_rgb": [
+          28.1,
+          26.3,
+          22.2
+        ],
+        "is_monochrome": false,
+        "color_bucket": "orange",
+        "color_sort_key": 40,
+        "aspect_ratio": 1.5015,
+        "orientation": "horizontal",
+        "shape_sublabel": "horizontal",
+        "edge_density": 0.0421,
+        "num_contours": 56,
+        "num_significant_contours": 0,
+        "circularity": 0,
+        "solidity": 0,
+        "shape_complexity": 9.81,
+        "shape_category": "moderate / structured",
+        "scene_tags": [
+          "nature"
+        ],
+        "f_number": 8,
+        "focal_length": 41,
+        "iso": 51200,
+        "exposure_time": "1/160",
+        "date_taken": "2026-08-02",
+        "time_taken": "15:03:52",
+        "hour_taken": 15,
+        "year_month": "2026-08",
+        "full_path": "C:\\Users\\cromero\\Desktop\\test RAW\\DSC03323.JPG",
+        "thumbnail_path": "thumbnails/DSC03323.JPG",
+        "tags": [
+          "horizontal",
+          "nature",
+          "orange",
+          "test"
+        ],
+        "book_sequence_index": 482,
+        "colorConfig": {
+          "sourceEngine": "raw",
+          "brightness": 100,
+          "contrast": 100,
+          "saturation": 100,
+          "warmth": 0,
+          "tint": 0,
+          "gamma": 1,
+          "curves": {
+            "master": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 0.25,
+                "y": 0.25
+              },
+              {
+                "x": 0.5,
+                "y": 0.5
+              },
+              {
+                "x": 0.75,
+                "y": 0.75
+              },
+              {
+                "x": 1,
+                "y": 1
+              }
+            ],
+            "red": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 0.25,
+                "y": 0.25
+              },
+              {
+                "x": 0.5,
+                "y": 0.5
+              },
+              {
+                "x": 0.75,
+                "y": 0.75
+              },
+              {
+                "x": 1,
+                "y": 1
+              }
+            ],
+            "green": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 0.25,
+                "y": 0.25
+              },
+              {
+                "x": 0.5,
+                "y": 0.5
+              },
+              {
+                "x": 0.75,
+                "y": 0.75
+              },
+              {
+                "x": 1,
+                "y": 1
+              }
+            ],
+            "blue": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 0.25,
+                "y": 0.25
+              },
+              {
+                "x": 0.5,
+                "y": 0.5
+              },
+              {
+                "x": 0.75,
+                "y": 0.75
+              },
+              {
+                "x": 1,
+                "y": 1
+              }
+            ]
+          },
+          "filterId": "wall_curve_filter_2"
+        },
+        "sourceEngine": "raw"
+      }
+    ]
   }
 ]

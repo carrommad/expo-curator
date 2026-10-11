@@ -6,6 +6,7 @@ let activeCurveDragPoint = null;
 
 function getDefaultColorConfig() {
   return {
+    sourceEngine: "jpeg",
     brightness: 100,
     contrast: 100,
     saturation: 100,
@@ -302,9 +303,8 @@ let currentActivePhotoFileName = "";
 let currentActiveSourceEngine = "jpeg"; // 'jpeg' or 'raw'
 let activePhotoRawMetadata = null;
 
-async function checkAndConfigureRawEngine(fileName) {
+async function checkAndConfigureRawEngine(fileName, configuredEngine = "jpeg") {
   const container = document.getElementById("rawEngineSwitchContainer");
-  const rawBadge = document.getElementById("rawFileBadge");
   const btnJpeg = document.getElementById("btnSourceJpeg");
   const btnRaw = document.getElementById("btnSourceRaw");
 
@@ -314,12 +314,10 @@ async function checkAndConfigureRawEngine(fileName) {
 
   container.style.display = "none";
   if (btnJpeg) {
-    btnJpeg.style.background = "var(--accent-primary)";
-    btnJpeg.style.color = "#fff";
+    btnJpeg.classList.add("active");
   }
   if (btnRaw) {
-    btnRaw.style.background = "transparent";
-    btnRaw.style.color = "var(--text-secondary)";
+    btnRaw.classList.remove("active");
     btnRaw.textContent = "RAW";
   }
 
@@ -329,9 +327,9 @@ async function checkAndConfigureRawEngine(fileName) {
       const data = await res.json();
       if (data.has_raw) {
         activePhotoRawMetadata = data;
-        container.style.display = "inline-flex";
-        if (rawBadge) {
-          rawBadge.textContent = `${data.raw_file_name} (${data.size_mb} MB)`;
+        container.style.display = "flex";
+        if (configuredEngine === "raw") {
+          switchToneSourceEngine("raw");
         }
       }
     }
@@ -340,28 +338,35 @@ async function checkAndConfigureRawEngine(fileName) {
   }
 }
 
+let currentActivePhotoBaseLabel = "";
+
 async function switchToneSourceEngine(engine) {
-  if (currentActiveSourceEngine === engine) return;
+  if (currentActiveSourceEngine === engine && document.getElementById("curveModalPreviewImg")?.src.includes("raw_preview")) return;
   const btnJpeg = document.getElementById("btnSourceJpeg");
   const btnRaw = document.getElementById("btnSourceRaw");
   const previewImg = document.getElementById("curveModalPreviewImg");
+  const labelEl = document.getElementById("colorCurvesPhotoLabel");
   if (!previewImg) return;
 
   if (engine === "raw" && activePhotoRawMetadata && activePhotoRawMetadata.raw_engine_available === false) {
-    alert("This photo has a companion RAW file, but the native RAW engine is not included in this lightweight edition.\n\nPlease launch Curator-RAW.exe to develop RAW files.");
+    alert("RAW engine could not be initialized for this companion RAW file.");
     return;
   }
 
   currentActiveSourceEngine = engine;
+  const item = getActiveColorItem();
+  if (item) {
+    if (item.colorConfig) item.colorConfig.sourceEngine = engine;
+    item.sourceEngine = engine;
+  }
+
   if (engine === "raw") {
     if (btnRaw) {
-      btnRaw.style.background = "var(--accent-primary)";
-      btnRaw.style.color = "#fff";
+      btnRaw.classList.add("active");
       btnRaw.textContent = "⏳ Developing...";
     }
     if (btnJpeg) {
-      btnJpeg.style.background = "transparent";
-      btnJpeg.style.color = "var(--text-secondary)";
+      btnJpeg.classList.remove("active");
     }
 
     // Request high-dynamic range RAW develop
@@ -370,6 +375,9 @@ async function switchToneSourceEngine(engine) {
     tempImg.onload = () => {
       previewImg.src = rawUrl;
       if (btnRaw) btnRaw.textContent = "RAW";
+      if (labelEl && activePhotoRawMetadata && activePhotoRawMetadata.raw_file_name) {
+        labelEl.textContent = currentActivePhotoBaseLabel.replace(currentActivePhotoFileName, activePhotoRawMetadata.raw_file_name);
+      }
       computeImageHistogram(previewImg);
       applyCurrentColorToPreview();
     };
@@ -380,13 +388,14 @@ async function switchToneSourceEngine(engine) {
     tempImg.src = rawUrl;
   } else {
     if (btnJpeg) {
-      btnJpeg.style.background = "var(--accent-primary)";
-      btnJpeg.style.color = "#fff";
+      btnJpeg.classList.add("active");
     }
     if (btnRaw) {
-      btnRaw.style.background = "transparent";
-      btnRaw.style.color = "var(--text-secondary)";
+      btnRaw.classList.remove("active");
       btnRaw.textContent = "RAW";
+    }
+    if (labelEl) {
+      labelEl.textContent = currentActivePhotoBaseLabel;
     }
     previewImg.src = `/image/${encodeURIComponent(currentActivePhotoFileName)}`;
     computeImageHistogram(previewImg);
@@ -396,12 +405,14 @@ async function switchToneSourceEngine(engine) {
 
 function setupAndShowColorCurvesModal(label, fileName, colorConfig) {
   currentActivePhotoFileName = fileName;
+  currentActivePhotoBaseLabel = label;
   document.getElementById("colorCurvesPhotoLabel").textContent = label;
   const previewImg = document.getElementById("curveModalPreviewImg");
   previewImg.src = `/image/${encodeURIComponent(fileName)}`;
 
-  // Check if companion RAW camera file exists
-  checkAndConfigureRawEngine(fileName);
+  // Check if companion RAW camera file exists and restore sticky preference
+  const targetEngine = (colorConfig && colorConfig.sourceEngine) || "jpeg";
+  checkAndConfigureRawEngine(fileName, targetEngine);
 
   // Compute luminance and color distribution histogram
   const triggerHist = () => {

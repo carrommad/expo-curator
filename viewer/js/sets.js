@@ -216,9 +216,14 @@ function renderSetsUI() {
               <option value="mini" ${slotFilter.collection === 'mini' ? 'selected' : ''}>Mini</option>
             </select>
             <select class="slot-select slot-sublabel-select" 
-              title="Slot Label criteria (shape, color, scene)" 
+              title="Slot Label criteria (camera, shape, color, scene)" 
               onchange="updateSlotFilter(${setIndex}, ${imgIdx}, 'subLabel', this.value)">
               <option value="all" ${slotFilter.subLabel === 'all' ? 'selected' : ''}>All Labels</option>
+              <optgroup label="Camera">
+                <option value="sony" ${slotFilter.subLabel === 'sony' ? 'selected' : ''}>Sony</option>
+                <option value="panasonic" ${slotFilter.subLabel === 'panasonic' ? 'selected' : ''}>Panasonic</option>
+                <option value="analog" ${slotFilter.subLabel === 'analog' ? 'selected' : ''}>Analog</option>
+              </optgroup>
               <optgroup label="Shape">
                 <option value="horizontal" ${slotFilter.subLabel === 'horizontal' ? 'selected' : ''}>Horizontal</option>
                 <option value="vertical" ${slotFilter.subLabel === 'vertical' ? 'selected' : ''}>Vertical</option>
@@ -334,7 +339,7 @@ function renderSavedSetsUI() {
     const headerHtml = `
       <div class="set-header">
         <div class="set-title-wrap">
-          <input type="text" value="${set.name}" class="editorial-title-input" style="font-size:1.1rem;border-bottom-style:dashed;" onchange="renameSavedSet(${sIdx}, this.value)" />
+          <input type="text" value="${set.name}" class="editorial-title-input" style="font-size:1.1rem;border-bottom-style:dashed;width:${Math.max(16, (set.name || '').length + 3)}ch;" oninput="this.style.width = Math.max(16, this.value.length + 3) + 'ch'" onchange="renameSavedSet(${sIdx}, this.value)" />
           <span class="set-tag">${set.strategy.toUpperCase()}</span>
           <span style="font-size:0.75rem;color:var(--text-muted);">${new Date(set.saved_at).toLocaleDateString()}</span>
         </div>
@@ -362,9 +367,16 @@ function renderSavedSetsUI() {
     set.images.forEach((img, imgIdx) => {
       const rgb = img.dominant_rgb ? `rgb(${img.dominant_rgb.join(',')})` : '#666';
       const rot = img.rotation || 0;
+      if (img.colorConfig && typeof updateSvgCurveFilterById === 'function') {
+        const filterId = `saved_set_filter_${sIdx}_${imgIdx}`;
+        updateSvgCurveFilterById(filterId, img.colorConfig);
+      }
+      const filterCss = (typeof getColorFilterCss === 'function' && img.colorConfig) ? getColorFilterCss(img.colorConfig) : 'none';
+      const isRaw = (img.sourceEngine === 'raw') || (img.colorConfig && img.colorConfig.sourceEngine === 'raw');
+      const imgSrc = isRaw ? `/api/raw_preview/${encodeURIComponent(img.file_name)}?half=1` : `/image/${encodeURIComponent(img.file_name)}`;
       photosHtml += `
         <div class="photo-cell">
-          <img src="/image/${encodeURIComponent(img.file_name)}" alt="${img.file_name}" onclick="openModal('${img.file_name}')" style="transform: rotate(${rot}deg);" />
+          <img src="${imgSrc}" alt="${img.file_name}" onclick="openModal('${img.file_name}')" style="transform: rotate(${rot}deg); filter: ${filterCss};" />
           <div class="photo-badge-row">
             <div class="color-dot" style="background-color: ${rgb};"></div>
             ${renderStarRatingWidget(img.file_name, img.rating || 0)}

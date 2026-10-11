@@ -93,12 +93,12 @@ function initInitialCanvases() {
   generateNewFullBookletSet();
 }
 
-// Generate canvases from existing savedSets
+// Generate canvases from existing savedSets (newest set first)
 function generateNewFullBookletSet() {
   activeCanvases = [];
 
   if (savedSets && savedSets.length > 0) {
-    savedSets.forEach((set, sIdx) => {
+    savedSets.slice().reverse().forEach((set, sIdx) => {
       const pCount = (set.images || []).length;
       const defaultLayout = pCount === 5 ? "penta-magazine" : "triptych-classic";
       const canvasId = "canvas_" + (sIdx + 1) + "_" + Date.now();
@@ -143,7 +143,8 @@ function addNewBlankCanvas() {
   let chosenSet = null;
 
   if (savedSets && savedSets.length > 0) {
-    chosenSet = savedSets[(nextIdx - 1) % savedSets.length];
+    const reversedSets = savedSets.slice().reverse();
+    chosenSet = reversedSets[(nextIdx - 1) % reversedSets.length];
   }
 
   const imgs = chosenSet
@@ -485,6 +486,11 @@ function renderCanvasesUI() {
       const cropCenterY = fData.cropCenterY !== undefined ? fData.cropCenterY : (fData.objPosY !== undefined ? fData.objPosY : 50);
       const transformStyle = `transform: rotate(${rot}deg) scale(${zoom}); transform-origin: ${cropCenterX}% ${cropCenterY}%; filter: ${filterCss}; object-position: ${cropCenterX}% ${cropCenterY}%; pointer-events: none;`;
 
+      const isRawEngine = (fData.colorConfig && fData.colorConfig.sourceEngine === "raw") || (fData.sourceEngine === "raw");
+      const canvasPhotoSrc = isRawEngine 
+        ? `/api/raw_preview/${encodeURIComponent(imgFileName)}?half=1` 
+        : `/image/${encodeURIComponent(imgFileName)}?v=rot1`;
+
       return `
         <div class="masked-img-box ${maskClass} ${customClass}" 
              style="${heightStyle}position:relative;cursor:pointer;" 
@@ -493,7 +499,7 @@ function renderCanvasesUI() {
              ondblclick="openCropModalForCanvasPhoto(${idx}, ${imgPosIdx})"
              title="Double-click to open Crop & Framing Viewer">
           <img 
-            src="/image/${encodeURIComponent(imgFileName)}?v=rot1" 
+            src="${canvasPhotoSrc}" 
             alt="${imgFileName}" 
             class="draggable-frame"
             style="${transformStyle}" 

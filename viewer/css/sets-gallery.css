@@ -25,6 +25,20 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.set-title-wrap .editorial-title-input {
+  min-width: 140px;
+  max-width: 100%;
+  width: auto;
+  field-sizing: content;
+  border-bottom: 1.5px dashed rgba(255, 255, 255, 0.4);
+  font-family: inherit;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 2px 4px;
 }
 
 .set-tag {

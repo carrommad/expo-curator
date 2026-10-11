@@ -199,7 +199,8 @@ function populateDynamicTagDropdowns() {
   const excludedSubLabels = new Set([
     "vertical", "horizontal", "panoramic", "square", "portrait", "landscape",
     "red", "orange", "yellow", "green", "blue", "purple", "monochrome",
-    "abstract", "architecture", "lowlight", "nature", "urban", "high_detail", "minimalist"
+    "abstract", "architecture", "lowlight", "nature", "urban", "high_detail", "minimalist",
+    "sony", "panasonic", "analog"
   ]);
 
   const tagFrequency = {};

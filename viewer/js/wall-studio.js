@@ -512,14 +512,22 @@ function renderWallBoard() {
 
     // Constrain crop to frame bounds
     clampCropItem(item);
+    if (item.colorConfig && typeof updateSvgCurveFilter === 'function') {
+      updateSvgCurveFilter(idx, item.colorConfig);
+    }
     const filterStyle = getColorFilterCss(item.colorConfig);
     const base = getWallImgBaseDims(item);
     const imgTransform = `position:absolute; left:${base.left}px; top:${base.top}px; width:${base.w}px; height:${base.h}px; max-width:none; object-fit:fill; transform: translate(${item.cropX}px, ${item.cropY}px) rotate(${rot}deg) scale(${zoom}); filter: ${filterStyle};`;
 
+    const isRawEngine = (item.sourceEngine === "raw") || (item.colorConfig && item.colorConfig.sourceEngine === "raw");
+    const photoSrc = isRawEngine 
+      ? `/api/raw_preview/${encodeURIComponent(item.file_name)}?half=1` 
+      : `/image/${encodeURIComponent(item.file_name)}?v=rot1`;
+
     node.innerHTML = `
       <div class="wall-photo-inner ${maskClass}">
         <img 
-          src="/image/${encodeURIComponent(item.file_name)}?v=rot1" 
+          src="${photoSrc}" 
           alt="${item.file_name}" 
           class="wall-draggable-crop"
           style="${imgTransform}" 
@@ -830,6 +838,43 @@ async function saveExhibitionWall() {
     savedWalls.push(JSON.parse(JSON.stringify(activeWallConfig)));
   }
 
+  // Synchronize color modifications back to the corresponding Saved Set
+  const matchingSet = (typeof savedSets !== 'undefined') ? savedSets.find(s => s.name === activeWallConfig.setName) : null;
+  if (matchingSet && Array.isArray(matchingSet.images)) {
+    activeWallConfig.items.forEach(wItem => {
+      const sImg = matchingSet.images.find(img => (typeof img === 'object' ? img.file_name : img) === wItem.file_name);
+      if (sImg && typeof sImg === 'object') {
+        if (wItem.colorConfig) sImg.colorConfig = JSON.parse(JSON.stringify(wItem.colorConfig));
+        if (wItem.sourceEngine) sImg.sourceEngine = wItem.sourceEngine;
+      }
+    });
+    fetch("/api/saved_sets", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(savedSets, null, 2)
+    }).catch(e => console.error("Could not sync saved sets:", e));
+    if (typeof renderSavedSetsUI === 'function') renderSavedSetsUI();
+  }
+
+  // Also synchronize colorConfig into matching activeCanvases
+  if (typeof activeCanvases !== 'undefined' && Array.isArray(activeCanvases)) {
+    activeCanvases.forEach(canvas => {
+      if (canvas.sourceSetName === activeWallConfig.setName || canvas.title === activeWallConfig.setName) {
+        if (!canvas.framing) canvas.framing = {};
+        (canvas.images || []).forEach((cImg, cIdx) => {
+          const wItem = activeWallConfig.items.find(i => i.file_name === cImg);
+          if (wItem && wItem.colorConfig) {
+            const fKey = `img_${cIdx}`;
+            if (!canvas.framing[fKey]) canvas.framing[fKey] = { x: 0, y: 0, scale: 1.0, rotation: 0 };
+            canvas.framing[fKey].colorConfig = JSON.parse(JSON.stringify(wItem.colorConfig));
+            if (wItem.sourceEngine) canvas.framing[fKey].sourceEngine = wItem.sourceEngine;
+          }
+        });
+      }
+    });
+    if (typeof renderCanvasesUI === 'function') renderCanvasesUI();
+  }
+
   try {
     const res = await fetch("/api/saved_exhibition_walls", {
       method: "POST",
@@ -838,6 +883,7 @@ async function saveExhibitionWall() {
     });
     const data = await res.json();
     alert(`Exhibition Wall arrangement saved successfully for "${activeWallConfig.setName}"! Synchronized to disk.`);
+    closeWallModal();
   } catch (err) {
     alert("Error saving exhibition wall: " + err);
   }

@@ -61,8 +61,8 @@ def build_app(app_name: str, entry_script: Path, mode: str = "onefile") -> None:
         str(SRC_DIR),
     ])
 
-    if app_name == "Curator-RAW":
-        # Curator-RAW: Web UI server, PDF generation, Pillow, and Native 14-bit RAW Engine
+    if app_name == "Curator":
+        # Curator: Web UI server, PDF generation, Pillow, and Native 14-bit RAW Engine (rawpy)
         cmd.extend([
             "--add-data",
             f"{VIEWER_DIR};viewer",
@@ -82,38 +82,6 @@ def build_app(app_name: str, entry_script: Path, mode: str = "onefile") -> None:
             "expo.curator",
             "--hidden-import",
             "expo.curator.viewer",
-            "--exclude-module",
-            "cv2",
-            "--exclude-module",
-            "sklearn",
-            "--exclude-module",
-            "scipy",
-            "--exclude-module",
-            "pandas",
-            "--exclude-module",
-            "matplotlib",
-        ])
-    elif app_name == "Curator":
-        # Curator: Ultra-lightweight standard edition (~28MB, without heavy rawpy)
-        cmd.extend([
-            "--add-data",
-            f"{VIEWER_DIR};viewer",
-            "--collect-all",
-            "PIL",
-            "--collect-all",
-            "reportlab",
-            "--hidden-import",
-            "expo",
-            "--hidden-import",
-            "expo.shared",
-            "--hidden-import",
-            "expo.shared.paths",
-            "--hidden-import",
-            "expo.curator",
-            "--hidden-import",
-            "expo.curator.viewer",
-            "--exclude-module",
-            "rawpy",
             "--exclude-module",
             "cv2",
             "--exclude-module",
@@ -180,9 +148,9 @@ def main():
     )
     parser.add_argument(
         "--app",
-        choices=["all", "curator", "curator-raw", "importer", "both"],
+        choices=["all", "curator", "importer", "both"],
         default="all",
-        help="Which app to build: 'curator' (standard), 'curator-raw' (with rawpy), 'importer', or 'all'",
+        help="Which app to build: 'curator' (with RAW engine), 'importer', or 'all'",
     )
     args = parser.parse_args()
 
@@ -194,8 +162,6 @@ def main():
     for mode in modes:
         if args.app in ("all", "both", "curator"):
             build_app("Curator", curator_entry, mode=mode)
-        if args.app in ("all", "curator-raw"):
-            build_app("Curator-RAW", curator_entry, mode=mode)
         if args.app in ("all", "both", "importer"):
             build_app("Importer", importer_entry, mode=mode)
 

@@ -116,10 +116,15 @@ function renderSavedCanvasesUI() {
       const cropCenterY = fData.cropCenterY !== undefined ? fData.cropCenterY : (fData.objPosY !== undefined ? fData.objPosY : 50);
       const transformStyle = `transform: rotate(${rot}deg) scale(${safeScale}); transform-origin: ${cropCenterX}% ${cropCenterY}%; filter: ${filterCss}; object-position: ${cropCenterX}% ${cropCenterY}%;`;
 
+      const isRawEngine = (fData.colorConfig && fData.colorConfig.sourceEngine === "raw") || (fData.sourceEngine === "raw");
+      const canvasPhotoSrc = isRawEngine 
+        ? `/api/raw_preview/${encodeURIComponent(imgFileName)}?half=1` 
+        : `/image/${encodeURIComponent(imgFileName)}?v=rot1`;
+
       return `
         <div class="masked-img-box ${maskClass} ${customClass}" style="height:${customHeight};position:relative;">
           <img 
-            src="/image/${encodeURIComponent(imgFileName)}?v=rot1" 
+            src="${canvasPhotoSrc}" 
             alt="${imgFileName}" 
             class="draggable-frame"
             style="${transformStyle}" 

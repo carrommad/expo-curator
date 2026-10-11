@@ -168,6 +168,11 @@
               <label for="setFilterSubLabel">Label Filter:</label>
               <select id="setFilterSubLabel" onchange="generateSets()">
                 <option value="all">All Labels</option>
+                <optgroup label="Camera">
+                  <option value="sony">Sony</option>
+                  <option value="panasonic">Panasonic</option>
+                  <option value="analog">Analog</option>
+                </optgroup>
                 <optgroup label="Shape">
                   <option value="horizontal">Horizontal</option>
                   <option value="vertical">Vertical</option>
@@ -190,11 +195,6 @@
                   <option value="nature">Nature</option>
                   <option value="lowlight">Lowlight</option>
                   <option value="abstract">Abstract</option>
-                </optgroup>
-                <optgroup label="Camera">
-                  <option value="sony">Sony</option>
-                  <option value="panasonic">Panasonic</option>
-                  <option value="analog">Analog</option>
                 </optgroup>
               </select>
             </div>
@@ -422,6 +422,11 @@
               <label for="galleryShapeFilter">Label Filter:</label>
               <select id="galleryShapeFilter" onchange="filterGallery()">
                 <option value="all">All Labels</option>
+                <optgroup label="Camera">
+                  <option value="sony">Sony</option>
+                  <option value="panasonic">Panasonic</option>
+                  <option value="analog">Analog</option>
+                </optgroup>
                 <optgroup label="Shape">
                   <option value="horizontal">Horizontal</option>
                   <option value="vertical">Vertical</option>
@@ -444,11 +449,6 @@
                   <option value="nature">Nature</option>
                   <option value="lowlight">Lowlight</option>
                   <option value="abstract">Abstract</option>
-                </optgroup>
-                <optgroup label="Camera">
-                  <option value="sony">Sony</option>
-                  <option value="panasonic">Panasonic</option>
-                  <option value="analog">Analog</option>
                 </optgroup>
               </select>
             </div>
@@ -630,12 +630,6 @@
           </h2>
           <span id="colorCurvesPhotoLabel"
             style="font-size:0.8rem;color:var(--accent-primary);font-weight:700;">PHOTO</span>
-          <!-- Source Engine Switcher: JPEG vs Companion RAW -->
-          <div id="rawEngineSwitchContainer" style="display:none;align-items:center;margin-left:0.5rem;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:6px;padding:2px;">
-            <button id="btnSourceJpeg" class="btn btn-sm btn-source-active" onclick="switchToneSourceEngine('jpeg')" style="font-size:0.75rem;padding:3px 8px;border-radius:4px;font-weight:700;cursor:pointer;">JPEG</button>
-            <button id="btnSourceRaw" class="btn btn-sm" onclick="switchToneSourceEngine('raw')" style="font-size:0.75rem;padding:3px 8px;border-radius:4px;font-weight:700;cursor:pointer;color:var(--text-secondary);background:transparent;border:none;">RAW</button>
-            <span id="rawFileBadge" style="font-size:0.7rem;color:var(--accent-primary);margin:0 6px;font-family:monospace;"></span>
-          </div>
         </div>
         <div style="display:flex;align-items:center;gap:0.75rem;">
           <button class="modal-close-btn" onclick="closeColorCurvesModal()">&times;</button>
@@ -664,6 +658,12 @@
               title="Apply adjustments and close">
               ✓ Apply & Close
             </button>
+          </div>
+
+          <!-- Source Engine Switcher: JPEG vs Companion RAW -->
+          <div id="rawEngineSwitchContainer" style="display:none;margin-bottom:0.75rem;background:rgba(0,0,0,0.4);border-radius:6px;padding:3px;gap:4px;">
+            <button id="btnSourceJpeg" class="curve-source-btn active" onclick="switchToneSourceEngine('jpeg')">JPEG</button>
+            <button id="btnSourceRaw" class="curve-source-btn" onclick="switchToneSourceEngine('raw')">RAW</button>
           </div>
 
           <!-- Channel Selector -->
