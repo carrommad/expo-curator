@@ -1,6 +1,8 @@
 # 3-Star Picture Rating System & Standalone Root Executables (v3.2)
 > **Target:** c:/Users/cromero/Desktop/expo (branch: v3-standalone-executable, tag: 3.2)
 
+- 2026-10-11T16:13:00+02:00: Fixed Gallery Tag Filter dropdown to display total count in `All Tags (N)` dynamically matching Museum sets in [state.js](file:///c:/Users/cromero/Desktop/expo/viewer/js/state.js), recompiled standalone `Curator.exe` via `--app curator`, and refreshed root binary. Status: Done.
+
 - 2026-10-11T16:09:00+02:00: Reorganized Photo Gallery toolbar: search input on left; compressed controls on right (`Curatorial Strategy:` sequence/rating/hue/shape/brightness sort dropdown, `Tag Filter:`, full `Label Filter:` with shape/color/subject optgroups, and pure 3-star rating threshold widget without text prefix); updated filter matching in [gallery.js](file:///c:/Users/cromero/Desktop/expo/viewer/js/gallery.js); recompiled and deployed latest [Curator.exe](file:///c:/Users/cromero/Desktop/expo/Curator.exe) and [Importer.exe](file:///c:/Users/cromero/Desktop/expo/Importer.exe) to root. Status: Done.
 
 - 2026-10-11T15:56:00+02:00: Replaced rating filter pills with single 3-star threshold widget (no text labels, identical look to card rating widget): none=all pictures, 1★=rated 1-3, 2★=rated 2-3, 3★=rated 3 only; click active to unselect; in both Museum Sets & Gallery; recompiled and deployed latest [Curator.exe](file:///c:/Users/cromero/Desktop/expo/Curator.exe) and [Importer.exe](file:///c:/Users/cromero/Desktop/expo/Importer.exe) to root. Status: Done.

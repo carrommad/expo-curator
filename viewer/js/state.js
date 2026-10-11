@@ -234,7 +234,7 @@ function populateDynamicTagDropdowns() {
   const galleryTagFilter = document.getElementById("galleryTagFilter");
   if (galleryTagFilter) {
     const currentVal = galleryTagFilter.value || "all";
-    let html = `<option value="all">All Tags</option>`;
+    let html = `<option value="all">All Tags (${catalogData.length})</option>`;
     sortedTags.forEach(tag => {
       const label = tag.replace(/_/g, " ");
       const count = tagFrequency[tag];
