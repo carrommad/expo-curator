@@ -176,6 +176,9 @@ function renderSetsUI() {
           <span style="font-size:0.8rem;color:var(--text-muted);">Tones: ${dominantHues}</span>
         </div>
         <div style="display:flex;gap:0.6rem;align-items:center;">
+          <button class="btn-save ${isAlreadySaved ? 'saved' : ''}" style="padding:0.4rem 0.85rem;font-size:0.8rem;" onclick="toggleSaveSet(${setIndex})">
+            ${isAlreadySaved ? '✓ Saved' : '⭐ Save Set'}
+          </button>
           <button class="btn btn-ghost btn-view-large" style="padding:0.4rem 0.85rem;font-size:0.8rem;border:1px solid rgba(255,255,255,0.15);" onclick="scrollToItemInLargeView('museum', 'set_card_${setIndex}')" title="Open and inspect this set in full Large mode">
             👁️ View
           </button>
@@ -184,9 +187,6 @@ function renderSetsUI() {
           </button>
           <button class="btn btn-ghost" style="padding:0.4rem 0.85rem;font-size:0.8rem;" onclick="replaceSingleSet(${setIndex})">
             🔄 Refresh Set
-          </button>
-          <button class="btn-save ${isAlreadySaved ? 'saved' : ''}" style="padding:0.4rem 0.85rem;font-size:0.8rem;" onclick="toggleSaveSet(${setIndex})">
-            ${isAlreadySaved ? '✓ Saved' : '⭐ Save Set'}
           </button>
         </div>
       </div>
