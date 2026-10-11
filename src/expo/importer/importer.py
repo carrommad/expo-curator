@@ -540,12 +540,35 @@ def run_import_cli():
             except Exception:
                 pass
 
-    # Count total images across all selected album batches
-    all_tasks = []
+    # Load existing album catalogs to allow resume and metadata preservation
+    catalogs_by_label: dict[str, dict[str, dict]] = {}
     for folder_path, main_label in batches_to_import:
         label_key = re.sub(r"[^\w]+", "_", main_label.lower()).strip("_") or "imported_album"
+        label_cat_path = catalogs_dir / f"{label_key}.json"
+        if label_cat_path.exists():
+            try:
+                with open(label_cat_path, "r", encoding="utf-8") as f:
+                    catalogs_by_label[label_key] = {item["file_name"]: item for item in json.load(f)}
+            except Exception:
+                catalogs_by_label[label_key] = {}
+        else:
+            catalogs_by_label[label_key] = {}
+
+    # Count total images and separate already-processed vs pending tasks
+    all_tasks = []
+    skipped_count = 0
+    for folder_path, main_label in batches_to_import:
+        label_key = re.sub(r"[^\w]+", "_", main_label.lower()).strip("_") or "imported_album"
+        existing_album_dict = catalogs_by_label.get(label_key, {})
         files = [f for f in folder_path.iterdir() if f.is_file() and f.suffix.lower() in SUPPORTED_EXTENSIONS]
         for img_file in files:
+            fname = img_file.name
+            thumb_path = thumbnails_dir / fname
+            # Resume check: already present in catalog with existing thumbnail
+            if fname in existing_album_dict and thumb_path.exists():
+                skipped_count += 1
+                continue
+
             all_tasks.append({
                 "file_path": str(img_file),
                 "main_label": main_label,
@@ -554,7 +577,8 @@ def run_import_cli():
                 "folder_path": folder_path,
             })
 
-    if not all_tasks:
+    total_images_in_batches = skipped_count + len(all_tasks)
+    if total_images_in_batches == 0:
         try:
             root = tk.Tk()
             root.withdraw()
@@ -569,50 +593,8 @@ def run_import_cli():
             pass
         return
 
-    progress_dialog = ImportProgressDialog(len(all_tasks))
-    total_added = 0
-    t_start_all = time.perf_counter()
-
-    catalogs_by_label: dict[str, dict[str, dict]] = {}
-
-    for folder_path, main_label in batches_to_import:
-        label_key = re.sub(r"[^\w]+", "_", main_label.lower()).strip("_") or "imported_album"
-        label_cat_path = catalogs_dir / f"{label_key}.json"
-        if label_cat_path.exists():
-            try:
-                with open(label_cat_path, "r", encoding="utf-8") as f:
-                    catalogs_by_label[label_key] = {item["file_name"]: item for item in json.load(f)}
-            except Exception:
-                catalogs_by_label[label_key] = {}
-        else:
-            catalogs_by_label[label_key] = {}
-
-    completed_count = 0
-    with concurrent.futures.ThreadPoolExecutor(max_workers=min(12, os.cpu_count() * 2 or 4)) as executor:
-        future_to_task = {executor.submit(process_single_image_worker, task): task for task in all_tasks}
-        for future in concurrent.futures.as_completed(future_to_task):
-            task = future_to_task[future]
-            completed_count += 1
-            try:
-                result = future.result()
-                if result:
-                    l_key = task["label_key"]
-                    catalogs_by_label[l_key][result["file_name"]] = result
-                    total_added += 1
-            except Exception as e:
-                print("Worker error:", e)
-
-            elapsed = time.perf_counter() - t_start_all
-            curr_rate = completed_count / elapsed if elapsed > 0 else 0
-            fname = Path(task["file_path"]).name
-            progress_dialog.update_progress(completed_count, len(all_tasks), task["main_label"], fname, curr_rate)
-
-    # Save all updated album catalogs
-    for label_key, label_dict in catalogs_by_label.items():
-        label_cat_path = catalogs_dir / f"{label_key}.json"
-        final_list = list(label_dict.values())
-        for idx, item in enumerate(final_list):
-            item["book_sequence_index"] = idx + 1
+    def _flush_catalogs_to_disk():
+        """Helper to periodically serialize and atomically flush catalogs to disk."""
         def _json_serialize_fallback(obj):
             if isinstance(obj, np.bool_):
                 return bool(obj)
@@ -622,8 +604,78 @@ def run_import_cli():
                 return obj.tolist()
             return str(obj)
 
-        with open(label_cat_path, "w", encoding="utf-8") as f:
-            json.dump(final_list, f, indent=2, ensure_ascii=False, default=_json_serialize_fallback)
+        for l_key, l_dict in catalogs_by_label.items():
+            l_cat_path = catalogs_dir / f"{l_key}.json"
+            final_list = list(l_dict.values())
+            for idx, item in enumerate(final_list):
+                item["book_sequence_index"] = idx + 1
+            
+            # Atomic write via temp file
+            temp_path = catalogs_dir / f"{l_key}.json.tmp"
+            try:
+                with open(temp_path, "w", encoding="utf-8") as f:
+                    json.dump(final_list, f, indent=2, ensure_ascii=False, default=_json_serialize_fallback)
+                temp_path.replace(l_cat_path)
+            except Exception as e:
+                print(f"Warning: Failed to flush catalog {l_key}: {e}")
+
+    # If all items already ingested, notify and exit cleanly
+    if not all_tasks:
+        _flush_catalogs_to_disk()
+        try:
+            root = tk.Tk()
+            root.withdraw()
+            root.attributes("-topmost", True)
+            messagebox.showinfo(
+                "Expo Curator - Photo Importer",
+                f"All {skipped_count} photos across {len(batches_to_import)} album(s) are already fully imported and up to date!\n\nYou can launch Curator.exe.",
+                parent=root,
+            )
+            root.destroy()
+        except Exception:
+            pass
+        return
+
+    progress_dialog = ImportProgressDialog(len(all_tasks))
+    total_added = 0
+    t_start_all = time.perf_counter()
+    completed_count = 0
+    last_checkpoint_count = 0
+
+    # Optimal concurrency for external drives: balanced between CPU thumbnailing & USB I/O bus
+    cpu_n = os.cpu_count() or 4
+    worker_count = min(8, max(2, cpu_n))
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=worker_count) as executor:
+        future_to_task = {executor.submit(process_single_image_worker, task): task for task in all_tasks}
+        for future in concurrent.futures.as_completed(future_to_task):
+            task = future_to_task[future]
+            completed_count += 1
+            try:
+                result = future.result()
+                if result:
+                    l_key = task["label_key"]
+                    # Preserve existing rating if re-processed
+                    old_item = catalogs_by_label[l_key].get(result["file_name"])
+                    if old_item and "star_rating" in old_item:
+                        result["star_rating"] = old_item["star_rating"]
+                    catalogs_by_label[l_key][result["file_name"]] = result
+                    total_added += 1
+            except Exception as e:
+                print("Worker error:", e)
+
+            # Periodic checkpoint flushing every 250 processed images
+            if completed_count - last_checkpoint_count >= 250:
+                _flush_catalogs_to_disk()
+                last_checkpoint_count = completed_count
+
+            elapsed = time.perf_counter() - t_start_all
+            curr_rate = completed_count / elapsed if elapsed > 0 else 0
+            fname = Path(task["file_path"]).name
+            progress_dialog.update_progress(completed_count, len(all_tasks), task["main_label"], fname, curr_rate)
+
+    # Final checkpoint save of all updated catalogs
+    _flush_catalogs_to_disk()
 
     progress_dialog.close()
     total_time = time.perf_counter() - t_start_all
@@ -632,10 +684,18 @@ def run_import_cli():
         root = tk.Tk()
         root.withdraw()
         root.attributes("-topmost", True)
+        summary_msg = (
+            f"Successfully imported {total_added} new photo(s) across {len(batches_to_import)} album(s) in {total_time:.1f}s!\n"
+        )
+        if skipped_count > 0:
+            summary_msg += f"({skipped_count} existing photos were verified and skipped).\n\n"
+        else:
+            summary_msg += "\n"
+        summary_msg += "Thumbnails and metadata catalogs have been safely saved.\nYou can now launch Curator.exe."
+
         messagebox.showinfo(
             "Expo Curator - Import Complete",
-            f"Successfully processed {total_added} photos across {len(batches_to_import)} album(s) in {total_time:.1f}s!\n\n"
-            f"Thumbnails and metadata catalogs have been saved.\nYou can now launch Curator.exe.",
+            summary_msg,
             parent=root,
         )
         root.destroy()

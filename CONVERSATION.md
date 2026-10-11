@@ -1,6 +1,8 @@
 # 3-Star Picture Rating System & Standalone Root Executables (v3.2)
 > **Target:** c:/Users/cromero/Desktop/expo (branch: v3-standalone-executable, tag: 3.2)
 
+- 2026-10-11T16:32:00+02:00: Applied 200GB import resilience upgrades to [importer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/importer/importer.py): incremental resume (skips already ingested photos with existing thumbnails), periodic atomic catalog checkpoints every 250 photos, user star rating preservation, and balanced USB I/O concurrency. Recompiled and refreshed root [Importer.exe](file:///c:/Users/cromero/Desktop/expo/Importer.exe). Status: Done.
+
 - 2026-10-11T16:15:00+02:00: Moved `⭐ Save Set` / `✓ Saved` button to the far left of the card header action buttons row (before `👁️ View`) in [sets.js](file:///c:/Users/cromero/Desktop/expo/viewer/js/sets.js), recompiled `Curator.exe`, and updated root binary. Status: Done.
 
 - 2026-10-11T16:13:00+02:00: Fixed Gallery Tag Filter dropdown to display total count in `All Tags (N)` dynamically matching Museum sets in [state.js](file:///c:/Users/cromero/Desktop/expo/viewer/js/state.js), recompiled standalone `Curator.exe` via `--app curator`, and refreshed root binary. Status: Done.
