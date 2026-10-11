@@ -62,7 +62,7 @@ def build_app(app_name: str, entry_script: Path, mode: str = "onefile") -> None:
     ])
 
     if app_name == "Curator":
-        # Curator: Web UI server, PDF generation, Pillow thumbnails
+        # Curator: Web UI server, PDF generation, Pillow thumbnails, and Native RAW Engine
         cmd.extend([
             "--add-data",
             f"{VIEWER_DIR};viewer",
@@ -70,6 +70,8 @@ def build_app(app_name: str, entry_script: Path, mode: str = "onefile") -> None:
             "PIL",
             "--collect-all",
             "reportlab",
+            "--collect-all",
+            "rawpy",
             "--hidden-import",
             "expo",
             "--hidden-import",

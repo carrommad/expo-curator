@@ -298,10 +298,105 @@ function openColorCurvesModalForCanvasPhoto(canvasIdx, imgPosIdx, isSaved = fals
   setupAndShowColorCurvesModal(`${targetLabel} (${item.file_name})`, item.file_name, item.colorConfig);
 }
 
+let currentActivePhotoFileName = "";
+let currentActiveSourceEngine = "jpeg"; // 'jpeg' or 'raw'
+let activePhotoRawMetadata = null;
+
+async function checkAndConfigureRawEngine(fileName) {
+  const container = document.getElementById("rawEngineSwitchContainer");
+  const rawBadge = document.getElementById("rawFileBadge");
+  const btnJpeg = document.getElementById("btnSourceJpeg");
+  const btnRaw = document.getElementById("btnSourceRaw");
+
+  currentActiveSourceEngine = "jpeg";
+  activePhotoRawMetadata = null;
+  if (!container) return;
+
+  container.style.display = "none";
+  if (btnJpeg) {
+    btnJpeg.style.background = "var(--accent-primary)";
+    btnJpeg.style.color = "#fff";
+  }
+  if (btnRaw) {
+    btnRaw.style.background = "transparent";
+    btnRaw.style.color = "var(--text-secondary)";
+    btnRaw.textContent = "RAW (14-bit)";
+  }
+
+  try {
+    const res = await fetch(`/api/raw_info/${encodeURIComponent(fileName)}`);
+    if (res.ok) {
+      const data = await res.json();
+      if (data.has_raw) {
+        activePhotoRawMetadata = data;
+        container.style.display = "inline-flex";
+        if (rawBadge) {
+          rawBadge.textContent = `${data.raw_file_name} (${data.size_mb} MB)`;
+        }
+      }
+    }
+  } catch (e) {
+    console.debug("Could not verify RAW companion:", e);
+  }
+}
+
+async function switchToneSourceEngine(engine) {
+  if (currentActiveSourceEngine === engine) return;
+  const btnJpeg = document.getElementById("btnSourceJpeg");
+  const btnRaw = document.getElementById("btnSourceRaw");
+  const previewImg = document.getElementById("curveModalPreviewImg");
+  if (!previewImg) return;
+
+  currentActiveSourceEngine = engine;
+  if (engine === "raw") {
+    if (btnRaw) {
+      btnRaw.style.background = "var(--accent-primary)";
+      btnRaw.style.color = "#fff";
+      btnRaw.textContent = "⏳ Developing RAW...";
+    }
+    if (btnJpeg) {
+      btnJpeg.style.background = "transparent";
+      btnJpeg.style.color = "var(--text-secondary)";
+    }
+
+    // Request high-dynamic range RAW develop
+    const rawUrl = `/api/raw_preview/${encodeURIComponent(currentActivePhotoFileName)}?half=1`;
+    const tempImg = new Image();
+    tempImg.onload = () => {
+      previewImg.src = rawUrl;
+      if (btnRaw) btnRaw.textContent = "RAW (14-bit Active)";
+      computeImageHistogram(previewImg);
+      applyCurrentColorToPreview();
+    };
+    tempImg.onerror = () => {
+      alert("Failed to decode companion RAW file.");
+      switchToneSourceEngine("jpeg");
+    };
+    tempImg.src = rawUrl;
+  } else {
+    if (btnJpeg) {
+      btnJpeg.style.background = "var(--accent-primary)";
+      btnJpeg.style.color = "#fff";
+    }
+    if (btnRaw) {
+      btnRaw.style.background = "transparent";
+      btnRaw.style.color = "var(--text-secondary)";
+      btnRaw.textContent = "RAW (14-bit)";
+    }
+    previewImg.src = `/image/${encodeURIComponent(currentActivePhotoFileName)}`;
+    computeImageHistogram(previewImg);
+    applyCurrentColorToPreview();
+  }
+}
+
 function setupAndShowColorCurvesModal(label, fileName, colorConfig) {
+  currentActivePhotoFileName = fileName;
   document.getElementById("colorCurvesPhotoLabel").textContent = label;
   const previewImg = document.getElementById("curveModalPreviewImg");
   previewImg.src = `/image/${encodeURIComponent(fileName)}`;
+
+  // Check if companion RAW camera file exists
+  checkAndConfigureRawEngine(fileName);
 
   // Compute luminance and color distribution histogram
   const triggerHist = () => {

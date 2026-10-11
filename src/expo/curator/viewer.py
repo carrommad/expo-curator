@@ -152,15 +152,95 @@ def find_original_image_path(filename: str, catalog: list[dict] | None = None) -
                 _PATH_INDEX[filename] = Path(fp)
                 return Path(fp)
 
+RAW_EXTENSIONS = [".arw", ".cr2", ".cr3", ".nef", ".dng", ".raf", ".rw2", ".orf", ".pef", ".srw"]
+_RAW_PATH_INDEX: dict[str, Path | None] = {}
+
+
+def find_companion_raw_path(filename: str, catalog: list[dict] | None = None) -> Path | None:
+    """Find companion RAW image file on disk matching base name."""
+    global _RAW_PATH_INDEX
+    if filename in _RAW_PATH_INDEX:
+        p = _RAW_PATH_INDEX[filename]
+        if p and p.exists():
+            return p
+        elif p is not None:
+            _RAW_PATH_INDEX.pop(filename, None)
+
+    stem = Path(filename).stem
+
+    # 1. Check parent folder of the original image
+    orig_path = find_original_image_path(filename, catalog)
+    if orig_path and orig_path.exists():
+        parent_dir = orig_path.parent
+        for ext in RAW_EXTENSIONS:
+            cand = parent_dir / f"{stem}{ext}"
+            if cand.exists() and cand.is_file():
+                _RAW_PATH_INDEX[filename] = cand
+                return cand
+            cand_upper = parent_dir / f"{stem}{ext.upper()}"
+            if cand_upper.exists() and cand_upper.is_file():
+                _RAW_PATH_INDEX[filename] = cand_upper
+                return cand_upper
+
+    # 2. Check desktop exhibition, DCIM folders (including subfolders like 100MSDCF)
+    search_dirs = [
+        Path.home() / "Desktop" / "DCIM",
+        Path.home() / "Desktop" / "exhibition_guru",
+        BASE_DIR / "images" / "raw",
+        BASE_DIR / "images",
+    ]
+    for sdir in search_dirs:
+        if sdir.exists():
+            for ext in RAW_EXTENSIONS:
+                for cand in [sdir / f"{stem}{ext}", sdir / f"{stem}{ext.upper()}"]:
+                    if cand.exists() and cand.is_file():
+                        _RAW_PATH_INDEX[filename] = cand
+                        return cand
+            # Check immediate subfolders (e.g. DCIM/100MSDCF)
+            try:
+                for sub in sdir.iterdir():
+                    if sub.is_dir() and not sub.name.startswith("."):
+                        for ext in RAW_EXTENSIONS:
+                            for cand in [sub / f"{stem}{ext}", sub / f"{stem}{ext.upper()}"]:
+                                if cand.exists() and cand.is_file():
+                                    _RAW_PATH_INDEX[filename] = cand
+                                    return cand
+            except Exception:
+                pass
+
+    _RAW_PATH_INDEX[filename] = None
     return None
 
 
-def find_image_path_on_disk(filename: str, catalog: list[dict] | None = None) -> Path | None:
-    """Find image path for high-res rendering or export."""
-    return find_original_image_path(filename, catalog)
+def develop_raw_image(
+    raw_path: Path,
+    half_size: bool = True,
+    exp_shift: float = 0.0,
+    highlight_mode: int = 0
+) -> bytes:
+    """Decode and demosaic RAW camera file into high quality JPEG bytes."""
+    import rawpy
+    from PIL import Image
+    import io
 
-COLOR_PRESETS_PATH = BASE_DIR / "images" / "presets" / "color_presets.json"
-LEGACY_COLOR_PRESETS_PATH = BASE_DIR / "presets" / "color_presets.json"
+    with rawpy.imread(str(raw_path)) as raw:
+        # Highlight recovery mode: 0=clip, 1=unclip, 2=blend, 3-9=reconstruct
+        # exp_shift: linear exposure multiplier 2^exp_shift
+        exp_mult = 2.0 ** exp_shift if exp_shift != 0.0 else 1.0
+        hl = highlight_mode if (0 <= highlight_mode <= 9) else 0
+
+        rgb = raw.postprocess(
+            half_size=half_size,
+            use_camera_wb=True,
+            exp_shift=exp_mult,
+            highlight_mode=hl,
+            output_color=rawpy.ColorSpace.sRGB,
+            output_bps=8,
+        )
+        img = Image.fromarray(rgb)
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=90, optimize=True)
+        return buf.getvalue()
 
 
 def sync_saved_walls_to_csv(walls_list: list[dict]) -> None:
@@ -384,6 +464,56 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
             else:
                 self.wfile.write(b"{}")
             return
+
+        if path.startswith("/api/raw_info/"):
+            filename = urllib.parse.unquote(path[len("/api/raw_info/"):])
+            raw_path = find_companion_raw_path(filename)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            if raw_path and raw_path.exists():
+                res = {
+                    "has_raw": True,
+                    "raw_file_name": raw_path.name,
+                    "raw_path": str(raw_path),
+                    "size_mb": round(raw_path.stat().st_size / (1024 * 1024), 1)
+                }
+            else:
+                res = {"has_raw": False}
+            self.wfile.write(json.dumps(res).encode("utf-8"))
+            return
+
+        if path.startswith("/api/raw_preview/"):
+            filename = urllib.parse.unquote(path[len("/api/raw_preview/"):])
+            raw_path = find_companion_raw_path(filename)
+            if not raw_path or not raw_path.exists():
+                self.send_response(404)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(b'{"status": "error", "message": "Companion RAW not found"}')
+                return
+
+            qs = urllib.parse.parse_qs(parsed.query)
+            half = qs.get("half", ["1"])[0] != "0"
+            exp = float(qs.get("exp", ["0.0"])[0])
+            hl = int(qs.get("hl", ["0"])[0])
+
+            try:
+                jpeg_bytes = develop_raw_image(raw_path, half_size=half, exp_shift=exp, highlight_mode=hl)
+                self.send_response(200)
+                self.send_header("Content-Type", "image/jpeg")
+                self.send_header("Cache-Control", "no-cache")
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.end_headers()
+                self.wfile.write(jpeg_bytes)
+                return
+            except Exception as e:
+                self.send_response(500)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"status": "error", "message": str(e)}).encode("utf-8"))
+                return
 
         if path.startswith("/image/"):
             filename = urllib.parse.unquote(path[len("/image/"):])
