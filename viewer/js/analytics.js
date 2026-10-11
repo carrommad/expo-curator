@@ -445,6 +445,104 @@ function initCharts() {
     });
   }
 
+  // 9. Camera & Medium Breakdown (Doughnut)
+  const elCamera = document.getElementById("cameraHardwareChart");
+  if (elCamera) {
+    const camCounts = {};
+    activeCatalog.forEach(d => {
+      let label = "Analog / Unknown";
+      if (d.camera_make || d.camera_model) {
+        label = `${d.camera_make || ""} ${d.camera_model || ""}`.trim();
+      } else if (d.camera_tag) {
+        if (d.camera_tag === "sony") label = "Sony";
+        else if (d.camera_tag === "panasonic") label = "Panasonic";
+        else if (d.camera_tag === "analog") label = "Analog / Film";
+        else label = d.camera_tag.charAt(0).toUpperCase() + d.camera_tag.slice(1);
+      } else if (d.tags) {
+        if (d.tags.includes("sony")) label = "Sony";
+        else if (d.tags.includes("panasonic")) label = "Panasonic";
+        else if (d.tags.includes("analog")) label = "Analog / Film";
+      }
+      camCounts[label] = (camCounts[label] || 0) + 1;
+    });
+
+    const sortedCams = Object.keys(camCounts).sort((a, b) => camCounts[b] - camCounts[a]);
+    const camPalette = ["#3b82f6", "#06b6d4", "#f59e0b", "#ec4899", "#8b5cf6", "#10b981", "#64748b"];
+
+    activeChartInstances.camera = new Chart(elCamera, {
+      type: "doughnut",
+      data: {
+        labels: sortedCams.length > 0 ? sortedCams : ["No Camera Data"],
+        datasets: [{
+          data: sortedCams.length > 0 ? sortedCams.map(c => camCounts[c]) : [1],
+          backgroundColor: sortedCams.map((_, i) => camPalette[i % camPalette.length]),
+          borderColor: "#0f172a",
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: "right",
+            labels: { color: "#e2e8f0", font: { size: 11, family: "Plus Jakarta Sans" } }
+          },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => ` ${ctx.label}: ${ctx.raw} photos`
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // 10. Curatorial Star Rating Distribution (Bar)
+  const elStar = document.getElementById("starRatingChart");
+  if (elStar) {
+    const starCounts = { "★★★": 0, "★★☆": 0, "★☆☆": 0, "Unrated": 0 };
+    activeCatalog.forEach(d => {
+      const r = typeof d.rating === "number" ? d.rating : (typeof d.star_rating === "number" ? d.star_rating : 0);
+      if (r === 3) starCounts["★★★"]++;
+      else if (r === 2) starCounts["★★☆"]++;
+      else if (r === 1) starCounts["★☆☆"]++;
+      else starCounts["Unrated"]++;
+    });
+
+    const starLabels = ["★★★", "★★☆", "★☆☆", "Unrated"];
+    const starColors = ["#eab308", "#fbbf24", "#fde047", "#475569"];
+
+    activeChartInstances.stars = new Chart(elStar, {
+      type: "bar",
+      data: {
+        labels: starLabels,
+        datasets: [{
+          label: "Classified Photos",
+          data: starLabels.map(s => starCounts[s]),
+          backgroundColor: starColors,
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => ` ${ctx.parsed.y} photos`
+            }
+          }
+        },
+        scales: {
+          x: { ticks: { color: "#e2e8f0", font: { size: 12, weight: "bold" } }, grid: { display: false } },
+          y: { ticks: { color: "#9ca3af", grid: { color: "rgba(255,255,255,0.08)" } } }
+        }
+      }
+    });
+  }
+
   // Restore saved card positions and setup drag-and-drop
   restoreAnalyticsCardOrder();
   setupAnalyticsDragAndDrop();
