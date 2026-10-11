@@ -347,6 +347,11 @@ async function switchToneSourceEngine(engine) {
   const previewImg = document.getElementById("curveModalPreviewImg");
   if (!previewImg) return;
 
+  if (engine === "raw" && activePhotoRawMetadata && activePhotoRawMetadata.raw_engine_available === false) {
+    alert("This photo has a companion RAW file, but the native RAW engine is not included in this lightweight edition.\n\nPlease launch Curator-RAW.exe to develop RAW files.");
+    return;
+  }
+
   currentActiveSourceEngine = engine;
   if (engine === "raw") {
     if (btnRaw) {

@@ -212,6 +212,13 @@ def find_companion_raw_path(filename: str, catalog: list[dict] | None = None) ->
     return None
 
 
+try:
+    import rawpy
+    HAS_RAW_ENGINE = True
+except ImportError:
+    HAS_RAW_ENGINE = False
+
+
 def develop_raw_image(
     raw_path: Path,
     half_size: bool = True,
@@ -219,7 +226,9 @@ def develop_raw_image(
     highlight_mode: int = 0
 ) -> bytes:
     """Decode and demosaic RAW camera file into high quality JPEG bytes."""
-    import rawpy
+    if not HAS_RAW_ENGINE:
+        raise RuntimeError("RAW engine is not installed in this edition. Please use Curator-RAW.exe.")
+
     from PIL import Image
     import io
 
@@ -475,12 +484,13 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
             if raw_path and raw_path.exists():
                 res = {
                     "has_raw": True,
+                    "raw_engine_available": HAS_RAW_ENGINE,
                     "raw_file_name": raw_path.name,
                     "raw_path": str(raw_path),
                     "size_mb": round(raw_path.stat().st_size / (1024 * 1024), 1)
                 }
             else:
-                res = {"has_raw": False}
+                res = {"has_raw": False, "raw_engine_available": HAS_RAW_ENGINE}
             self.wfile.write(json.dumps(res).encode("utf-8"))
             return
 
