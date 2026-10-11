@@ -15,12 +15,52 @@ function computeSetName(set) {
   return `${type}_${strat}_${tones}_#${set.id}`;
 }
 
+let setsRatingThreshold = 0;
+
+function setSetsRatingThreshold(star, event) {
+  if (event) {
+    event.stopPropagation();
+    event.preventDefault();
+  }
+  // If clicking currently active threshold, unselect (0 = show all)
+  setsRatingThreshold = setsRatingThreshold === star ? 0 : star;
+
+  // Update DOM widget
+  const widget = document.getElementById("setsRatingFilterWidget");
+  if (widget) {
+    widget.setAttribute("data-current-rating", setsRatingThreshold);
+    const stars = widget.querySelectorAll(".rating-star");
+    stars.forEach((s, idx) => {
+      const starLevel = idx + 1;
+      if (starLevel <= setsRatingThreshold) {
+        s.classList.add("active");
+        s.textContent = "★";
+      } else {
+        s.classList.remove("active");
+        s.textContent = "☆";
+      }
+    });
+  }
+
+  generateSets();
+}
+
 function generateSets() {
   const strategy = document.getElementById("setHarmony").value;
   const tagFilter = document.getElementById("setFilterTag").value;
   const subLabelFilter = document.getElementById("setFilterSubLabel") ? document.getElementById("setFilterSubLabel").value : "all";
 
   let pool = catalogData.filter(img => !excludedFilenames.has(img.file_name));
+  
+  // Rating threshold filter
+  if (setsRatingThreshold === 1) {
+    pool = pool.filter(img => (img.rating || 0) >= 1);
+  } else if (setsRatingThreshold === 2) {
+    pool = pool.filter(img => (img.rating || 0) >= 2);
+  } else if (setsRatingThreshold === 3) {
+    pool = pool.filter(img => (img.rating || 0) === 3);
+  }
+
   if (tagFilter !== "all") {
     pool = pool.filter(img => img.tags && img.tags.includes(tagFilter));
   }
@@ -41,7 +81,7 @@ function generateSets() {
   }
 
   if (pool.length < currentGroupSize) {
-    document.getElementById("setsContainer").innerHTML = `<div style="padding:2rem;text-align:center;color:#9ca3af;">Not enough images available in this filter.</div>`;
+    document.getElementById("setsContainer").innerHTML = `<div style="padding:2rem;text-align:center;color:#9ca3af;">Not enough images available matching these star ratings and filters (${pool.length}/${currentGroupSize} available).</div>`;
     return;
   }
 
@@ -213,6 +253,7 @@ function renderSetsUI() {
             <img src="/image/${encodeURIComponent(img.file_name)}?v=rot1" alt="${img.file_name}" onclick="openModal('${img.file_name}')" loading="lazy" style="transform: rotate(${rot}deg);" />
             <div class="photo-badge-row">
               <div class="color-dot" style="background-color: ${rgb};" title="Hue: ${img.dominant_hue}°"></div>
+              ${renderStarRatingWidget(img.file_name, img.rating || 0)}
             </div>
             <div class="photo-actions" style="opacity:1;">
               ${imgIdx > 0 ? `<button class="action-icon-btn" title="Move left" onclick="reorderPhotoInSet(${setIndex}, ${imgIdx}, -1)">◀</button>` : ''}
@@ -324,7 +365,10 @@ function renderSavedSetsUI() {
       photosHtml += `
         <div class="photo-cell">
           <img src="/image/${encodeURIComponent(img.file_name)}" alt="${img.file_name}" onclick="openModal('${img.file_name}')" style="transform: rotate(${rot}deg);" />
-          <div class="photo-badge-row"><div class="color-dot" style="background-color: ${rgb};"></div></div>
+          <div class="photo-badge-row">
+            <div class="color-dot" style="background-color: ${rgb};"></div>
+            ${renderStarRatingWidget(img.file_name, img.rating || 0)}
+          </div>
           <div class="photo-actions" style="opacity:1;">
             ${imgIdx > 0 ? `<button class="action-icon-btn" title="Move left" onclick="reorderPhotoInSavedSet(${sIdx}, ${imgIdx}, -1)">◀</button>` : ''}
             ${imgIdx < (set.images.length - 1) ? `<button class="action-icon-btn" title="Move right" onclick="reorderPhotoInSavedSet(${sIdx}, ${imgIdx}, 1)">▶</button>` : ''}

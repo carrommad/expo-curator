@@ -142,6 +142,12 @@ def main():
         default="both",
         help="Build mode: 'onefile' (monolithic single .exe), 'onedir' (portable folder), or 'both'",
     )
+    parser.add_argument(
+        "--app",
+        choices=["both", "curator", "importer"],
+        default="both",
+        help="Which app to build: 'curator', 'importer', or 'both' (default)",
+    )
     args = parser.parse_args()
 
     curator_entry = SRC_DIR / "expo" / "curator_app.py"
@@ -150,8 +156,10 @@ def main():
     modes = ["onefile", "onedir"] if args.mode == "both" else [args.mode]
 
     for mode in modes:
-        build_app("Curator", curator_entry, mode=mode)
-        build_app("Importer", importer_entry, mode=mode)
+        if args.app in ("both", "curator"):
+            build_app("Curator", curator_entry, mode=mode)
+        if args.app in ("both", "importer"):
+            build_app("Importer", importer_entry, mode=mode)
 
     print("\n" + "=" * 65)
     print("ALL BUILDS COMPLETED SUCCESSFULLY!")

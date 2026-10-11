@@ -9,6 +9,7 @@ build/
 executables/bin/
 executables/build/
 *.spec
+*.exe
 uv.lock
 .pytest_cache/
 

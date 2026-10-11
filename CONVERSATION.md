@@ -1,3 +1,23 @@
+# 3-Star Picture Rating System & Standalone Root Executables (v3.2)
+> **Target:** c:/Users/cromero/Desktop/expo (branch: v3-standalone-executable, tag: 3.2)
+
+- 2026-10-11T16:09:00+02:00: Reorganized Photo Gallery toolbar: search input on left; compressed controls on right (`Curatorial Strategy:` sequence/rating/hue/shape/brightness sort dropdown, `Tag Filter:`, full `Label Filter:` with shape/color/subject optgroups, and pure 3-star rating threshold widget without text prefix); updated filter matching in [gallery.js](file:///c:/Users/cromero/Desktop/expo/viewer/js/gallery.js); recompiled and deployed latest [Curator.exe](file:///c:/Users/cromero/Desktop/expo/Curator.exe) and [Importer.exe](file:///c:/Users/cromero/Desktop/expo/Importer.exe) to root. Status: Done.
+
+- 2026-10-11T15:56:00+02:00: Replaced rating filter pills with single 3-star threshold widget (no text labels, identical look to card rating widget): none=all pictures, 1★=rated 1-3, 2★=rated 2-3, 3★=rated 3 only; click active to unselect; in both Museum Sets & Gallery; recompiled and deployed latest [Curator.exe](file:///c:/Users/cromero/Desktop/expo/Curator.exe) and [Importer.exe](file:///c:/Users/cromero/Desktop/expo/Importer.exe) to root. Status: Done.
+
+- 2026-10-11T15:48:00+02:00: Added multi-select rating filter pills (`[★★★] [★★☆] [★☆☆] [☆☆☆]`) to both Museum Photo Sets and Photo Gallery toolbars, allowing selective and combinatorial star filtering (e.g. 2+3 stars simultaneously), recompiled binaries, and deployed [Curator.exe](file:///c:/Users/cromero/Desktop/expo/Curator.exe) and [Importer.exe](file:///c:/Users/cromero/Desktop/expo/Importer.exe) to root. Status: Done.
+
+- 2026-10-11T15:42:00+02:00: Enlarged star sizing (font-size: 1.15rem), added hover fill preview, kept dominant color dot with polished drop shadow, hid star rating widget in Museum List View (`.sets-grid.view-mode-list .photo-badge-row`), recompiled standalone binaries, and refreshed [Curator.exe](file:///c:/Users/cromero/Desktop/expo/Curator.exe) and [Importer.exe](file:///c:/Users/cromero/Desktop/expo/Importer.exe) in root. Status: Done.
+
+- 2026-10-11T15:34:00+02:00: Removed shortcut `.lnk` files, added `*.exe` to [.gitignore](file:///c:/Users/cromero/Desktop/expo/.gitignore), recompiled standalone single-file executables with PyInstaller ([Curator.exe](file:///c:/Users/cromero/Desktop/expo/Curator.exe), [Importer.exe](file:///c:/Users/cromero/Desktop/expo/Importer.exe)) including the new 3-star rating system, deployed them directly to the main repository root beside `images/` and `output/`, and updated documentation. Status: Done.
+
+- 2026-10-11T15:23:00+02:00: Added 3-star picture rating feature (`★☆☆`, `★★☆`, `★★★`) with in-place persistence into [images/catalogs/*.json](file:///c:/Users/cromero/Desktop/expo/images/catalogs/) via `/api/rate_picture` in [viewer.py](file:///c:/Users/cromero/Desktop/expo/src/expo/curator/viewer.py), card rating badges on Large view sets in [sets.js](file:///c:/Users/cromero/Desktop/expo/viewer/js/sets.js), card & modal widgets in [gallery.js](file:///c:/Users/cromero/Desktop/expo/viewer/js/gallery.js), rating filter & sort in [index.html](file:///c:/Users/cromero/Desktop/expo/viewer/index.html), and styling in [sets-gallery.css](file:///c:/Users/cromero/Desktop/expo/viewer/css/sets-gallery.css). Status: Done.
+
+# Move Bat Files to Executables and Add Root Shortcuts
+> **Target:** c:/Users/cromero/Desktop/expo (branch: v3-standalone-executable)
+
+- 2026-10-11T15:12:00+02:00: Moved `Curator.bat` and `Importer.bat` into [executables/bat/](file:///c:/Users/cromero/Desktop/expo/executables/bat/), adjusted their paths to repository root, and created Windows shortcuts [Curator.lnk](file:///c:/Users/cromero/Desktop/expo/Curator.lnk) and [Importer.lnk](file:///c:/Users/cromero/Desktop/expo/Importer.lnk) in the root directory targeting `executables/bin/onefile/`. Status: Done.
+
 # Move Duplicate Canvas to Booklet Studio & Release v3.1
 > **Target:** c:/Users/cromero/Desktop/expo (branch: v3-standalone-executable, tag: 3.1)
 

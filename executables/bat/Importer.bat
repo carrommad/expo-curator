@@ -1,6 +1,6 @@
 @echo off
 setlocal
-cd /d "%~dp0"
+cd /d "%~dp0..\.."
 
 if exist ".venv\Scripts\pythonw.exe" (
     set "PYTHON_EXE=.venv\Scripts\pythonw.exe"

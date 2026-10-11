@@ -193,6 +193,13 @@
                 </optgroup>
               </select>
             </div>
+
+            <!-- 3-Star Rating Threshold Filter -->
+            <div class="star-rating-widget star-rating-filter" id="setsRatingFilterWidget" data-current-rating="0" title="Filter minimum rating: 1★ (≥1), 2★ (≥2), 3★ (=3). Click active star to reset.">
+              <span class="rating-star" data-star="1" onclick="setSetsRatingThreshold(1, event)" title="Rated 1, 2, or 3 stars">☆</span>
+              <span class="rating-star" data-star="2" onclick="setSetsRatingThreshold(2, event)" title="Rated 2 or 3 stars">☆</span>
+              <span class="rating-star" data-star="3" onclick="setSetsRatingThreshold(3, event)" title="Rated 3 stars only">☆</span>
+            </div>
           </div>
         </div>
 
@@ -350,51 +357,72 @@
 
       <!-- SECTION 6: CATALOG GALLERY -->
       <section id="viewGallery" class="view-panel">
-        <div class="panel-toolbar">
+        <div class="panel-toolbar" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
           <div class="search-input-wrap">
             <input type="text" id="gallerySearch" placeholder="Search filename, tag, color bucket..."
               oninput="filterGallery()" />
           </div>
-          <div class="filter-dropdown">
-            <select id="galleryTagFilter" onchange="filterGallery()">
-              <option value="all">All Tags</option>
-              <option value="exhibition_guru">Exhibition Guru</option>
-              <option value="fidel">Fidel</option>
-              <option value="selection">Selection</option>
-              <option value="mini">Mini</option>
-            </select>
-          </div>
-          <div class="filter-dropdown">
-            <select id="galleryBucketFilter" onchange="filterGallery()">
-              <option value="all">All Colors</option>
-              <option value="red">Red</option>
-              <option value="orange">Orange</option>
-              <option value="yellow">Yellow</option>
-              <option value="green">Green</option>
-              <option value="blue">Blue</option>
-              <option value="purple">Purple</option>
-              <option value="monochrome">Monochrome</option>
-            </select>
-          </div>
-          <div class="filter-dropdown">
-            <select id="galleryShapeFilter" onchange="filterGallery()">
-              <option value="all">All Shapes / Classes</option>
-              <option value="horizontal">Horizontal</option>
-              <option value="vertical">Vertical</option>
-              <option value="panoramic">Panoramic</option>
-              <option value="square">Square</option>
-              <option value="minimal / smooth">Minimal / Smooth</option>
-              <option value="moderate / structured">Moderate / Structured</option>
-              <option value="dense / intricate">Dense / Intricate</option>
-            </select>
-          </div>
-          <div class="filter-dropdown">
-            <select id="gallerySort" onchange="sortGallery()">
-              <option value="sequence">Book Sequence (Gradient -> Shapes)</option>
-              <option value="hue">Dominant Hue (0° - 360°)</option>
-              <option value="complexity">Shape Complexity (Low - High)</option>
-              <option value="brightness">Brightness (Dark - Light)</option>
-            </select>
+
+          <!-- Right Side Controls: Curatorial Strategy, Tag Filter, Label Filter, Star Filter -->
+          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+            <div class="filter-dropdown">
+              <label for="gallerySort">Curatorial Strategy:</label>
+              <select id="gallerySort" onchange="sortGallery()">
+                <option value="sequence">Book Sequence (Gradient -> Shapes)</option>
+                <option value="rating">Rating (Highest ★ First)</option>
+                <option value="hue">Dominant Hue (0° - 360°)</option>
+                <option value="complexity">Shape Complexity (Low - High)</option>
+                <option value="brightness">Brightness (Dark - Light)</option>
+              </select>
+            </div>
+
+            <div class="filter-dropdown">
+              <label for="galleryTagFilter">Tag Filter:</label>
+              <select id="galleryTagFilter" onchange="filterGallery()">
+                <option value="all">All Tags (481)</option>
+                <option value="exhibition_guru">Exhibition Guru</option>
+                <option value="selection">Selection</option>
+                <option value="fidel">Fidel</option>
+                <option value="mini">Mini</option>
+              </select>
+            </div>
+
+            <div class="filter-dropdown">
+              <label for="galleryShapeFilter">Label Filter:</label>
+              <select id="galleryShapeFilter" onchange="filterGallery()">
+                <option value="all">All Labels</option>
+                <optgroup label="Shape">
+                  <option value="horizontal">Horizontal</option>
+                  <option value="vertical">Vertical</option>
+                  <option value="panoramic">Panoramic</option>
+                  <option value="square">Square</option>
+                </optgroup>
+                <optgroup label="Color / Palette">
+                  <option value="monochrome">Monochrome</option>
+                  <option value="red">Red</option>
+                  <option value="orange">Orange</option>
+                  <option value="yellow">Yellow</option>
+                  <option value="green">Green</option>
+                  <option value="blue">Blue</option>
+                  <option value="purple">Purple</option>
+                </optgroup>
+                <optgroup label="Scene & Subject">
+                  <option value="people">People</option>
+                  <option value="urban">Urban</option>
+                  <option value="architecture">Architecture</option>
+                  <option value="nature">Nature</option>
+                  <option value="lowlight">Lowlight</option>
+                  <option value="abstract">Abstract</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <!-- 3-Star Rating Threshold Filter (no words before stars) -->
+            <div class="star-rating-widget star-rating-filter" id="galleryRatingFilterWidget" data-current-rating="0" title="Filter minimum rating: 1★ (≥1), 2★ (≥2), 3★ (=3). Click active star to reset.">
+              <span class="rating-star" data-star="1" onclick="setGalleryRatingThreshold(1, event)" title="Rated 1, 2, or 3 stars">☆</span>
+              <span class="rating-star" data-star="2" onclick="setGalleryRatingThreshold(2, event)" title="Rated 2 or 3 stars">☆</span>
+              <span class="rating-star" data-star="3" onclick="setGalleryRatingThreshold(3, event)" title="Rated 3 stars only">☆</span>
+            </div>
           </div>
         </div>
 

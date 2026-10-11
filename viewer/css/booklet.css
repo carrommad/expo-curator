@@ -1045,7 +1045,8 @@
 
 .sets-grid.view-mode-list .slot-filter-row,
 .sets-grid.view-mode-list .photo-actions,
-.sets-grid.view-mode-list .photo-meta-bar {
+.sets-grid.view-mode-list .photo-meta-bar,
+.sets-grid.view-mode-list .photo-badge-row {
   display: none !important;
 }
 

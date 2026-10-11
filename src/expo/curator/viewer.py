@@ -504,6 +504,60 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
             threading.Thread(target=_delayed_exit, daemon=True).start()
             return
 
+        if path == "/api/rate_picture":
+            try:
+                data = json.loads(body.decode("utf-8"))
+                target_filename = data.get("file_name")
+                rating = int(data.get("rating", 0))
+                rating = max(0, min(3, rating))
+
+                updated_count = 0
+                if CATALOGS_DIR.exists():
+                    for cat_file in CATALOGS_DIR.glob("*.json"):
+                        try:
+                            with open(cat_file, "r", encoding="utf-8") as cf:
+                                items = json.load(cf)
+                            if isinstance(items, list):
+                                changed = False
+                                for item in items:
+                                    if item.get("file_name") == target_filename:
+                                        item["rating"] = rating
+                                        changed = True
+                                        updated_count += 1
+                                if changed:
+                                    tmp_path = cat_file.with_suffix(".tmp")
+                                    with open(tmp_path, "w", encoding="utf-8") as cf:
+                                        json.dump(items, cf, indent=2, ensure_ascii=False)
+                                    tmp_path.replace(cat_file)
+                        except Exception as file_err:
+                            print(f"Error updating rating in {cat_file.name}: {file_err}")
+
+                # Update in-memory catalog cache as well
+                global _CATALOG_CACHE
+                if _CATALOG_CACHE is not None:
+                    for item in _CATALOG_CACHE:
+                        if item.get("file_name") == target_filename:
+                            item["rating"] = rating
+
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "status": "ok",
+                    "file_name": target_filename,
+                    "rating": rating,
+                    "catalogs_updated": updated_count
+                }).encode("utf-8"))
+                return
+            except Exception as e:
+                self.send_response(500)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.end_headers()
+                self.wfile.write(json.dumps({"status": "error", "message": str(e)}).encode("utf-8"))
+                return
+
         if path == "/api/saved_sets":
             SAVED_SETS_JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
             import datetime

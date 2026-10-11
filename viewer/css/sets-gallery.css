@@ -148,16 +148,19 @@
   top: 8px;
   left: 8px;
   display: flex;
-  gap: 4px;
-  pointer-events: none;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
   z-index: 4;
 }
 
 .color-dot {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  border: 1.5px solid #fff;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  flex-shrink: 0;
 }
 
 .photo-actions {
@@ -549,4 +552,100 @@
 .modal-info-row span:first-child {
   color: var(--text-muted);
 }
+
+/* ==========================================================
+   3-STAR PICTURE RATING SYSTEM
+   ========================================================== */
+.star-rating-widget {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: rgba(15, 23, 42, 0.8);
+  backdrop-filter: blur(8px);
+  padding: 3px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.15s ease;
+}
+
+.star-rating-widget:hover {
+  background: rgba(15, 23, 42, 0.95);
+  border-color: rgba(245, 158, 11, 0.5);
+}
+
+.rating-star {
+  font-size: 1.15rem;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: transform 0.12s ease, color 0.12s ease, text-shadow 0.12s ease;
+  padding: 0 1px;
+}
+
+.rating-star:hover {
+  transform: scale(1.25);
+  color: #fbbf24;
+}
+
+.rating-star.active {
+  color: #f59e0b;
+  text-shadow: 0 0 10px rgba(245, 158, 11, 0.8);
+}
+
+/* Hover preview: fill all preceding stars when hovering over star 2 or 3 */
+.star-rating-widget:hover:has(.rating-star[data-star="2"]:hover) .rating-star[data-star="1"] {
+  color: #fbbf24;
+}
+
+.star-rating-widget:hover:has(.rating-star[data-star="3"]:hover) .rating-star[data-star="1"],
+.star-rating-widget:hover:has(.rating-star[data-star="3"]:hover) .rating-star[data-star="2"] {
+  color: #fbbf24;
+}
+
+.star-rating-sm {
+  padding: 2px 5px;
+  gap: 2px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.star-rating-sm .rating-star {
+  font-size: 0.85rem;
+}
+
+.star-rating-lg {
+  padding: 6px 12px;
+  gap: 6px;
+  border-radius: 10px;
+}
+
+.star-rating-lg .rating-star {
+  font-size: 1.45rem;
+}
+
+/* Toolbar 3-Star Threshold Filter (Identical look to card rating widget) */
+.star-rating-filter {
+  padding: 4px 10px;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius-sm);
+  gap: 3px;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.star-rating-filter:hover {
+  background: rgba(15, 23, 42, 0.9);
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+.star-rating-filter .rating-star {
+  font-size: 1.05rem;
+}
+
+
 

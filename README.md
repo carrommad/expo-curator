@@ -9,7 +9,7 @@ An image curation, automated sub-classification, booklet design, and exhibition 
 ### 1. External Drive In-Place Importing (No 200 GB Copy)
 If you have tens or hundreds of gigabytes of photos on an external SSD or SD card:
 - **Do NOT copy them into the repository.**
-- Double-click [`Importer.bat`](file:///c:/Users/cromero/Desktop/expo/Importer.bat) or run:
+- Double-click [`Importer.exe`](file:///c:/Users/cromero/Desktop/expo/Importer.exe) (or [`executables/bat/Importer.bat`](file:///c:/Users/cromero/Desktop/expo/executables/bat/Importer.bat)) or run:
   ```powershell
   .venv\Scripts\python -m expo.importer
   ```
@@ -56,7 +56,15 @@ Inside the Color Curves studio (`🎨 Color / Curves`):
 
 ---
 
-### 5. 3D Exhibition Wall View: Trials & Architectural Findings
+### 5. 3-Star Picture Rating System (v3.2)
+- **Direct Card Rating**: Rate any image 1, 2, or 3 stars directly from the top-left badge row in Photo Sets (Large View), Photo Gallery, or the Photo Detail Inspector.
+- **Toggle Behavior**: Clicking the active star unrates the image back to 0.
+- **In-Place Catalog Persistence**: Ratings are saved directly in `images/catalogs/*.json` via atomic updates and synced to in-memory cache.
+- **Filtering & Sorting**: Filter gallery by rating (All, 3 Stars, 2+ Stars, 1+ Stars, Unrated) and sort by Rating (Highest ★ First).
+
+---
+
+### 6. 3D Exhibition Wall View: Trials & Architectural Findings
 An interactive 3D perspective viewer was explored for the Exhibition Wall Studio with the following specifications:
 - **Target Specifications**: 2.00m × 2.00m physical square wall, observer stationed at 2.00m distance along the perpendicular Z axis, standing eye height of 1.75m, with viewpoint motion strictly constrained to the XY plane.
 - **Implementation Attempts**:
@@ -116,12 +124,13 @@ Output binaries are generated in `dist/onefile/` and `dist/onedir/`.
 
 ```text
 expo/
-├── Curator.bat              # One-click dev web viewer launcher
-├── Importer.bat             # One-click dev external drive photo importer
+├── Curator.exe              # Standalone web curator studio binary (one-click run)
+├── Importer.exe             # Standalone photo album importer binary (one-click run)
 ├── executables/             # Packaging & build automation
+│   ├── bat/                 # Development batch launcher scripts (Curator.bat, Importer.bat)
 │   ├── build_executables.py # Standalone PyInstaller build script
 │   ├── make_icons.py        # Multi-resolution Windows icon generator
-│   ├── bin/                 # Built executables (Curator.exe, Importer.exe)
+│   ├── bin/                 # Built executables
 │   ├── specs/               # PyInstaller .spec files
 │   └── tests/               # Standalone test runners
 ├── images/

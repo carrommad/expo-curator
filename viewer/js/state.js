@@ -406,4 +406,82 @@ async function handleAppExit() {
   }
 }
 
+// ==========================================================
+// 3-STAR PICTURE RATING SYSTEM
+// ==========================================================
+async function setPictureRating(filename, starCount, event) {
+  if (event) {
+    event.stopPropagation();
+    event.preventDefault();
+  }
+
+  // Find image in catalogData
+  const item = catalogData.find(d => d.file_name === filename);
+  const currentRating = item && typeof item.rating === "number" ? item.rating : 0;
+  
+  // Toggle: if clicking the active star rating, unrate it to 0
+  const newRating = currentRating === starCount ? 0 : starCount;
+
+  // Optimistically update in catalogData
+  if (item) {
+    item.rating = newRating;
+  }
+
+  // Also update any matching item references across currentSets
+  if (typeof currentSets !== "undefined" && Array.isArray(currentSets)) {
+    currentSets.forEach(s => {
+      (s.images || []).forEach(img => {
+        if (img.file_name === filename) img.rating = newRating;
+      });
+    });
+  }
+
+  // Update DOM elements for this picture across all active views
+  updatePictureRatingDOM(filename, newRating);
+
+  try {
+    const res = await fetch("/api/rate_picture", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ file_name: filename, rating: newRating })
+    });
+    const result = await res.json();
+    if (result.status !== "ok") {
+      console.warn("Rating save warning:", result);
+    }
+  } catch (err) {
+    console.error("Failed to persist picture rating:", err);
+  }
+}
+
+function updatePictureRatingDOM(filename, rating) {
+  const widgets = document.querySelectorAll(`[data-rating-for="${CSS.escape(filename)}"]`);
+  widgets.forEach(widget => {
+    widget.setAttribute("data-current-rating", rating);
+    const stars = widget.querySelectorAll(".rating-star");
+    stars.forEach((star, idx) => {
+      const starLevel = idx + 1;
+      if (starLevel <= rating) {
+        star.classList.add("active");
+        star.textContent = "★";
+      } else {
+        star.classList.remove("active");
+        star.textContent = "☆";
+      }
+    });
+  });
+}
+
+function renderStarRatingWidget(filename, rating = 0, sizeClass = "") {
+  const r = typeof rating === "number" ? rating : 0;
+  return `
+    <div class="star-rating-widget ${sizeClass}" data-rating-for="${filename}" data-current-rating="${r}" onclick="event.stopPropagation();" title="Rate picture (1-3 stars)">
+      <span class="rating-star ${r >= 1 ? 'active' : ''}" data-star="1" onclick="setPictureRating('${filename}', 1, event)" title="1 Star">${r >= 1 ? '★' : '☆'}</span>
+      <span class="rating-star ${r >= 2 ? 'active' : ''}" data-star="2" onclick="setPictureRating('${filename}', 2, event)" title="2 Stars">${r >= 2 ? '★' : '☆'}</span>
+      <span class="rating-star ${r >= 3 ? 'active' : ''}" data-star="3" onclick="setPictureRating('${filename}', 3, event)" title="3 Stars">${r >= 3 ? '★' : '☆'}</span>
+    </div>
+  `;
+}
+
+
 
