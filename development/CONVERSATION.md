@@ -1,7 +1,9 @@
 # 3-Star Picture Rating System & Standalone Root Executables (v3.2)
 > **Target:** c:/Users/cromero/Desktop/expo (branch: v3-standalone-executable, tag: 3.2)
 
-- 2026-10-12T14:15:00+02:00: Moved AGENTS.md back into tracked `local/` folder; stripped out HPC environment section; renamed directory back to `local/` and removed from `.gitignore` so all project and agent notes in `local/` are committed and tracked. Status: Done.
+- 2026-10-12T14:17:00+02:00: Renamed `local/` to tracked `development/` directory (`development/AGENTS.md`, `development/CONVERSATION.md`, `development/TODO.md`); updated all internal path references in `AGENTS.md`. Status: Done.
+
+- 2026-10-12T14:15:00+02:00: Moved AGENTS.md back into tracked folder; stripped out HPC environment section; removed from `.gitignore` so all project and agent notes are committed and tracked. Status: Done.
 
 - 2026-10-12T14:14:00+02:00: Gallery studio reorganization: created specialized studio directories under `gallery/` (`gallery/sets/`, `gallery/canvases/`, `gallery/walls/`, `gallery/booklet/pdf/`, `gallery/.thumbnails/`); updated `paths.py` with studio locations and backward compatibility fallbacks; redirected PDF export to `gallery/booklet/pdf/`. Status: Done.
 
