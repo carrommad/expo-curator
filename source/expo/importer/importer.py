@@ -24,8 +24,118 @@ from expo.shared.paths import (
 )
 from expo.shared.shapes import extract_shape_features
 
-SUPPORTED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff"}
+try:
+    import rawpy
+    HAS_RAW_ENGINE = True
+except ImportError:
+    HAS_RAW_ENGINE = False
+
+STANDARD_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff"}
+RAW_EXTENSIONS = {".arw", ".cr2", ".cr3", ".nef", ".dng", ".raf", ".rw2", ".orf", ".pef", ".srw"}
+SUPPORTED_EXTENSIONS = STANDARD_IMAGE_EXTENSIONS | (RAW_EXTENSIONS if HAS_RAW_ENGINE else set())
 ensure_app_directories()
+
+
+def is_raw_file(file_path: Path | str) -> bool:
+    return Path(file_path).suffix.lower() in RAW_EXTENSIONS
+
+
+def extract_raw_metadata_and_thumb(file_path: Path, max_dim: int = 500) -> tuple[dict[str, Any], Image.Image | None]:
+    """Extract camera metadata and lightweight PIL Image thumbnail directly from RAW camera file."""
+    info: dict[str, Any] = {
+        "camera_make": None,
+        "camera_model": None,
+        "camera_tag": "digital",
+        "f_number": None,
+        "focal_length": None,
+        "iso": None,
+        "exposure_time": None,
+        "date_taken": None,
+        "time_taken": None,
+        "hour_taken": None,
+        "year_month": None,
+    }
+    thumb_img: Image.Image | None = None
+    if not HAS_RAW_ENGINE:
+        return info, thumb_img
+
+    import io
+
+    try:
+        with rawpy.imread(str(file_path)) as raw:
+            # 1. Lens and exposure metadata
+            other = getattr(raw, "other", None)
+            if other:
+                if getattr(other, "aperture", None):
+                    try:
+                        info["f_number"] = round(float(other.aperture), 1)
+                    except Exception:
+                        pass
+                if getattr(other, "focal_length", None):
+                    try:
+                        info["focal_length"] = round(float(other.focal_length), 1)
+                    except Exception:
+                        pass
+                if getattr(other, "iso_speed", None):
+                    try:
+                        info["iso"] = int(round(float(other.iso_speed)))
+                    except Exception:
+                        pass
+                if getattr(other, "shutter_speed", None):
+                    try:
+                        ss = float(other.shutter_speed)
+                        info["exposure_time"] = f"1/{int(round(1 / ss))}" if (0 < ss < 0.5) else str(round(ss, 2))
+                    except Exception:
+                        pass
+                if getattr(other, "timestamp", None):
+                    try:
+                        ts = other.timestamp
+                        if hasattr(ts, "strftime"):
+                            info["date_taken"] = ts.strftime("%Y-%m-%d")
+                            info["time_taken"] = ts.strftime("%H:%M:%S")
+                            info["hour_taken"] = ts.hour
+                            info["year_month"] = ts.strftime("%Y-%m")
+                    except Exception:
+                        pass
+
+            lens = getattr(raw, "lens", None)
+            if lens and getattr(lens, "model", None):
+                info["lens_model"] = str(lens.model).strip()
+
+            # 2. Extract embedded thumbnail (sub-millisecond instant extraction)
+            try:
+                raw_thumb = raw.extract_thumb()
+                if raw_thumb.format == rawpy.ThumbFormat.JPEG:
+                    thumb_img = Image.open(io.BytesIO(raw_thumb.data))
+                elif raw_thumb.format == rawpy.ThumbFormat.BITMAP:
+                    thumb_img = Image.fromarray(raw_thumb.data)
+            except Exception:
+                # Fast fallback to half-size demosaic
+                rgb = raw.postprocess(half_size=True, use_camera_wb=True)
+                thumb_img = Image.fromarray(rgb)
+
+            if thumb_img:
+                thumb_img = ImageOps.exif_transpose(thumb_img)
+                thumb_img = thumb_img.convert("RGB")
+                exif = thumb_img.getexif() if hasattr(thumb_img, "getexif") else None
+                if exif:
+                    make_raw = str(exif.get(271) or "").strip()
+                    model_raw = str(exif.get(272) or "").strip()
+                    if make_raw or model_raw:
+                        info["camera_make"] = make_raw or None
+                        info["camera_model"] = model_raw or None
+                        combined_cam = f"{make_raw} {model_raw}".lower()
+                        for brand in ("sony", "canon", "nikon", "fujifilm", "panasonic", "leica", "olympus"):
+                            if brand in combined_cam:
+                                info["camera_tag"] = brand
+                                break
+
+                thumb_img.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
+    except Exception as exc:
+        print(f"Warning: RAW extraction failed for {file_path.name}: {exc}")
+
+    return info, thumb_img
+
 
 
 
@@ -242,13 +352,14 @@ def classify_scene_heuristics(
 
 
 def create_thumbnail(src_path: Path, dest_path: Path, max_dim: int = 500) -> bool:
-    """Generate lightweight fast thumbnail (~50KB) locally with proper EXIF auto-orientation."""
+    """Generate lightweight fast thumbnail (~50KB) locally with proper EXIF auto-orientation (supporting RAW and standard images)."""
     try:
         dest_path.parent.mkdir(parents=True, exist_ok=True)
-        with Image.open(src_path) as img:
-            img = ImageOps.exif_transpose(img)
-            img = img.convert("RGB")
-            img.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
+        if is_raw_file(src_path):
+            _, img = extract_raw_metadata_and_thumb(src_path, max_dim=max_dim)
+            if img is None:
+                return False
+            # Save RAW thumbnail as JPEG/WebP
             ext = dest_path.suffix.lower()
             if ext in (".jpg", ".jpeg"):
                 img.save(dest_path, "JPEG", quality=85, optimize=True)
@@ -257,8 +368,23 @@ def create_thumbnail(src_path: Path, dest_path: Path, max_dim: int = 500) -> boo
             elif ext == ".webp":
                 img.save(dest_path, "WEBP", quality=85)
             else:
-                img.save(dest_path)
-        return True
+                img.save(dest_path, "JPEG", quality=85, optimize=True)
+            return True
+        else:
+            with Image.open(src_path) as img:
+                img = ImageOps.exif_transpose(img)
+                img = img.convert("RGB")
+                img.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
+                ext = dest_path.suffix.lower()
+                if ext in (".jpg", ".jpeg"):
+                    img.save(dest_path, "JPEG", quality=85, optimize=True)
+                elif ext == ".png":
+                    img.save(dest_path, "PNG", optimize=True)
+                elif ext == ".webp":
+                    img.save(dest_path, "WEBP", quality=85)
+                else:
+                    img.save(dest_path)
+            return True
     except Exception as e:
         print(f"Warning: Failed to thumbnail {src_path.name}: {e}")
         return False
@@ -358,11 +484,20 @@ def process_single_image_worker(task: dict[str, Any]) -> dict[str, Any] | None:
         )
 
         # 5. Camera & temporal EXIF metadata
-        exif_meta = extract_exif_metadata(img_file)
-        cam_tag = exif_meta.get("camera_tag") or "analog"
+        raw_companion_name = task.get("raw_companion")
+        if is_raw_file(img_file):
+            exif_meta, _ = extract_raw_metadata_and_thumb(img_file)
+            cam_tag = exif_meta.get("camera_tag") or "digital"
+            is_raw_asset = True
+        else:
+            exif_meta = extract_exif_metadata(img_file)
+            cam_tag = exif_meta.get("camera_tag") or "analog"
+            is_raw_asset = False
 
         # Assemble tag set
         tags_set = set([main_label, label_key, shape_sublabel, c_feats["color_bucket"], cam_tag])
+        if is_raw_asset or raw_companion_name:
+            tags_set.add("raw")
         tags_set.update(scene_tags)
         all_tags = sorted(list(tags_set))
 
@@ -404,6 +539,8 @@ def process_single_image_worker(task: dict[str, Any]) -> dict[str, Any] | None:
             "full_path": str(img_file),
             "thumbnail_path": f"thumbnails/{fname}",
             "tags": all_tags,
+            "is_raw": is_raw_asset,
+            "raw_companion": raw_companion_name or (fname if is_raw_asset else None),
         }
     except Exception as err:
         print(f"Error processing {fname}: {err}")
@@ -596,9 +733,30 @@ def run_import_cli():
     for folder_path, main_label in batches_to_import:
         label_key = re.sub(r"[^\w]+", "_", main_label.lower()).strip("_") or "imported_album"
         existing_album_dict = catalogs_by_label.get(label_key, {})
-        files = [f for f in folder_path.iterdir() if f.is_file() and f.suffix.lower() in SUPPORTED_EXTENSIONS]
-        for img_file in files:
-            fname = img_file.name
+        
+        # Group files in directory by lower-case stem to pair RAW + JPEG
+        stem_groups: dict[str, list[Path]] = {}
+        for f in folder_path.iterdir():
+            if f.is_file() and f.suffix.lower() in SUPPORTED_EXTENSIONS:
+                stem_groups.setdefault(f.stem.lower(), []).append(f)
+
+        for stem_key, file_list in stem_groups.items():
+            # Check if there is a standard image (e.g. JPG, PNG, WEBP)
+            std_images = [f for f in file_list if f.suffix.lower() in STANDARD_IMAGE_EXTENSIONS]
+            raw_images = [f for f in file_list if f.suffix.lower() in RAW_EXTENSIONS]
+
+            if std_images:
+                # Prioritize standard image (JPG/PNG) for fast EXIF extraction & thumbnails
+                chosen_file = std_images[0]
+                companion_raw = raw_images[0].name if raw_images else None
+            elif raw_images:
+                # RAW-only file (no companion JPEG): ingest RAW directly
+                chosen_file = raw_images[0]
+                companion_raw = chosen_file.name
+            else:
+                continue
+
+            fname = chosen_file.name
             thumb_path = thumbnails_dir / fname
             # Resume check: already present in catalog with existing thumbnail
             if fname in existing_album_dict and thumb_path.exists():
@@ -606,12 +764,14 @@ def run_import_cli():
                 continue
 
             all_tasks.append({
-                "file_path": str(img_file),
+                "file_path": str(chosen_file),
                 "main_label": main_label,
                 "label_key": label_key,
                 "thumbnails_dir": str(thumbnails_dir),
                 "folder_path": folder_path,
+                "raw_companion": companion_raw,
             })
+
 
     total_images_in_batches = skipped_count + len(all_tasks)
     if total_images_in_batches == 0:

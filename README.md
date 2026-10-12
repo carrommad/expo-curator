@@ -12,7 +12,7 @@ An image curation, automated sub-classification, booklet design, and exhibition 
   - Fully self-contained single-file binaries with embedded Python runtime. Perfect for friends who don't have Python installed.
 - **Direct Source `.bat` (No Compilation Required)**:
   - Double-click [`executables/windows/Curator.bat`](file:///c:/Users/cromero/Desktop/expo/executables/windows/Curator.bat) or [`executables/windows/Importer.bat`](file:///c:/Users/cromero/Desktop/expo/executables/windows/Importer.bat).
-  - Runs directly against the live Python source code without needing to build or recompile. Any edits to `src/` or `viewer/` take effect immediately on next run or page refresh.
+  - Runs directly against the live Python source code without needing to build or recompile. Any edits to `source/` or `source/viewer/` take effect immediately on next run or page refresh.
 
 ### 🐧 Linux (Ubuntu / Debian) Users
 1. **Install Prerequisites**:
@@ -33,27 +33,24 @@ An image curation, automated sub-classification, booklet design, and exhibition 
 
 ## ⚡ Non-Obvious Workflows & Important Concepts
 
-### 1. External Drive In-Place Importing (No 200 GB Copy)
+### 1. External Drive In-Place Importing (RAW & JPEG)
 If you have tens or hundreds of gigabytes of photos on an external SSD or SD card:
 - **Do NOT copy them into the repository.**
 - On Windows: Double-click [`Importer.exe`](file:///c:/Users/cromero/Desktop/expo/Importer.exe) (or [`executables/windows/Importer.bat`](file:///c:/Users/cromero/Desktop/expo/executables/windows/Importer.bat)).
-- On Linux: Run `./executables/linux/Importer.sh` or:
-  ```bash
-  python3 -m expo.importer
-  ```
+- On Linux: Run `./executables/linux/Importer.sh` or `python3 -m expo.importer`.
 
-- **Folder Selection**:
-  - Automatically displays a native Windows prompt and opens the standard File Explorer Browse dialog to choose your photo folder or external drive.
-  - No terminal / command prompt required.
+- **Smart RAW + JPEG Ingestion**:
+  - **RAW + JPEG Pairs**: The importer automatically pairs `DSC001.JPG` with `DSC001.ARW`. It processes the JPEG for instant speed, records the companion RAW in the catalog, and links the RAW engine in Curator.
+  - **RAW-Only Shooting**: If only `.ARW`, `.CR2`, `.NEF`, or `.DNG` files exist without JPEGs, the built-in RAW engine extracts camera preview streams in sub-milliseconds without heavy full demosaicing.
 - **What happens behind the scenes:**
-  1. **Folder Condensation**: Automatically strips dates and camera noise (e.g. `2024-07-Rome_Street_RAW` $\to$ automatically labels as `rome_street`).
-  2. **In-Place Reference**: Originals stay untouched on the external drive.
-  3. **Lightweight Thumbnails**: Generates ~500px JPEGs (~50 KB each) into `images/thumbnails/` so the Web Curator loads instantly.
-
+  1. **Folder Condensation**: Automatically cleans folder names (e.g. `2024-07-Rome_Street_RAW` $\to$ `rome_street`).
+  2. **In-Place Reference**: Full raw/JPEG originals stay untouched on the drive.
+  3. **Lightweight Thumbnails**: Generates ~500px images (~50 KB each) into hidden `gallery/.thumbnails/`.
   4. **Sub-Label Extraction**:
      - **Shape**: `vertical`, `portrait`, `square`, `landscape`, `panoramic`.
      - **Color**: Dominant hue sector, saturation, and brightness tier.
      - **Scene & Objects**: `people`, `urban`, `architecture`, `nature`, `lowlight`, `abstract`.
+     - **Hardware EXIF**: Camera make/model, focal length, aperture, shutter speed, ISO, and shooting timestamp.
 
 ---
 
@@ -135,16 +132,15 @@ When `Curator.exe` or `Importer.exe` is run for the first time on a fresh USB dr
 ### 🛠️ Building the Executables
 To compile or re-build standalone executables:
 ```powershell
-# Build both single-file and portable directory bundles
-python executables/build_executables.py --mode both
+# Build single-file executables (Curator.exe & Importer.exe)
+python executables/build_executables.py
 
-# Or build single-file only
-python executables/build_executables.py --mode onefile
-
-# Or build portable folder only
-python executables/build_executables.py --mode onedir
+# Or build a specific application only
+python executables/build_executables.py --app curator
+python executables/build_executables.py --app importer
 ```
-Output binaries are generated in `executables/windows/` (for single-file `.exe`) and `executables/windows/bundle/` (for `--onedir`).
+Output binaries are generated directly in `executables/windows/`.
+
 
 ---
 

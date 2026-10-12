@@ -1,4 +1,4 @@
-# Python environment & caches
+# Python environment & build caches
 .venv/
 __pycache__/
 *.py[cod]
@@ -16,14 +16,12 @@ executables/bin/
 uv.lock
 .pytest_cache/
 
-
-
-# Application Data & Gallery
+# Application Data & Gallery Studios
 gallery/*
+!gallery/color_presets.json
 !gallery/catalogs/
 gallery/catalogs/*
 !gallery/catalogs/*.json
-!gallery/color_presets.json
 !gallery/sets/
 gallery/sets/*
 !gallery/sets/*.json
@@ -44,6 +42,8 @@ gallery/.thumbnails/
 gallery/thumbnails/
 gallery/exports/
 output/
+
+# Raw and image files
 *.JPG
 *.jpg
 *.jpeg
@@ -52,8 +52,13 @@ output/
 *.gif
 *.raw
 *.CR2
+*.CR3
 *.NEF
 *.ARW
+*.DNG
+*.RAF
+*.RW2
+*.ORF
 
 # OS, editor & IDE files
 .DS_Store

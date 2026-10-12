@@ -112,6 +112,30 @@ def get_or_create_thumbnail(filename: str) -> Path | None:
 
     try:
         from PIL import Image, ImageOps
+
+        # If image itself is a RAW file, decode thumbnail via rawpy
+        if original.suffix.lower() in RAW_EXTENSIONS and HAS_RAW_ENGINE:
+            import io
+            import rawpy
+            with rawpy.imread(str(original)) as raw:
+                thumb_img = None
+                try:
+                    rt = raw.extract_thumb()
+                    if rt.format == rawpy.ThumbFormat.JPEG:
+                        thumb_img = Image.open(io.BytesIO(rt.data))
+                    elif rt.format == rawpy.ThumbFormat.BITMAP:
+                        thumb_img = Image.fromarray(rt.data)
+                except Exception:
+                    rgb = raw.postprocess(half_size=True, use_camera_wb=True)
+                    thumb_img = Image.fromarray(rgb)
+
+                if thumb_img:
+                    thumb_img = ImageOps.exif_transpose(thumb_img).convert("RGB")
+                    thumb_img.thumbnail((600, 600), Image.Resampling.LANCZOS)
+                    thumb_path.parent.mkdir(parents=True, exist_ok=True)
+                    thumb_img.save(thumb_path, "JPEG", quality=82, optimize=True)
+                    return thumb_path
+
         with Image.open(original) as img:
             img = ImageOps.exif_transpose(img)
             img = img.convert("RGB")
@@ -170,6 +194,12 @@ def find_companion_raw_path(filename: str, catalog: list[dict] | None = None) ->
             return p
         elif p is not None:
             _RAW_PATH_INDEX.pop(filename, None)
+
+    if Path(filename).suffix.lower() in RAW_EXTENSIONS:
+        orig = find_original_image_path(filename, catalog)
+        if orig and orig.exists():
+            _RAW_PATH_INDEX[filename] = orig
+            return orig
 
     stem = Path(filename).stem
 
@@ -539,6 +569,17 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
             qs = urllib.parse.parse_qs(parsed.query)
             if qs.get("original", ["0"])[0] == "1":
                 file_path = find_original_image_path(filename)
+                if file_path and file_path.suffix.lower() in RAW_EXTENSIONS and HAS_RAW_ENGINE:
+                    try:
+                        jpeg_bytes = develop_raw_image(file_path, half_size=False)
+                        self.send_response(200)
+                        self.send_header("Content-Type", "image/jpeg")
+                        self.send_header("Access-Control-Allow-Origin", "*")
+                        self.end_headers()
+                        self.wfile.write(jpeg_bytes)
+                        return
+                    except Exception as e:
+                        print(f"Error serving RAW original {filename}: {e}")
             else:
                 file_path = get_or_create_thumbnail(filename)
 

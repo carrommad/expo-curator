@@ -1,5 +1,7 @@
-# 3-Star Picture Rating System & Standalone Root Executables (v3.2)
-> **Target:** c:/Users/cromero/Desktop/expo (branch: v3-standalone-executable, tag: 3.2)
+# Expo Complete Suite: Ingestion, RAW Engine, Studios & Standalone Executables (v4.0)
+> **Target:** c:/Users/cromero/Desktop/expo (branch: v4-complete-suite, tag: 4.0)
+
+- 2026-10-12T14:32:00+02:00: Smart RAW + JPEG ingestion & RAW-only support: added automatic stem grouping in `Importer` to prefer fast JPEGs when companion RAW exists and save companion link; added instant embedded preview extraction via `rawpy.extract_thumb()` for RAW-only shooting; enabled RAW serving in `Curator` `/image/` and `get_or_create_thumbnail`; updated `.gitignore` and `README.md`; rebuilt `Curator.exe`. Status: Done.
 
 - 2026-10-12T14:22:00+02:00: Removed `executables/windows/bundle/` directory to eliminate redundant unpacked output; updated `build_executables.py` default mode to `onefile` so builds produce clean standalone `.exe` binaries directly into `executables/windows/`. Status: Done.
 
