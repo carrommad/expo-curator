@@ -33,15 +33,16 @@ An image curation, automated sub-classification, booklet design, and exhibition 
 
 ## ⚡ Non-Obvious Workflows & Important Concepts
 
-### 1. External Drive In-Place Importing (RAW & JPEG)
+### 1. External Drive In-Place Importing (JPEG, PNG & RAW)
 If you have tens or hundreds of gigabytes of photos on an external SSD or SD card:
 - **Do NOT copy them into the repository.**
 - On Windows: Double-click [`Importer.exe`](file:///c:/Users/cromero/Desktop/expo/Importer.exe) (or [`executables/windows/Importer.bat`](file:///c:/Users/cromero/Desktop/expo/executables/windows/Importer.bat)).
 - On Linux: Run `./executables/linux/Importer.sh` or `python3 -m expo.importer`.
 
-- **Smart RAW + JPEG Ingestion**:
-  - **RAW + JPEG Pairs**: The importer automatically pairs `DSC001.JPG` with `DSC001.ARW`. It processes the JPEG for instant speed, records the companion RAW in the catalog, and links the RAW engine in Curator.
-  - **RAW-Only Shooting**: If only `.ARW`, `.CR2`, `.NEF`, or `.DNG` files exist without JPEGs, the built-in RAW engine extracts camera preview streams in sub-milliseconds without heavy full demosaicing.
+- **Comprehensive Image & RAW Support**:
+  - **Standard JPEG / PNG Collections**: If your library consists entirely of standard `.JPG`, `.JPEG`, or `.PNG` images (digital compact cameras, smartphones, exported edits, or film scans), the importer directly extracts EXIF telemetry, computes color histograms and shape complexity, and indexes them in sub-milliseconds without requiring any RAW handling.
+  - **Smart RAW + JPEG Pairs**: When shooting in RAW+JPEG, the importer pairs `DSC001.JPG` with companion `DSC001.ARW` (or `.CR2`, `.NEF`, `.DNG`). It parses the fast JPEG for immediate indexing, records the RAW companion path in the catalog, and activates the live RAW develop engine inside Curator.
+  - **RAW-Only Shooting**: When shooting exclusively in camera RAW without companion JPEGs, the built-in RAW engine extracts embedded camera preview streams in sub-milliseconds without requiring heavy CPU-intensive demosaicing.
 - **What happens behind the scenes:**
   1. **Folder Condensation**: Automatically cleans folder names (e.g. `2024-07-Rome_Street_RAW` $\to$ `rome_street`).
   2. **In-Place Reference**: Full raw/JPEG originals stay untouched on the drive.
@@ -54,16 +55,40 @@ If you have tens or hundreds of gigabytes of photos on an external SSD or SD car
 
 ---
 
-### 2. Exhibition Wall Studio: Move vs. Crop Panning
-The whiteboard canvas has two distinct interaction modes controlled by the top-center toggle:
-- **✥ Move Mode (Default / Hold `Ctrl`)**: Drag picture nodes freely across the wall; snap coordinates and resize frames via corner handles.
-- **✂ Crop / Pan Mode**: Click and drag *inside* a framed picture to pan the image within the matting window.
-  - The photo is rendered at full cover size inside the frame box.
-  - **Boundary Clamping**: Images can never pull away from frame edges or show blank gaps.
+### 2. Studio Interface & Visual Showcase
+
+#### 📊 Visual Corpus Analytics (12 Symmetric Curatorial Charts)
+Live telemetry dashboard across the aggregated collection with 12 interactive Chart.js visualizations (4×3 grid in List view), including camera hardware breakdowns (grouping analog/vintage film), ISO sensitivity tiers, color harmony, and capture timelines.
+
+![Visual Corpus Analytics](development/screenshots/analytics_overview.png)
+
+#### 📖 2-Page Canvas Booklet Spreads
+Interactive dual-page editorial layouts locked to fixed 16:7 aspect ratios. Features drag-and-drop canvas reordering, drag-to-crop boundary clamping, and instant 300 DPI booklet PDF export.
+
+![Canvas Booklet Spread](development/screenshots/canvas_booklet_spread.png)
+
+#### 🏛️ Exhibition Wall Studio (Move vs. Crop Panning)
+Freeform spatial curatorial wall to preview prints in physical exhibition space.
+- **✥ Move Mode (Default / Hold `Ctrl`)**: Drag picture frames freely across the wall; snap coordinates and resize frames via corner handles.
+- **✂ Crop / Pan Mode**: Click and drag *inside* a framed picture to pan the image within the matting window with boundary clamping.
+
+![Exhibition Wall Studio](development/screenshots/exhibition_wall_studio.png)
+
+#### ⭐ Curatorial 3-Star Rating System & Inspection
+Rate images 1, 2, or 3 stars directly from cards, photo sets, or the detail modal. Ratings save atomically to `gallery/catalogs/*.json` and filter across all studio tabs.
+
+![Star Rating and Photo Detail Modal](development/screenshots/star_rating_inspection.png)
 
 ---
 
-### 3. Real-Time RGB Curves & Custom Presets
+### 3. Drag-and-Drop Reordering (Sets & Canvases)
+- **Photo Sets (`🏛️ Photo Sets`)**: Reorder generated sets on the fly by clicking and dragging the `⠿` drag handle on any set card.
+- **Saved Sets (`⭐ Saved Photo Sets`)**: Dragging cards updates your sequence and automatically persists the new ordering to [`gallery/sets/saved_sets.json`](file:///c:/Users/cromero/Desktop/expo/gallery/sets/saved_sets.json).
+- **Saved Canvases (`📑 Saved Canvases`)**: Reorder book spreads with instant JSON synchronization for consistent booklet pagination.
+
+---
+
+### 4. Real-Time RGB Curves & Custom Presets
 Inside the Color Curves studio (`🎨 Color / Curves`):
 - **Live 4-in-1 Histogram**: Shows master Luma + RGB channel distributions. The curve updates smoothly in real time as spline anchor points or sliders move.
 - **Gaussian Smoothing**: Eliminates comb/sawtooth bin teeth artifacts.
@@ -75,16 +100,10 @@ Inside the Color Curves studio (`🎨 Color / Curves`):
 
 ---
 
-### 4. 2-Page Canvas Studio (Booklet Spreads)
-- Spreads are locked to a fixed 16:7 aspect ratio (maximum 1240px width) so two landscape pages are never stretched.
-- Image panning inside shapes or photo frames is strictly constrained by `clampCanvasFraming`.
-
----
-
-### 5. 3-Star Picture Rating System (v3.2)
-- **Direct Card Rating**: Rate any image 1, 2, or 3 stars directly from the top-left badge row in Photo Sets (Large View), Photo Gallery, or the Photo Detail Inspector.
+### 5. 3-Star Picture Rating System
+- **Direct Card Rating**: Rate any image 1, 2, or 3 stars directly from the badge row in Photo Sets, Photo Gallery, or the Photo Detail Inspector.
 - **Toggle Behavior**: Clicking the active star unrates the image back to 0.
-- **In-Place Catalog Persistence**: Ratings are saved directly in `images/catalogs/*.json` via atomic updates and synced to in-memory cache.
+- **In-Place Catalog Persistence**: Ratings are saved directly in `gallery/catalogs/*.json` via atomic updates and synced to in-memory cache.
 - **Filtering & Sorting**: Filter gallery by rating (All, 3 Stars, 2+ Stars, 1+ Stars, Unrated) and sort by Rating (Highest ★ First).
 
 ---
