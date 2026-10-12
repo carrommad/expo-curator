@@ -4,14 +4,38 @@ An image curation, automated sub-classification, booklet design, and exhibition 
 
 ---
 
+## 🚀 Quickstart
+
+### 🪟 Windows Users
+- **Option 1 (Instant / No Python needed)**: Double-click [`Curator.exe`](file:///c:/Users/cromero/Desktop/expo/Curator.exe) or [`Importer.exe`](file:///c:/Users/cromero/Desktop/expo/Importer.exe) in the project root.
+- **Option 2 (Live / Uncompiled Source Code)**: Double-click [`executables/windows/Curator.bat`](file:///c:/Users/cromero/Desktop/expo/executables/windows/Curator.bat) or [`executables/windows/Importer.bat`](file:///c:/Users/cromero/Desktop/expo/executables/windows/Importer.bat).
+
+### 🐧 Linux (Ubuntu / Debian) Users
+1. **Install Prerequisites**:
+   ```bash
+   sudo apt update && sudo apt install -y python3 python3-pip python3-venv python3-tk
+   ```
+2. **Setup Virtualenv & Dependencies**:
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -e .
+   ```
+3. **Launch Apps**:
+   - **Curator Studio**: `./executables/linux/Curator.sh` (or `python3 -m expo.curator_app --port 8095`)
+   - **Photo Importer**: `./executables/linux/Importer.sh` (or `python3 -m expo.importer`)
+
+---
+
 ## ⚡ Non-Obvious Workflows & Important Concepts
 
 ### 1. External Drive In-Place Importing (No 200 GB Copy)
 If you have tens or hundreds of gigabytes of photos on an external SSD or SD card:
 - **Do NOT copy them into the repository.**
-- Double-click [`Importer.exe`](file:///c:/Users/cromero/Desktop/expo/Importer.exe) (or [`executables/bat/Importer.bat`](file:///c:/Users/cromero/Desktop/expo/executables/bat/Importer.bat)) or run:
-  ```powershell
-  .venv\Scripts\python -m expo.importer
+- On Windows: Double-click [`Importer.exe`](file:///c:/Users/cromero/Desktop/expo/Importer.exe) (or [`executables/windows/Importer.bat`](file:///c:/Users/cromero/Desktop/expo/executables/windows/Importer.bat)).
+- On Linux: Run `./executables/linux/Importer.sh` or:
+  ```bash
+  python3 -m expo.importer
   ```
 
 - **Folder Selection**:
@@ -126,8 +150,9 @@ Output binaries are generated in `dist/onefile/` and `dist/onedir/`.
 expo/
 ├── Curator.exe              # Standalone web curator studio binary (one-click run)
 ├── Importer.exe             # Standalone photo album importer binary (one-click run)
-├── executables/             # Packaging & build automation
-│   ├── bat/                 # Development batch launcher scripts (Curator.bat, Importer.bat)
+├── executables/             # Packaging, runners & build automation
+│   ├── windows/             # Windows batch runners (Curator.bat, Importer.bat)
+│   ├── linux/               # Linux bash runners (Curator.sh, Importer.sh)
 │   ├── build_executables.py # Standalone PyInstaller build script
 │   ├── make_icons.py        # Multi-resolution Windows icon generator
 │   ├── bin/                 # Built executables

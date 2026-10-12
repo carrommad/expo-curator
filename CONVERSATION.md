@@ -1,6 +1,8 @@
 # 3-Star Picture Rating System & Standalone Root Executables (v3.2)
 > **Target:** c:/Users/cromero/Desktop/expo (branch: v3-standalone-executable, tag: 3.2)
 
+- 2026-10-12T13:42:00+02:00: Reorganized runner scripts into [executables/windows/](file:///c:/Users/cromero/Desktop/expo/executables/windows/) and [executables/linux/](file:///c:/Users/cromero/Desktop/expo/executables/linux/); created native Linux runners (`Curator.sh`, `Importer.sh`) with auto-venv detection and browser launch; added comprehensive Quickstart and Ubuntu/Debian installation guide in [README.md](file:///c:/Users/cromero/Desktop/expo/README.md). Status: Done.
+
 - 2026-10-12T13:31:00+02:00: Upgraded Exit App button in [viewer/index.html](file:///c:/Users/cromero/Desktop/expo/viewer/index.html) to high-contrast Option 2 (vivid red gradient `linear-gradient(135deg, #ef4444, #dc2626)`, white text, soft glow shadow). Recompiled and refreshed root [Curator.exe](file:///c:/Users/cromero/Desktop/expo/Curator.exe). Status: Done.
 
 - 2026-10-12T13:26:00+02:00: Standardized card title typography across all sections (Photo Sets, Saved Photo Sets, Booklet Canvases, and Saved Canvases) in [booklet.css](file:///c:/Users/cromero/Desktop/expo/viewer/css/booklet.css) and [sets-gallery.css](file:///c:/Users/cromero/Desktop/expo/viewer/css/sets-gallery.css) to uniform `var(--font-main)` (`Plus Jakarta Sans`), 1.1rem size, 700 weight, 0.02em letter-spacing, normal case, and matching dashed underline. Recompiled and refreshed root [Curator.exe](file:///c:/Users/cromero/Desktop/expo/Curator.exe). Status: Done.
