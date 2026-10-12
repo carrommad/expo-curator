@@ -164,6 +164,53 @@ function renderSetsUI() {
     const card = document.createElement("div");
     card.className = "set-card";
     card.id = `set_card_${setIndex}`;
+    card.dataset.idx = setIndex;
+    card.draggable = true;
+
+    // Drag-and-drop reordering for generated sets
+    card.ondragstart = (e) => {
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", setIndex);
+      card.classList.add("is-dragging");
+    };
+    card.ondragend = () => {
+      document.querySelectorAll("#setsContainer .set-card").forEach(c => {
+        c.classList.remove("is-dragging", "drag-over-top", "drag-over-bottom");
+      });
+    };
+    card.ondragover = (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      const rect = card.getBoundingClientRect();
+      const mid = rect.top + rect.height / 2;
+      if (e.clientY < mid) {
+        card.classList.add("drag-over-top");
+        card.classList.remove("drag-over-bottom");
+      } else {
+        card.classList.add("drag-over-bottom");
+        card.classList.remove("drag-over-top");
+      }
+    };
+    card.ondragleave = () => {
+      card.classList.remove("drag-over-top", "drag-over-bottom");
+    };
+    card.ondrop = (e) => {
+      e.preventDefault();
+      card.classList.remove("drag-over-top", "drag-over-bottom");
+      const srcIdx = parseInt(e.dataTransfer.getData("text/plain"), 10);
+      if (isNaN(srcIdx) || srcIdx === setIndex) return;
+
+      const rect = card.getBoundingClientRect();
+      const dropAbove = e.clientY < (rect.top + rect.height / 2);
+      const movedItem = currentSets.splice(srcIdx, 1)[0];
+      let targetIdx = currentSets.findIndex(s => s === set);
+      if (targetIdx === -1) targetIdx = setIndex;
+      if (!dropAbove) {
+        targetIdx++;
+      }
+      currentSets.splice(Math.max(0, targetIdx), 0, movedItem);
+      renderSetsUI();
+    };
 
     const isAlreadySaved = savedSets.some(s => s.name === set.suggestedName);
     const dominantHues = set.images.map(img => img.color_bucket).join(" → ");
@@ -171,6 +218,7 @@ function renderSetsUI() {
     const headerHtml = `
       <div class="set-header">
         <div class="set-title-wrap">
+          <span class="set-drag-handle" title="Drag to reorder photo set">⠿</span>
           <h3>${set.suggestedName}</h3>
           <span class="set-tag">${set.strategy.toUpperCase()}</span>
           <span style="font-size:0.8rem;color:var(--text-muted);">Tones: ${dominantHues}</span>
@@ -335,10 +383,69 @@ function renderSavedSetsUI() {
     const card = document.createElement("div");
     card.className = "set-card";
     card.id = `saved_set_card_${sIdx}`;
+    card.dataset.idx = sIdx;
+    card.draggable = true;
+
+    // Drag-and-drop reordering for saved sets (with backend sync)
+    card.ondragstart = (e) => {
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", sIdx);
+      card.classList.add("is-dragging");
+    };
+    card.ondragend = () => {
+      document.querySelectorAll("#savedSetsContainer .set-card").forEach(c => {
+        c.classList.remove("is-dragging", "drag-over-top", "drag-over-bottom");
+      });
+    };
+    card.ondragover = (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      const rect = card.getBoundingClientRect();
+      const mid = rect.top + rect.height / 2;
+      if (e.clientY < mid) {
+        card.classList.add("drag-over-top");
+        card.classList.remove("drag-over-bottom");
+      } else {
+        card.classList.add("drag-over-bottom");
+        card.classList.remove("drag-over-top");
+      }
+    };
+    card.ondragleave = () => {
+      card.classList.remove("drag-over-top", "drag-over-bottom");
+    };
+    card.ondrop = async (e) => {
+      e.preventDefault();
+      card.classList.remove("drag-over-top", "drag-over-bottom");
+      const srcIdx = parseInt(e.dataTransfer.getData("text/plain"), 10);
+      if (isNaN(srcIdx) || srcIdx === sIdx) return;
+
+      const rect = card.getBoundingClientRect();
+      // Note: savedSets is rendered reversed, so dropping "above" visually means inserting AFTER in raw array
+      const dropAbove = e.clientY < (rect.top + rect.height / 2);
+      const movedItem = savedSets.splice(srcIdx, 1)[0];
+      let targetIdx = savedSets.findIndex(s => s.id === set.id);
+      if (targetIdx === -1) targetIdx = sIdx;
+      if (dropAbove) {
+        targetIdx++;
+      }
+      savedSets.splice(Math.max(0, targetIdx), 0, movedItem);
+
+      try {
+        await fetch("/api/saved_sets", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(savedSets, null, 2)
+        });
+      } catch (err) {
+        console.error("Failed saving reordered sets:", err);
+      }
+      renderSavedSetsUI();
+    };
 
     const headerHtml = `
       <div class="set-header">
         <div class="set-title-wrap">
+          <span class="set-drag-handle" title="Drag to reorder saved set">⠿</span>
           <input type="text" value="${set.name}" class="editorial-title-input" style="font-size:1.1rem;border-bottom-style:dashed;width:${Math.max(16, (set.name || '').length + 3)}ch;" oninput="this.style.width = Math.max(16, this.value.length + 3) + 'ch'" onchange="renameSavedSet(${sIdx}, this.value)" />
           <span class="set-tag">${set.strategy.toUpperCase()}</span>
           <span style="font-size:0.75rem;color:var(--text-muted);">${new Date(set.saved_at).toLocaleDateString()}</span>

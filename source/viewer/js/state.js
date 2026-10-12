@@ -385,13 +385,25 @@ async function handleAppExit() {
   if (!confirm("Do you want to stop the Curator background server and close the app?")) {
     return;
   }
+  const btn = document.getElementById("exitAppBtn");
+  if (btn) {
+    btn.textContent = "⏳ Stopping...";
+    btn.disabled = true;
+  }
+
+  // Trigger shutdown with short timeout so UI transitions immediately even if server drops socket
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 1500);
+
   try {
-    const btn = document.getElementById("exitAppBtn");
-    if (btn) {
-      btn.textContent = "⏳ Stopping...";
-      btn.disabled = true;
-    }
-    await fetch("/api/shutdown", { method: "POST" });
+    await fetch("/api/shutdown", {
+      method: "POST",
+      signal: controller.signal
+    });
+  } catch (err) {
+    console.warn("Shutdown signal delivered / server stopped:", err);
+  } finally {
+    clearTimeout(timeoutId);
     document.body.innerHTML = `
       <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; background:#0b0f19; color:#f8fafc; font-family:'Plus Jakarta Sans',sans-serif; text-align:center; padding:2rem;">
         <div style="font-size:3rem; margin-bottom:1rem;">✅</div>
@@ -401,9 +413,7 @@ async function handleAppExit() {
     `;
     setTimeout(() => {
       window.close();
-    }, 1000);
-  } catch (err) {
-    console.error("Shutdown error:", err);
+    }, 800);
   }
 }
 
