@@ -50,6 +50,7 @@ output/
 *.png
 *.webp
 *.gif
+!development/screenshots/*
 *.raw
 *.CR2
 *.CR3
