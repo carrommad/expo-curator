@@ -51,12 +51,20 @@ async function initApp() {
     // Restore panel display modes (Large, Small, List)
     loadSavedPanelDisplayModes();
 
-    // Restore active tab or modal from URL hash or localStorage
+    // Restore active tab or modal from URL query params, hash or localStorage
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramTab = urlParams.get("tab");
+    const paramMode = urlParams.get("mode");
+    if (paramMode) {
+      setGlobalDisplayMode(paramMode);
+    }
     const hash = window.location.hash ? window.location.hash.replace("#", "") : "";
     let savedWallSet = localStorage.getItem("curator_active_wall_set");
     let activeTab = "museum";
 
-    if (hash.startsWith("wall:")) {
+    if (paramTab) {
+      activeTab = paramTab;
+    } else if (hash.startsWith("wall:")) {
       savedWallSet = decodeURIComponent(hash.substring(5));
       activeTab = localStorage.getItem("curator_active_tab") || "museum";
     } else if (hash === "saved" || hash === "savedSets") {

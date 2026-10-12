@@ -12,8 +12,25 @@
 // - js/color-curves.js  (RGB curves, spline math, real-time SVG filters)
 // ==========================================================
 
-window.addEventListener("DOMContentLoaded", () => {
+(function() {
+  const params = new URLSearchParams(window.location.search);
+  const targetMode = params.get("mode");
+  const targetTab = params.get("tab");
+  if (targetMode) localStorage.setItem("curator_global_view_mode", targetMode);
+  if (targetTab) localStorage.setItem("curator_active_tab", targetTab);
+})();
+
+window.addEventListener("DOMContentLoaded", async () => {
   if (typeof initApp === "function") {
-    initApp();
+    await initApp();
+    const params = new URLSearchParams(window.location.search);
+    const targetMode = params.get("mode");
+    const targetTab = params.get("tab");
+    if (targetTab && typeof switchTab === "function") {
+      switchTab(targetTab);
+    }
+    if (targetMode && typeof setGlobalDisplayMode === "function") {
+      setGlobalDisplayMode(targetMode);
+    }
   }
 });

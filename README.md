@@ -60,32 +60,47 @@ If you have tens or hundreds of gigabytes of photos on an external SSD or SD car
 #### 🏛️ Generated Photo Sets (`🏛️ Photo Sets`)
 Dynamic compositional groupings (3-photo or 5-photo triptychs and sequences) with instant reordering, single-photo swapping, rotation, and slot-level criteria filtering.
 
-![Generated Photo Sets](documentation/screenshots/photo_sets_tab.png)
+- **Large Mode (Spread Focus)**:
+  ![Photo Sets Large Mode](documentation/screenshots/photo_sets_large_mode.png)
+- **List Mode (Dense Catalog Overview)**:
+  ![Photo Sets List Mode](documentation/screenshots/photo_sets_list_mode.png)
 
 #### ⭐ Saved Photo Sets (`⭐ Saved Photo Sets`)
 Curated set collections with custom editorial naming, drag-and-drop reordering, direct exhibition wall launch, duplication, and high-res folder exports.
 
-![Saved Photo Sets](documentation/screenshots/saved_photo_sets_tab.png)
+- **Large Mode (Set Spread Preview)**:
+  ![Saved Sets Large Mode](documentation/screenshots/saved_sets_large_mode.png)
+- **List Mode (Rapid Sequence Management)**:
+  ![Saved Sets List Mode](documentation/screenshots/saved_sets_list_mode.png)
 
 #### 📖 2-Page Canvas Booklet Spreads (`📖 Booklet & Canvases`)
-Interactive dual-page editorial layouts locked to fixed 16:7 aspect ratios. Features drag-and-drop canvas reordering, drag-to-crop boundary clamping, and instant 300 DPI booklet PDF export.
+Interactive dual-page editorial layouts locked to fixed aspect ratios (16:7 editorial spread, A4 landscape/portrait, square). Features drag-and-drop canvas reordering, drag-to-crop boundary clamping, and instant 300 DPI booklet PDF export.
 
-![Canvas Booklet Spread](documentation/screenshots/canvas_booklet_spread.png)
+![Canvas Booklet Spread](documentation/screenshots/booklet_canvas_editor.png)
 
 #### 📑 Saved Canvases Stream (`📑 Saved Canvases`)
 Overview of all formatted dual-page spreads with drag-and-drop booklet reordering, custom editorial titling, and multi-format booklet exports.
 
-![Saved Canvases Stream](documentation/screenshots/saved_canvases_tab.png)
+- **Large Mode (Spread Preview)**:
+  ![Saved Canvases Large Mode](documentation/screenshots/saved_canvases_large_mode.png)
+- **List Mode (Pagination Order)**:
+  ![Saved Canvases List Mode](documentation/screenshots/saved_canvases_list_mode.png)
 
 #### 📊 Visual Corpus Analytics (`📊 Image Analytics`)
 Live telemetry dashboard across the aggregated collection with 12 interactive Chart.js visualizations (symmetric 4×3 grid in List view), including camera hardware breakdowns (grouping analog/vintage film), ISO sensitivity tiers, color harmony, and capture timelines.
 
-![Visual Corpus Analytics](documentation/screenshots/analytics_overview.png)
+- **List Mode (Symmetric 4×3 Telemetry Grid with 12 Charts)**:
+  ![Visual Corpus Analytics List View](documentation/screenshots/analytics_overview.png)
+- **Large Mode (Detailed View)**:
+  ![Visual Corpus Analytics Large View](documentation/screenshots/analytics_large_mode.png)
 
 #### 🖼️ Photo Gallery & Catalog Inspector (`🖼️ Photo Gallery`)
 High-performance visual browser across the entire catalog with dynamic sorting (Book Sequence, Rating, Hue, Complexity, Brightness) and multi-attribute facet filtering.
 
-![Photo Gallery](documentation/screenshots/photo_gallery_tab.png)
+- **Large Mode (Visual Grid)**:
+  ![Photo Gallery Large Mode](documentation/screenshots/gallery_large_mode.png)
+- **List Mode (Dense Contact Sheet)**:
+  ![Photo Gallery List Mode](documentation/screenshots/gallery_list_mode.png)
 
 #### 🎨 Color Curves & Luma Histogram Studio
 Fine-tune tone curves across master Luma and RGB channels with smooth spline editing, 4-in-1 real-time histogram, and custom curve presets.
