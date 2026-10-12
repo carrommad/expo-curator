@@ -6,11 +6,47 @@
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, opacity 0.2s ease, transform 0.2s ease;
 }
 
 .set-card:hover {
   border-color: var(--border-accent);
+}
+
+.set-card.is-dragging {
+  opacity: 0.45;
+  transform: scale(0.99);
+}
+
+.set-card.drag-over-top {
+  border-top: 3px solid var(--accent-primary, #f59e0b) !important;
+}
+
+.set-card.drag-over-bottom {
+  border-bottom: 3px solid var(--accent-primary, #f59e0b) !important;
+}
+
+.set-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem 0.4rem;
+  border-radius: 4px;
+  cursor: grab;
+  color: var(--text-muted);
+  user-select: none;
+  font-size: 1.15rem;
+  line-height: 1;
+  transition: background 0.15s, color 0.15s;
+}
+
+.set-drag-handle:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.set-drag-handle:active {
+  cursor: grabbing;
 }
 
 .set-header {
