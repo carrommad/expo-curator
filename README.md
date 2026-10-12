@@ -39,6 +39,8 @@ If you have tens or hundreds of gigabytes of photos on an external SSD or SD car
 - On Windows: Double-click [`Importer.exe`](file:///c:/Users/cromero/Desktop/expo/Importer.exe) (or [`executables/windows/Importer.bat`](file:///c:/Users/cromero/Desktop/expo/executables/windows/Importer.bat)).
 - On Linux: Run `./executables/linux/Importer.sh` or `python3 -m expo.importer`.
 
+![Photo Importer Ingestion Engine](documentation/screenshots/importer_progress_window.png)
+
 - **Comprehensive Image & RAW Support**:
   - **Standard JPEG / PNG Collections**: If your library consists entirely of standard `.JPG`, `.JPEG`, or `.PNG` images (digital compact cameras, smartphones, exported edits, or film scans), the importer directly extracts EXIF telemetry, computes color histograms and shape complexity, and indexes them in sub-milliseconds without requiring any RAW handling.
   - **Smart RAW + JPEG Pairs**: When shooting in RAW+JPEG, the importer pairs `DSC001.JPG` with companion `DSC001.ARW` (or `.CR2`, `.NEF`, `.DNG`). It parses the fast JPEG for immediate indexing, records the RAW companion path in the catalog, and activates the live RAW develop engine inside Curator.
@@ -76,7 +78,16 @@ Curated set collections with custom editorial naming, drag-and-drop reordering, 
 #### 📖 2-Page Canvas Booklet Spreads (`📖 Booklet & Canvases`)
 Interactive dual-page editorial layouts locked to fixed aspect ratios (16:7 editorial spread, A4 landscape/portrait, square). Features drag-and-drop canvas reordering, drag-to-crop boundary clamping, and instant 300 DPI booklet PDF export.
 
-![Canvas Booklet Spread](documentation/screenshots/booklet_canvas_editor.png)
+- **Canvas Studio Editor**:
+  ![Canvas Booklet Editor](documentation/screenshots/booklet_canvas_editor.png)
+
+##### 📚 Diverse Booklet Editorial Layouts
+- **1-Photo Full-Bleed Double Page (`bleed-single`)**:
+  ![Full-Bleed Double Page Spread](documentation/screenshots/booklet_layout_bleed_single.png)
+- **2-Photo Solitary Page Duo (`diptych-split-pages`)**:
+  ![Solitary Page Duo Spread](documentation/screenshots/booklet_layout_diptych_split.png)
+- **3-Photo Classic 3-Column Triptych (`triptych-classic`)**:
+  ![Classic 3-Column Triptych Spread](documentation/screenshots/booklet_layout_triptych_classic.png)
 
 #### 📑 Saved Canvases Stream (`📑 Saved Canvases`)
 Overview of all formatted dual-page spreads with drag-and-drop booklet reordering, custom editorial titling, and multi-format booklet exports.
@@ -108,16 +119,16 @@ Fine-tune tone curves across master Luma and RGB channels with smooth spline edi
 ![Color Curves Studio](documentation/screenshots/color_curves_studio.png)
 
 #### 🏛️ Exhibition Wall Studio (Move vs. Crop Panning)
-Freeform spatial curatorial wall to preview prints in physical exhibition space.
+Freeform spatial curatorial wall to preview prints in physical exhibition space with real-world metric dimensions (e.g. 20×20 cm, 30×20 cm, 40×30 cm up to 90×30 cm panoramic), frame snapping, and drag-to-crop matting.
 - **✥ Move Mode (Default / Hold `Ctrl`)**: Drag picture frames freely across the wall; snap coordinates and resize frames via corner handles.
 - **✂ Crop / Pan Mode**: Click and drag *inside* a framed picture to pan the image within the matting window with boundary clamping.
 
-![Exhibition Wall Studio](documentation/screenshots/exhibition_wall_studio.png)
+![Exhibition Wall Studio Fullscreen](documentation/screenshots/exhibition_wall_studio.png)
 
-#### ⭐ Curatorial 3-Star Rating System & Detail Modal
-Rate images 1, 2, or 3 stars directly from cards, photo sets, or the detail modal. Ratings save atomically to `gallery/catalogs/*.json` and filter across all studio tabs.
+#### ⭐ Curatorial 3-Star Rating System & JPEG/RAW Metadata Inspector
+Rate images 1, 2, or 3 stars directly from cards, photo sets, or the detail modal. Inspect detailed EXIF telemetry, camera medium, shot configuration, color category, shape complexity, and RAW/companion asset status.
 
-![Star Rating and Photo Detail Modal](documentation/screenshots/star_rating_inspection.png)
+![JPEG RAW Detail Inspector and Star Rating](documentation/screenshots/raw_jpeg_detail_inspection.png)
 
 ---
 

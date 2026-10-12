@@ -178,6 +178,11 @@ function openModal(filename) {
           <div>${renderStarRatingWidget(item.file_name, item.rating || 0, 'star-rating-lg')}</div>
         </div>
         <div class="modal-info-row"><span>Book Sequence #</span><strong>${item.book_sequence_index}</strong></div>
+        <div class="modal-info-row"><span>Camera / Medium</span><strong>${item.camera_model ? (item.camera_make ? item.camera_make + ' ' : '') + item.camera_model : (item.camera_tag || 'Standard Digital')}</strong></div>
+        <div class="modal-info-row"><span>Format / RAW Asset</span><strong>${item.is_raw ? 'Camera RAW Master' : (item.raw_companion ? 'JPEG + RAW (' + item.raw_companion + ')' : (item.file_name.toLowerCase().endsWith('.arw') || item.file_name.toLowerCase().endsWith('.cr2') || item.file_name.toLowerCase().endsWith('.nef') || item.file_name.toLowerCase().endsWith('.dng') ? 'Camera RAW' : 'JPEG Original'))}</strong></div>
+        ${item.focal_length || item.f_number || item.iso ? `
+        <div class="modal-info-row"><span>Shot Parameters</span><strong>${item.focal_length ? item.focal_length + 'mm ' : ''}${item.f_number ? 'ƒ/' + item.f_number + ' ' : ''}${item.iso ? 'ISO ' + item.iso + ' ' : ''}${item.exposure_time ? item.exposure_time : ''}</strong></div>
+        ` : ''}
         <div class="modal-info-row"><span>Color Category</span><strong>${item.color_bucket.toUpperCase()}</strong></div>
         <div class="modal-info-row"><span>Dominant Hue</span><strong>${item.dominant_hue}°</strong></div>
         <div class="modal-info-row"><span>Orientation</span><strong>${item.orientation} (${item.aspect_ratio})</strong></div>
