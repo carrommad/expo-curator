@@ -451,18 +451,18 @@ function initCharts() {
   if (elCamera) {
     const camCounts = {};
     activeCatalog.forEach(d => {
-      let label = "Analog / Unknown";
+      let label = "Analog";
       if (d.camera_make || d.camera_model) {
         label = `${d.camera_make || ""} ${d.camera_model || ""}`.trim();
       } else if (d.camera_tag) {
         if (d.camera_tag === "sony") label = "Sony";
         else if (d.camera_tag === "panasonic") label = "Panasonic";
-        else if (d.camera_tag === "analog") label = "Analog / Film";
+        else if (d.camera_tag === "analog") label = "Analog";
         else label = d.camera_tag.charAt(0).toUpperCase() + d.camera_tag.slice(1);
       } else if (d.tags) {
         if (d.tags.includes("sony")) label = "Sony";
         else if (d.tags.includes("panasonic")) label = "Panasonic";
-        else if (d.tags.includes("analog")) label = "Analog / Film";
+        else if (d.tags.includes("analog")) label = "Analog";
       }
       camCounts[label] = (camCounts[label] || 0) + 1;
     });
