@@ -8,9 +8,9 @@
 
 **4. Be concise and report tersely.** Keep all answers minimal and direct. Avoid explanations, recaps, or background context unless explicitly asked. State facts and questions in as few words as possible. At the end of tasks, summarize strictly with: Done / Where / Notes / Risks.
 
-**5. Context first.** At conversation start or before planning, inspect recent entries in `development/CONVERSATION.md` and `git status` / `git log` to understand current workspace state.
+**5. Context first.** At conversation start or before planning, inspect recent entries in `documentation/CONVERSATION.md` and `git status` / `git log` to understand current workspace state.
 
-**6. Track progress.** Insert a one-line entry in `development/CONVERSATION.md` after each step (newest on top, directly below the header/target blockquote): timestamp, action, status. Group entries under a header matching the current conversation title with target scope in a blockquote directly below it: `# <Title>` followed by `> **Target:** <target path, repo/branch, or system area>`. If the header doesn't exist yet, create it at the top of the file. Use a notebook for documentation (markdown intent + self-contained bash/python cells with plots) **only when explicitly requested**. When performing workspace-wide or multi-worktree operations (e.g., branch synchronizations, worktree reorganizations), log them under the section corresponding to the target worktree/branch, or create a general workspace maintenance header if none applies.
+**6. Track progress.** Insert a one-line entry in `documentation/CONVERSATION.md` after each step (newest on top, directly below the header/target blockquote): timestamp, action, status. Group entries under a header matching the current conversation title with target scope in a blockquote directly below it: `# <Title>` followed by `> **Target:** <target path, repo/branch, or system area>`. If the header doesn't exist yet, create it at the top of the file. Use a notebook for documentation (markdown intent + self-contained bash/python cells with plots) **only when explicitly requested**. When performing workspace-wide or multi-worktree operations (e.g., branch synchronizations, worktree reorganizations), log them under the section corresponding to the target worktree/branch, or create a general workspace maintenance header if none applies.
 
 ## Guardrails
 
@@ -33,7 +33,7 @@
   - `gallery/catalogs/`: Catalog configurations.
   - `gallery/.thumbnails/`: Auto-generated WebP cache (hidden from explorer).
 - `executables/`: PyInstaller build scripts (`build_executables.py`) and packaged distributions.
-- `development/`: Local workspace notes, conversation logs (`CONVERSATION.md`), personal `TODO.md`, and agent rules (`AGENTS.md`).
+- `documentation/`: Local workspace notes, conversation logs (`CONVERSATION.md`), personal `TODO.md`, and agent rules (`AGENTS.md`).
 
 ## Workflow
 

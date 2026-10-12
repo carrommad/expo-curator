@@ -1,1 +1,0 @@
-are there any hardcoded paths that may crash when any of my friends try running Curator or Importer in a Linux or Windows distro? wheter bat sh or exe
