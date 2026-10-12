@@ -3,6 +3,7 @@
 // ==========================================================
 async function toggleSaveIndividualCanvas(idx) {
   const canvas = activeCanvases[idx];
+  if (!canvas) return;
   const existingIndex = savedCanvases.findIndex(sc => sc.id === canvas.id);
 
   if (existingIndex >= 0) {
@@ -12,6 +13,8 @@ async function toggleSaveIndividualCanvas(idx) {
       ...JSON.parse(JSON.stringify(canvas)),
       saved_at: new Date().toISOString()
     });
+    // Remove from activeCanvases now that it is saved
+    activeCanvases.splice(idx, 1);
   }
 
   // Persist to server
@@ -121,6 +124,12 @@ function renderSavedCanvasesUI() {
             <span style="font-size:0.75rem;background:rgba(255,255,255,0.08);padding:2px 6px;border-radius:4px;">SHAPE: ${canvas.shapeMask.toUpperCase()}</span>
           </div>
           <div style="display:flex;gap:0.5rem;align-items:center;margin-left:auto;">
+            <button class="btn btn-ghost" style="padding:0.35rem 0.65rem;font-size:0.8rem;border:1px solid rgba(255,255,255,0.15);" onclick="duplicateSavedCanvasIntoBooklet(${idx})" title="Duplicate this canvas into Booklet & Canvases as an editable copy">
+              📋 Duplicate
+            </button>
+            <button class="btn btn-ghost" style="padding:0.35rem 0.65rem;font-size:0.8rem;border:1px solid rgba(255,255,255,0.15);" onclick="openExhibitionWallForCanvas(${idx})" title="Open this canvas in Exhibition Wall Studio for color grading & layout">
+              🏛️ Exhibition Wall
+            </button>
             <button class="btn-export ${canvas.exported ? 'exported' : ''}" style="padding:0.35rem 0.65rem;font-size:0.8rem;" onclick="toggleExportIndividualCanvas(${idx})">
               ${canvas.exported ? '✓ Exported' : '💾 Export'}
             </button>
@@ -571,6 +580,29 @@ function loadSavedCanvasIntoStudio(idx) {
   renderCanvasesUI();
 }
 
+function duplicateSavedCanvasIntoBooklet(idx) {
+  const saved = savedCanvases[idx];
+  if (!saved) return;
+
+  const clone = JSON.parse(JSON.stringify(saved));
+  // Assign a fresh draft canvas ID and clear saved_at so it is recognized as a working draft
+  clone.id = "canvas_" + Date.now();
+  clone.title = (clone.title || "Canvas") + " (Copy)";
+  delete clone.saved_at;
+
+  activeCanvases.unshift(clone);
+  switchTab("booklet");
+  renderCanvasesUI();
+  renderStats();
+
+  setTimeout(() => {
+    const firstCard = document.querySelector("#canvasesContainer .canvas-card");
+    if (firstCard) {
+      firstCard.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, 100);
+}
+
 async function renameSavedCanvas(idx, val) {
   const original = savedCanvases[idx];
   if (!original) return;
@@ -656,7 +688,103 @@ async function toggleExportIndividualCanvas(idx) {
   }
 }
 
+// Helper: Render a photo with all its active color adjustments and curves baked onto an HTML5 2D Canvas
+async function renderPhotoWithColorGradingToCanvas(src, colorCfg) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth || img.width || 800;
+        const h = img.naturalHeight || img.height || 600;
+        const offCanvas = document.createElement("canvas");
+        offCanvas.width = w;
+        offCanvas.height = h;
+        const ctx = offCanvas.getContext("2d");
+
+        // 1. Standard CSS Filter pass (brightness, contrast, saturate, sepia, hue-rotate)
+        let filterStr = "";
+        if (colorCfg) {
+          if (colorCfg.brightness !== undefined && colorCfg.brightness !== 100) filterStr += `brightness(${colorCfg.brightness}%) `;
+          if (colorCfg.contrast !== undefined && colorCfg.contrast !== 100) filterStr += `contrast(${colorCfg.contrast}%) `;
+          if (colorCfg.saturation !== undefined && colorCfg.saturation !== 100) filterStr += `saturate(${colorCfg.saturation}%) `;
+          if (colorCfg.warmth) {
+            if (colorCfg.warmth > 0) filterStr += `sepia(${colorCfg.warmth * 0.45}%) `;
+            else filterStr += `hue-rotate(${colorCfg.warmth * 0.4}deg) `;
+          }
+          if (colorCfg.tint) filterStr += `hue-rotate(${colorCfg.tint * 0.6}deg) `;
+        }
+
+        if (filterStr.trim() && ctx.filter !== undefined) {
+          ctx.filter = filterStr.trim();
+        }
+
+        ctx.drawImage(img, 0, 0, w, h);
+
+        // Reset filter
+        if (ctx.filter !== undefined) ctx.filter = "none";
+
+        // 2. Custom Spline Curves & Gamma pass (if curves deviate from identity)
+        const needsCurveBake = colorCfg && colorCfg.curves && typeof buildInterpolatedCurveTable === 'function' &&
+          ((colorCfg.gamma && colorCfg.gamma !== 1.0) ||
+           !isCurveIdentity(colorCfg.curves.master) ||
+           !isCurveIdentity(colorCfg.curves.red) ||
+           !isCurveIdentity(colorCfg.curves.green) ||
+           !isCurveIdentity(colorCfg.curves.blue));
+
+        if (needsCurveBake) {
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const data = imgData.data;
+
+          const masterTable = buildInterpolatedCurveTable(colorCfg.curves.master || [], colorCfg.gamma || 1.0);
+          const redTable = buildInterpolatedCurveTable(colorCfg.curves.red || [], 1.0);
+          const greenTable = buildInterpolatedCurveTable(colorCfg.curves.green || [], 1.0);
+          const blueTable = buildInterpolatedCurveTable(colorCfg.curves.blue || [], 1.0);
+
+          for (let i = 0; i < data.length; i += 4) {
+            const rIn = data[i];
+            const gIn = data[i + 1];
+            const bIn = data[i + 2];
+
+            const rM = masterTable[rIn] * 255;
+            const gM = masterTable[gIn] * 255;
+            const bM = masterTable[bIn] * 255;
+
+            data[i] = Math.max(0, Math.min(255, Math.round(redTable[Math.round(rM)] * 255)));
+            data[i + 1] = Math.max(0, Math.min(255, Math.round(greenTable[Math.round(gM)] * 255)));
+            data[i + 2] = Math.max(0, Math.min(255, Math.round(blueTable[Math.round(bM)] * 255)));
+          }
+
+          ctx.putImageData(imgData, 0, 0);
+        }
+
+        resolve(offCanvas.toDataURL("image/jpeg", 0.95));
+      } catch (e) {
+        console.warn("Could not bake color curves to canvas:", e);
+        resolve(src);
+      }
+    };
+    img.onerror = () => resolve(src);
+    img.src = src;
+  });
+}
+
 async function captureSpreadForPdf(viewportEl) {
+  // Pre-bake all framed photos with their color curves and grading into data URLs
+  const imgElements = viewportEl.querySelectorAll(".masked-img-box img.draggable-frame");
+  const bakedUrls = new Map();
+
+  for (const img of imgElements) {
+    if (!img.src) continue;
+    let cfg = null;
+    const cfgAttr = img.getAttribute("data-color-config");
+    if (cfgAttr) {
+      try { cfg = JSON.parse(cfgAttr); } catch (e) {}
+    }
+    const baked = await renderPhotoWithColorGradingToCanvas(img.src, cfg);
+    bakedUrls.set(img, baked);
+  }
+
   return await html2canvas(viewportEl, {
     scale: 3,
     useCORS: true,
@@ -664,25 +792,21 @@ async function captureSpreadForPdf(viewportEl) {
     allowTaint: true,
     backgroundColor: null,
     onclone: (clonedDoc, clonedElement) => {
-      // html2canvas does not support CSS object-fit: cover on <img> tags and stretches images.
-      // We convert <img> draggable-frame elements into background-image styled containers with background-size: cover.
-      const imgBoxes = clonedElement.querySelectorAll(".masked-img-box");
-      imgBoxes.forEach(box => {
-        const img = box.querySelector("img.draggable-frame");
-        if (!img || !img.src) return;
+      const origBoxes = viewportEl.querySelectorAll(".masked-img-box");
+      const clonedBoxes = clonedElement.querySelectorAll(".masked-img-box");
 
-        const src = img.src;
-        const style = img.getAttribute("style") || "";
-        
-        // Extract object-position or transform-origin if present
+      clonedBoxes.forEach((box, bIdx) => {
+        const clonedImg = box.querySelector("img.draggable-frame");
+        if (!clonedImg) return;
+
+        const origBox = origBoxes[bIdx];
+        const origImg = origBox ? origBox.querySelector("img.draggable-frame") : null;
+        const bakedSrc = (origImg && bakedUrls.get(origImg)) || clonedImg.src;
+
+        const style = clonedImg.getAttribute("style") || "";
         const posMatch = style.match(/object-position:\s*([^;]+)/i);
         const bgPos = posMatch ? posMatch[1] : "center center";
 
-        // Extract filter
-        const filterMatch = style.match(/filter:\s*([^;]+)/i);
-        const filterCss = filterMatch ? filterMatch[1] : "none";
-
-        // Create a background-layer div that html2canvas renders with true aspect ratio cover
         const bgDiv = clonedDoc.createElement("div");
         bgDiv.className = "pdf-bg-cover-frame";
         bgDiv.style.cssText = `
@@ -691,17 +815,15 @@ async function captureSpreadForPdf(viewportEl) {
           left: 0;
           width: 100%;
           height: 100%;
-          background-image: url("${src}");
+          background-image: url("${bakedSrc}");
           background-size: cover;
           background-position: ${bgPos};
           background-repeat: no-repeat;
-          filter: ${filterCss};
           pointer-events: none;
         `;
 
-        // Hide original img and insert background container
-        img.style.display = "none";
-        box.insertBefore(bgDiv, img);
+        clonedImg.style.display = "none";
+        box.insertBefore(bgDiv, clonedImg);
       });
     }
   });
