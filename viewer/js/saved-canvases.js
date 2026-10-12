@@ -43,16 +43,74 @@ function renderSavedCanvasesUI() {
   container.innerHTML = "";
   const titleFont = globalTypography.fontFamilyTitle || "'Space Grotesk', sans-serif";
 
-  savedCanvases.map((c, i) => [c, i]).reverse().forEach(([canvas, idx]) => {
+  savedCanvases.map((c, i) => [c, i]).reverse().forEach(([canvas, idx], rIdx) => {
     const card = document.createElement("div");
     card.className = "canvas-card";
     card.id = `saved_canvas_card_${idx}`;
+    card.dataset.idx = idx;
+    card.draggable = true;
+
+    // Drag and drop reordering for saved canvases
+    card.ondragstart = (e) => {
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", idx);
+      card.classList.add("is-dragging");
+    };
+    card.ondragend = () => {
+      document.querySelectorAll(".canvas-card").forEach(c => {
+        c.classList.remove("is-dragging", "drag-over-top", "drag-over-bottom");
+      });
+    };
+    card.ondragover = (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      const rect = card.getBoundingClientRect();
+      const mid = rect.top + rect.height / 2;
+      if (e.clientY < mid) {
+        card.classList.add("drag-over-top");
+        card.classList.remove("drag-over-bottom");
+      } else {
+        card.classList.add("drag-over-bottom");
+        card.classList.remove("drag-over-top");
+      }
+    };
+    card.ondragleave = () => {
+      card.classList.remove("drag-over-top", "drag-over-bottom");
+    };
+    card.ondrop = async (e) => {
+      e.preventDefault();
+      card.classList.remove("drag-over-top", "drag-over-bottom");
+      const srcIdx = parseInt(e.dataTransfer.getData("text/plain"), 10);
+      if (isNaN(srcIdx) || srcIdx === idx) return;
+
+      const rect = card.getBoundingClientRect();
+      // Note: savedCanvases is rendered reversed, so dropping "above" means inserting AFTER target in raw array
+      const dropAbove = e.clientY < (rect.top + rect.height / 2);
+      const movedItem = savedCanvases.splice(srcIdx, 1)[0];
+      let targetIdx = savedCanvases.findIndex(c => c.id === canvas.id);
+      if (dropAbove) {
+        targetIdx++; // In reversed display, above = higher index in underlying array
+      }
+      savedCanvases.splice(Math.max(0, targetIdx), 0, movedItem);
+
+      try {
+        await fetch("/api/saved_canvases", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(savedCanvases, null, 2)
+        });
+      } catch (err) {
+        console.error("Failed saving reordered canvases:", err);
+      }
+      renderSavedCanvasesUI();
+    };
 
     const ctrlBarHtml = `
       <div class="canvas-ctrl-bar">
-        <!-- ROW 1: Full-width Canvas Title -->
-        <div class="canvas-ctrl-row-1" style="width:100%;">
-          <input type="text" class="canvas-title-edit" value="${canvas.title || ''}" onchange="renameSavedCanvas(${idx}, this.value)" placeholder="Enter Canvas Name..." title="Canvas Title (editable)" style="width:100%;font-size:1.1rem;font-weight:700;" />
+        <!-- ROW 1: Drag handle + Full-width Canvas Title -->
+        <div class="canvas-ctrl-row-1" style="width:100%;display:flex;align-items:center;gap:0.6rem;">
+          <span class="canvas-drag-handle" title="Drag to reorder saved canvas">⠿</span>
+          <input type="text" class="canvas-title-edit" value="${canvas.title || ''}" onchange="renameSavedCanvas(${idx}, this.value)" placeholder="Enter Canvas Name..." title="Canvas Title (editable)" style="flex:1;font-size:1.1rem;font-weight:700;" />
         </div>
         <!-- ROW 2: Metadata Badges (Left) & Actions (Right) -->
         <div class="canvas-ctrl-row-2" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;width:100%;padding-top:0.4rem;border-top:1px solid rgba(255,255,255,0.06);">

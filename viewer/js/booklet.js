@@ -81,7 +81,7 @@ function initInitialCanvases() {
   activeCanvases = [];
 
   if (savedCanvases && savedCanvases.length > 0) {
-    activeCanvases = JSON.parse(JSON.stringify(savedCanvases));
+    activeCanvases = JSON.parse(JSON.stringify(savedCanvases.slice().reverse()));
     activeCanvases.forEach(c => {
       c.bgColor = c.bgColor || "#FFFFFF";
       c.shapeMask = c.shapeMask || "rectangle";
@@ -351,6 +351,51 @@ function renderCanvasesUI() {
     const card = document.createElement("div");
     card.className = `canvas-card format-${globalBookletFormat}`;
     card.id = `canvas_card_${idx}`;
+    card.dataset.idx = idx;
+    card.draggable = true;
+
+    // Drag and drop reordering
+    card.ondragstart = (e) => {
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", idx);
+      card.classList.add("is-dragging");
+    };
+    card.ondragend = () => {
+      document.querySelectorAll(".canvas-card").forEach(c => {
+        c.classList.remove("is-dragging", "drag-over-top", "drag-over-bottom");
+      });
+    };
+    card.ondragover = (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      const rect = card.getBoundingClientRect();
+      const mid = rect.top + rect.height / 2;
+      if (e.clientY < mid) {
+        card.classList.add("drag-over-top");
+        card.classList.remove("drag-over-bottom");
+      } else {
+        card.classList.add("drag-over-bottom");
+        card.classList.remove("drag-over-top");
+      }
+    };
+    card.ondragleave = () => {
+      card.classList.remove("drag-over-top", "drag-over-bottom");
+    };
+    card.ondrop = (e) => {
+      e.preventDefault();
+      card.classList.remove("drag-over-top", "drag-over-bottom");
+      const srcIdx = parseInt(e.dataTransfer.getData("text/plain"), 10);
+      if (isNaN(srcIdx) || srcIdx === idx) return;
+
+      const rect = card.getBoundingClientRect();
+      const insertBefore = e.clientY < (rect.top + rect.height / 2);
+      const movedItem = activeCanvases.splice(srcIdx, 1)[0];
+      let targetIdx = idx;
+      if (srcIdx < idx) targetIdx--;
+      if (!insertBefore) targetIdx++;
+      activeCanvases.splice(Math.max(0, targetIdx), 0, movedItem);
+      renderCanvasesUI();
+    };
 
     const isSaved = savedCanvases.some(sc => sc.id === canvas.id);
 
@@ -384,9 +429,12 @@ function renderCanvasesUI() {
 
     const ctrlBarHtml = `
       <div class="canvas-ctrl-bar">
-        <!-- ROW 1: Spread Title, View in Large button & Save Button -->
+        <!-- ROW 1: Drag Handle, Spread Title, View in Large button & Save Button -->
         <div class="canvas-ctrl-row-1">
-          <input type="text" class="canvas-title-edit" value="${canvas.title}" onchange="updateCanvasField(${idx}, 'title', this.value)" title="Spread Title (editable)" placeholder="Enter Canvas Name..." />
+          <div style="display:flex;align-items:center;gap:0.6rem;flex:1;">
+            <span class="canvas-drag-handle" title="Drag to reorder canvas">⠿</span>
+            <input type="text" class="canvas-title-edit" value="${canvas.title}" onchange="updateCanvasField(${idx}, 'title', this.value)" title="Spread Title (editable)" placeholder="Enter Canvas Name..." style="flex:1;" />
+          </div>
           <div style="display:flex;gap:0.5rem;align-items:center;">
             <button class="btn btn-ghost" style="padding:0.35rem 0.75rem;font-size:0.8rem;border:1px solid rgba(255,255,255,0.15);" onclick="duplicateActiveCanvas(${idx})" title="Duplicate this canvas into an editable copy">
               📋 Duplicate

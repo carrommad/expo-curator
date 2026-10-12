@@ -19,6 +19,42 @@
   max-width: 1240px;
   width: 100%;
   margin: 0 auto;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.canvas-card.is-dragging {
+  opacity: 0.45;
+  transform: scale(0.98);
+}
+
+.canvas-card.drag-over-top {
+  border-top: 3px solid var(--accent-primary, #f59e0b) !important;
+}
+
+.canvas-card.drag-over-bottom {
+  border-bottom: 3px solid var(--accent-primary, #f59e0b) !important;
+}
+
+.canvas-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  cursor: grab;
+  color: var(--text-muted);
+  user-select: none;
+  font-size: 1.1rem;
+  transition: background 0.15s, color 0.15s;
+}
+
+.canvas-drag-handle:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.canvas-drag-handle:active {
+  cursor: grabbing;
 }
 
 /* Canvas Toolbar */
@@ -54,12 +90,12 @@
 .canvas-title-edit {
   background: transparent;
   border: none;
-  border-bottom: 1px dashed rgba(255, 255, 255, 0.35);
+  border-bottom: 1.5px dashed rgba(255, 255, 255, 0.35);
   color: var(--text-main);
-  font-family: 'Courier Prime', var(--font-display), monospace;
-  font-size: 1.05rem;
+  font-family: var(--font-main);
+  font-size: 1.1rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.02em;
   padding: 0.25rem 0;
   outline: none;
   flex: 1;

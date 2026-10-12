@@ -1,6 +1,10 @@
 # 3-Star Picture Rating System & Standalone Root Executables (v3.2)
 > **Target:** c:/Users/cromero/Desktop/expo (branch: v3-standalone-executable, tag: 3.2)
 
+- 2026-10-12T13:26:00+02:00: Standardized card title typography across all sections (Photo Sets, Saved Photo Sets, Booklet Canvases, and Saved Canvases) in [booklet.css](file:///c:/Users/cromero/Desktop/expo/viewer/css/booklet.css) and [sets-gallery.css](file:///c:/Users/cromero/Desktop/expo/viewer/css/sets-gallery.css) to uniform `var(--font-main)` (`Plus Jakarta Sans`), 1.1rem size, 700 weight, 0.02em letter-spacing, normal case, and matching dashed underline. Recompiled and refreshed root [Curator.exe](file:///c:/Users/cromero/Desktop/expo/Curator.exe). Status: Done.
+
+- 2026-10-11T19:19:00+02:00: Added drag-and-drop reordering for canvases across both "Booklet & Canvases" ([booklet.js](file:///c:/Users/cromero/Desktop/expo/viewer/js/booklet.js)) and "Saved Canvases" ([saved-canvases.js](file:///c:/Users/cromero/Desktop/expo/viewer/js/saved-canvases.js)) with visual drag handles (`⠿`), drop indicator boundaries, and immediate persistence to disk; ensured newest saved canvases appear first upon restart in `initInitialCanvases()`. Recompiled and deployed updated [Curator.exe](file:///c:/Users/cromero/Desktop/expo/Curator.exe) to root. Status: Done.
+
 - 2026-10-11T19:10:00+02:00: Updated `addNewBlankCanvas()` in [booklet.js](file:///c:/Users/cromero/Desktop/expo/viewer/js/booklet.js) to pick from `savedSets.slice().reverse()` so adding a canvas defaults to the newest saved sets. Recompiled and refreshed root [Curator.exe](file:///c:/Users/cromero/Desktop/expo/Curator.exe). Status: Done.
 
 - 2026-10-11T19:05:00+02:00: Reversed default canvas generation order in [booklet.js](file:///c:/Users/cromero/Desktop/expo/viewer/js/booklet.js) (`savedSets.slice().reverse()`) so the newest saved photo sets appear first at the top of the "Booklet & Canvases" tab. Recompiled and refreshed root [Curator.exe](file:///c:/Users/cromero/Desktop/expo/Curator.exe). Status: Done.

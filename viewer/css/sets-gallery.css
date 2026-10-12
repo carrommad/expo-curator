@@ -29,15 +29,27 @@
   min-width: 0;
 }
 
+.set-title-wrap h3 {
+  font-family: var(--font-main);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text-main);
+  margin: 0;
+}
+
 .set-title-wrap .editorial-title-input {
   min-width: 140px;
   max-width: 100%;
   width: auto;
   field-sizing: content;
-  border-bottom: 1.5px dashed rgba(255, 255, 255, 0.4);
-  font-family: inherit;
+  border-bottom: 1.5px dashed rgba(255, 255, 255, 0.35);
+  font-family: var(--font-main);
+  font-size: 1.1rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--text-main);
   padding: 2px 4px;
 }
 
