@@ -15,7 +15,6 @@ executables/bin/
 *.exe
 uv.lock
 .pytest_cache/
-.local/
 
 
 
