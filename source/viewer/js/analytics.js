@@ -544,6 +544,123 @@ function initCharts() {
     });
   }
 
+  // 11. ISO Sensitivity & Light Tier (Bar Chart)
+  const elIso = document.getElementById("isoExposureChart");
+  if (elIso) {
+    const isoBins = {
+      "Base (≤100)": 0,
+      "Day (200-400)": 0,
+      "Golden (800-1600)": 0,
+      "Lowlight (3200+)": 0,
+      "Unknown / Analog": 0,
+    };
+
+    activeCatalog.forEach(d => {
+      const iso = typeof d.iso === "number" ? d.iso : parseInt(d.iso);
+      if (isNaN(iso) || iso <= 0) {
+        isoBins["Unknown / Analog"]++;
+      } else if (iso <= 100) {
+        isoBins["Base (≤100)"]++;
+      } else if (iso <= 400) {
+        isoBins["Day (200-400)"]++;
+      } else if (iso <= 1600) {
+        isoBins["Golden (800-1600)"]++;
+      } else {
+        isoBins["Lowlight (3200+)"]++;
+      }
+    });
+
+    const isoLabels = Object.keys(isoBins);
+    const isoColors = ["#38bdf8", "#34d399", "#fbbf24", "#f43f5e", "#64748b"];
+
+    activeChartInstances.iso = new Chart(elIso, {
+      type: "bar",
+      data: {
+        labels: isoLabels,
+        datasets: [{
+          label: "Photos",
+          data: isoLabels.map(k => isoBins[k]),
+          backgroundColor: isoColors,
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => ` ${ctx.parsed.y} photos (${ctx.label})`
+            }
+          }
+        },
+        scales: {
+          x: { ticks: { color: "#cbd5e1", font: { size: 10, family: "Plus Jakarta Sans" } }, grid: { display: false } },
+          y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(255,255,255,0.06)" } }
+        }
+      }
+    });
+  }
+
+  // 12. Color Temperature & Chromatic Harmony (Doughnut Chart)
+  const elTemp = document.getElementById("colorTemperatureChart");
+  if (elTemp) {
+    const tempCounts = {
+      "Warm Tones (Red/Gold)": 0,
+      "Cool Tones (Blue/Cyan)": 0,
+      "Earthy / Green": 0,
+      "Monochrome / B&W": 0,
+    };
+
+    activeCatalog.forEach(d => {
+      if (d.is_monochrome) {
+        tempCounts["Monochrome / B&W"]++;
+      } else {
+        const hue = typeof d.dominant_hue === "number" ? d.dominant_hue : (typeof d.mean_hue === "number" ? d.mean_hue : 0);
+        if (hue >= 180 && hue <= 270) {
+          tempCounts["Cool Tones (Blue/Cyan)"]++;
+        } else if (hue >= 75 && hue < 180) {
+          tempCounts["Earthy / Green"]++;
+        } else {
+          // 0-75 (Red/Orange/Yellow) and 270-360 (Magenta/Pink/Warm Red)
+          tempCounts["Warm Tones (Red/Gold)"]++;
+        }
+      }
+    });
+
+    const tempLabels = Object.keys(tempCounts);
+    const tempColors = ["#f97316", "#0ea5e9", "#10b981", "#94a3b8"];
+
+    activeChartInstances.temperature = new Chart(elTemp, {
+      type: "doughnut",
+      data: {
+        labels: tempLabels,
+        datasets: [{
+          data: tempLabels.map(k => tempCounts[k]),
+          backgroundColor: tempColors,
+          borderColor: "#0f172a",
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: "right",
+            labels: { color: "#e2e8f0", font: { size: 11, family: "Plus Jakarta Sans" } }
+          },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => ` ${ctx.label}: ${ctx.raw} photos`
+            }
+          }
+        }
+      }
+    });
+  }
+
   // Restore saved card positions and setup drag-and-drop
   restoreAnalyticsCardOrder();
   setupAnalyticsDragAndDrop();
