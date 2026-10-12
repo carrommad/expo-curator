@@ -17,7 +17,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 SRC_DIR = ROOT_DIR / "src"
 VIEWER_DIR = ROOT_DIR / "viewer"
 EXECUTABLES_DIR = ROOT_DIR / "executables"
-DIST_DIR = EXECUTABLES_DIR / "windows" / "dist"
+WINDOWS_DIR = EXECUTABLES_DIR / "windows"
 BUILD_DIR = EXECUTABLES_DIR / "build"
 SPECS_DIR = BUILD_DIR / "specs"
 
@@ -27,7 +27,7 @@ def build_app(app_name: str, entry_script: Path, mode: str = "onefile") -> None:
     print(f"Building {app_name} in [{mode.upper()}] mode...")
     print(f"=======================================================")
 
-    dist_path = DIST_DIR / mode
+    dist_path = WINDOWS_DIR if mode == "onefile" else (WINDOWS_DIR / "bundle")
     dist_path.mkdir(parents=True, exist_ok=True)
     SPECS_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -167,7 +167,7 @@ def main():
 
     print("\n" + "=" * 65)
     print("ALL BUILDS COMPLETED SUCCESSFULLY!")
-    print(f"Output binaries located in: {DIST_DIR.resolve()}")
+    print(f"Output binaries located in: {WINDOWS_DIR.resolve()}")
     print("=" * 65)
 
 

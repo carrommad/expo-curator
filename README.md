@@ -7,8 +7,12 @@ An image curation, automated sub-classification, booklet design, and exhibition 
 ## 🚀 Quickstart
 
 ### 🪟 Windows Users
-- **Option 1 (Instant / No Python needed)**: Double-click [`Curator.exe`](file:///c:/Users/cromero/Desktop/expo/Curator.exe) or [`Importer.exe`](file:///c:/Users/cromero/Desktop/expo/Importer.exe) in the project root.
-- **Option 2 (Live / Uncompiled Source Code)**: Double-click [`executables/windows/Curator.bat`](file:///c:/Users/cromero/Desktop/expo/executables/windows/Curator.bat) or [`executables/windows/Importer.bat`](file:///c:/Users/cromero/Desktop/expo/executables/windows/Importer.bat).
+- **Standalone `.exe` (No Python needed)**: 
+  - Double-click [`executables/windows/Curator.exe`](file:///c:/Users/cromero/Desktop/expo/executables/windows/Curator.exe) or [`executables/windows/Importer.exe`](file:///c:/Users/cromero/Desktop/expo/executables/windows/Importer.exe) (also copied to project root).
+  - Fully self-contained single-file binaries with embedded Python runtime. Perfect for friends who don't have Python installed.
+- **Direct Source `.bat` (No Compilation Required)**:
+  - Double-click [`executables/windows/Curator.bat`](file:///c:/Users/cromero/Desktop/expo/executables/windows/Curator.bat) or [`executables/windows/Importer.bat`](file:///c:/Users/cromero/Desktop/expo/executables/windows/Importer.bat).
+  - Runs directly against the live Python source code without needing to build or recompile. Any edits to `src/` or `viewer/` take effect immediately on next run or page refresh.
 
 ### 🐧 Linux (Ubuntu / Debian) Users
 1. **Install Prerequisites**:
@@ -140,7 +144,7 @@ python executables/build_executables.py --mode onefile
 # Or build portable folder only
 python executables/build_executables.py --mode onedir
 ```
-Output binaries are generated in `executables/windows/dist/onefile/` and `executables/windows/dist/onedir/`.
+Output binaries are generated in `executables/windows/` (for single-file `.exe`) and `executables/windows/bundle/` (for `--onedir`).
 
 ---
 
@@ -148,10 +152,14 @@ Output binaries are generated in `executables/windows/dist/onefile/` and `execut
 
 ```text
 expo/
-├── Curator.exe              # Standalone web curator studio binary (one-click run)
-├── Importer.exe             # Standalone photo album importer binary (one-click run)
+├── Curator.exe              # Standalone web curator studio binary (root convenience copy)
+├── Importer.exe             # Standalone photo album importer binary (root convenience copy)
 ├── executables/             # Packaging, runners & build automation
-│   ├── windows/             # Windows batch runners (Curator.bat, Importer.bat) & dist builds
+│   ├── windows/             # Windows standalone .exe binaries AND direct uncompiled .bat runners
+│   │   ├── Curator.exe      # Compiled standalone executable
+│   │   ├── Importer.exe     # Compiled standalone executable
+│   │   ├── Curator.bat      # Live source runner (no compilation needed)
+│   │   └── Importer.bat     # Live source runner (no compilation needed)
 │   ├── linux/               # Linux bash runners (Curator.sh, Importer.sh)
 │   ├── build_executables.py # Standalone PyInstaller build script
 │   └── make_icons.py        # Multi-resolution Windows icon generator

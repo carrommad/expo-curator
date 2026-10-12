@@ -1,6 +1,10 @@
 # 3-Star Picture Rating System & Standalone Root Executables (v3.2)
 > **Target:** c:/Users/cromero/Desktop/expo (branch: v3-standalone-executable, tag: 3.2)
 
+- 2026-10-12T13:50:00+02:00: Unified Windows runners and executables into [executables/windows/](file:///c:/Users/cromero/Desktop/expo/executables/windows/) (`Curator.exe`, `Importer.exe`, `Curator.bat`, `Importer.bat`); updated [build_executables.py](file:///c:/Users/cromero/Desktop/expo/executables/build_executables.py) to output single-file builds directly into `executables/windows/`; documented in [README.md](file:///c:/Users/cromero/Desktop/expo/README.md) the difference between `.bat` (live source, no compilation needed) and `.exe` (standalone for non-Python users). Status: Done.
+
+- 2026-10-12T13:48:00+02:00: Removed obsolete redundant [build/](file:///c:/Users/cromero/Desktop/expo/build/) directory from workspace root; all build caches are centralized under `executables/build/`. Status: Done.
+
 - 2026-10-12T13:47:00+02:00: Consolidated [executables/](file:///c:/Users/cromero/Desktop/expo/executables/) folder structure: removed obsolete `tests/` and `specs/` directories; redirected build output to `executables/windows/dist/` and spec cache to `executables/build/specs/` in [build_executables.py](file:///c:/Users/cromero/Desktop/expo/executables/build_executables.py); updated [.gitignore](file:///c:/Users/cromero/Desktop/expo/.gitignore) and [README.md](file:///c:/Users/cromero/Desktop/expo/README.md). Status: Done.
 
 - 2026-10-12T13:44:00+02:00: Cleaned up loose untracked test images (`DSC03303.ARW` and `DSC03303.JPG`) from [images/](file:///c:/Users/cromero/Desktop/expo/images/) so the directory contains only organized subfolders (`catalogs/`, `presets/`, `thumbnails/`). Status: Done.
