@@ -57,37 +57,52 @@ If you have tens or hundreds of gigabytes of photos on an external SSD or SD car
 
 ### 2. Studio Interface & Visual Showcase
 
-#### 📊 Visual Corpus Analytics (12 Symmetric Curatorial Charts)
-Live telemetry dashboard across the aggregated collection with 12 interactive Chart.js visualizations (4×3 grid in List view), including camera hardware breakdowns (grouping analog/vintage film), ISO sensitivity tiers, color harmony, and capture timelines.
+#### 🏛️ Generated Photo Sets (`🏛️ Photo Sets`)
+Dynamic compositional groupings (3-photo or 5-photo triptychs and sequences) with instant reordering, single-photo swapping, rotation, and slot-level criteria filtering.
 
-![Visual Corpus Analytics](development/screenshots/analytics_overview.png)
+![Generated Photo Sets](documentation/screenshots/photo_sets_tab.png)
 
-#### 📖 2-Page Canvas Booklet Spreads
+#### ⭐ Saved Photo Sets (`⭐ Saved Photo Sets`)
+Curated set collections with custom editorial naming, drag-and-drop reordering, direct exhibition wall launch, duplication, and high-res folder exports.
+
+![Saved Photo Sets](documentation/screenshots/saved_photo_sets_tab.png)
+
+#### 📖 2-Page Canvas Booklet Spreads (`📖 Booklet & Canvases`)
 Interactive dual-page editorial layouts locked to fixed 16:7 aspect ratios. Features drag-and-drop canvas reordering, drag-to-crop boundary clamping, and instant 300 DPI booklet PDF export.
 
-![Canvas Booklet Spread](development/screenshots/canvas_booklet_spread.png)
+![Canvas Booklet Spread](documentation/screenshots/canvas_booklet_spread.png)
 
-#### 📑 Saved Canvases Stream
+#### 📑 Saved Canvases Stream (`📑 Saved Canvases`)
 Overview of all formatted dual-page spreads with drag-and-drop booklet reordering, custom editorial titling, and multi-format booklet exports.
 
-![Saved Canvases Stream](development/screenshots/saved_canvases_tab.png)
+![Saved Canvases Stream](documentation/screenshots/saved_canvases_tab.png)
+
+#### 📊 Visual Corpus Analytics (`📊 Image Analytics`)
+Live telemetry dashboard across the aggregated collection with 12 interactive Chart.js visualizations (symmetric 4×3 grid in List view), including camera hardware breakdowns (grouping analog/vintage film), ISO sensitivity tiers, color harmony, and capture timelines.
+
+![Visual Corpus Analytics](documentation/screenshots/analytics_overview.png)
+
+#### 🖼️ Photo Gallery & Catalog Inspector (`🖼️ Photo Gallery`)
+High-performance visual browser across the entire catalog with dynamic sorting (Book Sequence, Rating, Hue, Complexity, Brightness) and multi-attribute facet filtering.
+
+![Photo Gallery](documentation/screenshots/photo_gallery_tab.png)
 
 #### 🎨 Color Curves & Luma Histogram Studio
 Fine-tune tone curves across master Luma and RGB channels with smooth spline editing, 4-in-1 real-time histogram, and custom curve presets.
 
-![Color Curves Studio](development/screenshots/color_curves_studio.png)
+![Color Curves Studio](documentation/screenshots/color_curves_studio.png)
 
 #### 🏛️ Exhibition Wall Studio (Move vs. Crop Panning)
 Freeform spatial curatorial wall to preview prints in physical exhibition space.
 - **✥ Move Mode (Default / Hold `Ctrl`)**: Drag picture frames freely across the wall; snap coordinates and resize frames via corner handles.
 - **✂ Crop / Pan Mode**: Click and drag *inside* a framed picture to pan the image within the matting window with boundary clamping.
 
-![Exhibition Wall Studio](development/screenshots/exhibition_wall_studio.png)
+![Exhibition Wall Studio](documentation/screenshots/exhibition_wall_studio.png)
 
-#### ⭐ Curatorial 3-Star Rating System & Inspection
+#### ⭐ Curatorial 3-Star Rating System & Detail Modal
 Rate images 1, 2, or 3 stars directly from cards, photo sets, or the detail modal. Ratings save atomically to `gallery/catalogs/*.json` and filter across all studio tabs.
 
-![Star Rating and Photo Detail Modal](development/screenshots/star_rating_inspection.png)
+![Star Rating and Photo Detail Modal](documentation/screenshots/star_rating_inspection.png)
 
 ---
 
@@ -115,19 +130,6 @@ Inside the Color Curves studio (`🎨 Color / Curves`):
 - **Toggle Behavior**: Clicking the active star unrates the image back to 0.
 - **In-Place Catalog Persistence**: Ratings are saved directly in `gallery/catalogs/*.json` via atomic updates and synced to in-memory cache.
 - **Filtering & Sorting**: Filter gallery by rating (All, 3 Stars, 2+ Stars, 1+ Stars, Unrated) and sort by Rating (Highest ★ First).
-
----
-
-### 6. 3D Exhibition Wall View: Trials & Architectural Findings
-An interactive 3D perspective viewer was explored for the Exhibition Wall Studio with the following specifications:
-- **Target Specifications**: 2.00m × 2.00m physical square wall, observer stationed at 2.00m distance along the perpendicular Z axis, standing eye height of 1.75m, with viewpoint motion strictly constrained to the XY plane.
-- **Implementation Attempts**:
-  1. *CSS 3D Transforms & Perspective* (`perspective: 1200px`, `preserve-3d`, `translate3d` + `rotateX`/`rotateY`): Flexbox container bounds and perspective translation pushed the wall plane off-center and stacked photos along the right edge.
-  2. *Bounding Box Normalization & Scaling*: Bounding-box scaling of 2D canvas pixel coordinates onto a 500px × 500px square plane caused nested cropping frames (`cropX`, `cropY`, `cropZoom`, custom shape masks) to compound transform offsets.
-- **Root Cause & Technical Recommendation**: 
-  - Pure CSS 3D perspective transforms are fragile when combined with dynamic 2D whiteboard coordinate systems, nested sub-element cropping viewports, and SVG curve filters.
-  - The experimental 3D CSS code was reverted back to maintain studio stability.
-  - If 3D exhibition rendering is revisited, it is recommended to implement a dedicated WebGL canvas (e.g., Three.js / regl) where the 2m × 2m wall and photos are rendered as textured quads with a true perspective camera (`fov`, `aspect`, `eye: [x, y, 2.0]`).
 
 ---
 
