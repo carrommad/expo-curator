@@ -906,14 +906,14 @@ async function exportSingleCanvasPdf(idx) {
     const pdfFileName = `${safeTitle}_2Page_Booklet.pdf`;
     pdf.save(pdfFileName);
 
-    // Also persist PDF into gallery/booklet/pdf/ on server disk
+    // Also persist PDF into gallery/exports/canvases/ on server disk
     try {
       const pdfBase64 = pdf.output("datauristring");
       fetch("/api/save_pdf", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ filename: pdfFileName, content: pdfBase64 })
-      }).catch(err => console.warn("Could not persist PDF to gallery/booklet/pdf:", err));
+        body: JSON.stringify({ filename: pdfFileName, subfolder: "canvases", content: pdfBase64 })
+      }).catch(err => console.warn("Could not persist PDF to gallery/exports/canvases:", err));
     } catch (e) {}
 }
 
@@ -972,14 +972,14 @@ async function exportBookletPdf() {
       const pdfFileName = "Exhibition_Curated_Booklet_2Page.pdf";
       pdf.save(pdfFileName);
 
-      // Also persist PDF into gallery/booklet/pdf/ on server disk
+      // Also persist PDF into gallery/exports/booklet/ on server disk
       try {
         const pdfBase64 = pdf.output("datauristring");
         fetch("/api/save_pdf", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ filename: pdfFileName, content: pdfBase64 })
-        }).catch(err => console.warn("Could not persist complete booklet PDF to gallery/booklet/pdf:", err));
+          body: JSON.stringify({ filename: pdfFileName, subfolder: "booklet", content: pdfBase64 })
+        }).catch(err => console.warn("Could not persist complete booklet PDF to gallery/exports/booklet:", err));
       } catch (e) {}
     }
   } catch (err) {

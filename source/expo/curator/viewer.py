@@ -901,17 +901,24 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
             try:
                 data = json.loads(body.decode("utf-8"))
                 filename = data.get("filename", "booklet.pdf")
+                subfolder = data.get("subfolder", "booklet")  # "canvases" or "booklet"
                 b64_content = data.get("content", "")
                 if "," in b64_content:
                     b64_content = b64_content.split(",", 1)[1]
                 pdf_bytes = base64.b64decode(b64_content)
 
-                pdf_dir = GALLERY_DIR / "booklet" / "pdf"
+                if subfolder == "canvases":
+                    pdf_dir = GALLERY_DIR / "exports" / "canvases"
+                else:
+                    pdf_dir = GALLERY_DIR / "exports" / "booklet"
                 pdf_dir.mkdir(parents=True, exist_ok=True)
                 pdf_path = pdf_dir / filename
 
                 with open(pdf_path, "wb") as f:
                     f.write(pdf_bytes)
+
+                # Open destination folder in native File Explorer
+                open_in_file_manager(pdf_dir)
 
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json")
@@ -976,7 +983,7 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
             try:
                 data = json.loads(body.decode("utf-8"))
                 sets_list = data.get("sets", [])
-                export_root = GALLERY_DIR / "exports" / "saved_sets"
+                export_root = GALLERY_DIR / "exports" / "sets"
                 export_root.mkdir(parents=True, exist_ok=True)
 
                 for item in sets_list:
@@ -997,7 +1004,7 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Access-Control-Allow-Origin", "*")
                 self.end_headers()
-                self.wfile.write(b'{"status": "exported", "path": "gallery/exports/saved_sets"}')
+                self.wfile.write(b'{"status": "exported", "path": "gallery/exports/sets"}')
             except Exception as e:
                 self.send_response(500)
                 self.end_headers()
