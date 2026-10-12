@@ -436,14 +436,17 @@ function renderCanvasesUI() {
             <input type="text" class="canvas-title-edit" value="${canvas.title}" onchange="updateCanvasField(${idx}, 'title', this.value)" title="Spread Title (editable)" placeholder="Enter Canvas Name..." style="flex:1;" />
           </div>
           <div style="display:flex;gap:0.5rem;align-items:center;">
+            <button class="btn-save ${isSaved ? 'saved' : ''}" onclick="toggleSaveIndividualCanvas(${idx})">
+              ${isSaved ? '✓ Saved' : '⭐ Save'}
+            </button>
             <button class="btn btn-ghost" style="padding:0.35rem 0.75rem;font-size:0.8rem;border:1px solid rgba(255,255,255,0.15);" onclick="duplicateActiveCanvas(${idx})" title="Duplicate this canvas into an editable copy">
               📋 Duplicate
             </button>
+            <button class="btn btn-ghost" style="color:#ef4444;padding:0.35rem 0.75rem;font-size:0.8rem;border:1px solid rgba(239,68,68,0.25);" onclick="removeActiveCanvas(${idx})" title="Remove this canvas">
+              ✕ Remove
+            </button>
             <button class="btn btn-ghost btn-view-large" style="padding:0.35rem 0.75rem;font-size:0.8rem;border:1px solid rgba(255,255,255,0.15);" onclick="scrollToItemInLargeView('booklet', 'canvas_card_${idx}')" title="Open and inspect this canvas in full Large mode">
               👁️ View
-            </button>
-            <button class="btn-save ${isSaved ? 'saved' : ''}" onclick="toggleSaveIndividualCanvas(${idx})">
-              ${isSaved ? '✓ Canvas Saved' : '⭐ Save Canvas'}
             </button>
           </div>
         </div>
@@ -995,7 +998,7 @@ function openCropModalForCanvasPhoto(canvasIdx, imgPosIdx) {
     slotW,
     slotH,
     fData: JSON.parse(JSON.stringify(fData)),
-    scale: Math.max(0.5, fData.scale || 1.0),
+    scale: Math.max(0.5, fData.userScale || (fData.scale ? Math.min(4.0, fData.scale) : 1.0)),
     rotation: fData.rotation || 0,
     cropPos: { x: 0, y: 0, w: 0, h: 0 }
   };
@@ -1247,6 +1250,22 @@ function applyCropModal() {
     const cropCenterX = Math.max(0, Math.min(100, Math.round((centerX / dispW) * 1000) / 10));
     const cropCenterY = Math.max(0, Math.min(100, Math.round((centerY / dispH) * 1000) / 10));
 
+    // Calculate effective zoom so the cropped rectangle fills the container
+    // When object-fit: cover renders, the image fills the slot.
+    // If the crop box covers (cropPos.w / dispW) horizontally or (cropPos.h / dispH) vertically,
+    // the zoom factor needed to blow up that crop box to fill 100% of the frame is:
+    const slotAspect = (activeCropTarget.slotW || 1) / Math.max(1, activeCropTarget.slotH || 1);
+    const imgAspect = dispW / Math.max(1, dispH);
+    let baseCoverRatio = 1.0;
+    if (imgAspect > slotAspect) {
+      // Image is wider than slot: height covers 100% (dispH), horizontal overflow
+      baseCoverRatio = cropPos.h / dispH;
+    } else {
+      // Image is taller than slot: width covers 100% (dispW), vertical overflow
+      baseCoverRatio = cropPos.w / dispW;
+    }
+    const effectiveZoom = Math.max(1.0, Math.round((1.0 / Math.max(0.05, baseCoverRatio)) * 100) / 100);
+
     const maxShiftX = Math.max(1, dispW - cropPos.w);
     const maxShiftY = Math.max(1, dispH - cropPos.h);
     const objPosX = Math.max(0, Math.min(100, Math.round((cropPos.x / maxShiftX) * 100)));
@@ -1261,7 +1280,8 @@ function applyCropModal() {
       cropCenterY,
       objPosX,
       objPosY,
-      scale: scale, // Conserve user zoom scale
+      scale: effectiveZoom, // Precise zoom factor to display exactly the cropped window
+      userScale: scale,    // Store slider position for reopening crop modal
       rotation: rotation,
       colorConfig: canvas.framing[fKey] ? canvas.framing[fKey].colorConfig : null
     };

@@ -124,23 +124,20 @@ function renderSavedCanvasesUI() {
             <span style="font-size:0.75rem;background:rgba(255,255,255,0.08);padding:2px 6px;border-radius:4px;">SHAPE: ${canvas.shapeMask.toUpperCase()}</span>
           </div>
           <div style="display:flex;gap:0.5rem;align-items:center;margin-left:auto;">
-            <button class="btn btn-ghost" style="padding:0.35rem 0.65rem;font-size:0.8rem;border:1px solid rgba(255,255,255,0.15);" onclick="duplicateSavedCanvasIntoBooklet(${idx})" title="Duplicate this canvas into Booklet & Canvases as an editable copy">
-              📋 Duplicate
+            <button class="btn btn-ghost" style="padding:0.35rem 0.65rem;font-size:0.8rem;" onclick="exportSingleCanvasPdf(${idx})" title="Export this 2-page canvas to tablet-ready PDF">
+              📄 Export as PDF
             </button>
             <button class="btn btn-ghost" style="padding:0.35rem 0.65rem;font-size:0.8rem;border:1px solid rgba(255,255,255,0.15);" onclick="openExhibitionWallForCanvas(${idx})" title="Open this canvas in Exhibition Wall Studio for color grading & layout">
               🏛️ Exhibition Wall
             </button>
-            <button class="btn-export ${canvas.exported ? 'exported' : ''}" style="padding:0.35rem 0.65rem;font-size:0.8rem;" onclick="toggleExportIndividualCanvas(${idx})">
-              ${canvas.exported ? '✓ Exported' : '💾 Export'}
+            <button class="btn btn-ghost" style="padding:0.35rem 0.65rem;font-size:0.8rem;border:1px solid rgba(255,255,255,0.15);" onclick="duplicateSavedCanvasIntoBooklet(${idx})" title="Duplicate this canvas into Booklet & Canvases as an editable copy">
+              📋 Duplicate
+            </button>
+            <button class="btn btn-ghost" style="color:#ef4444;padding:0.35rem 0.65rem;font-size:0.8rem;" onclick="removeSavedCanvas(${idx})" title="Remove saved canvas">
+              ✕ Remove
             </button>
             <button class="btn btn-ghost btn-view-large" style="padding:0.35rem 0.65rem;font-size:0.8rem;border:1px solid rgba(255,255,255,0.15);" onclick="scrollToItemInLargeView('savedCanvases', 'saved_canvas_card_${idx}')" title="Open and inspect this saved canvas in full Large mode">
               👁️ View
-            </button>
-            <button class="btn btn-ghost" style="padding:0.35rem 0.65rem;font-size:0.8rem;" onclick="exportSingleCanvasPdf(${idx})" title="Export this 2-page canvas to tablet-ready PDF">
-              📄 Save as PDF
-            </button>
-            <button class="btn btn-ghost" style="color:#ef4444;padding:0.35rem 0.65rem;font-size:0.8rem;" onclick="removeSavedCanvas(${idx})">
-              ✕ Remove
             </button>
           </div>
         </div>
