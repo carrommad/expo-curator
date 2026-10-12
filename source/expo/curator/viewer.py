@@ -19,6 +19,8 @@ from expo.shared.paths import (
     BOOKLETS_DIR,
     CANVASES_DIR,
     CATALOGS_DIR,
+    COLOR_PRESETS_PATH,
+    GALLERY_DIR,
     HIGH_RES_DIR,
     IMAGES_DIR,
     OUTPUT_DIR,
@@ -186,6 +188,8 @@ def find_companion_raw_path(filename: str, catalog: list[dict] | None = None) ->
     search_dirs = [
         Path.home() / "Desktop" / "DCIM",
         Path.home() / "Desktop" / "exhibition_guru",
+        GALLERY_DIR / "raw",
+        GALLERY_DIR,
         BASE_DIR / "images" / "raw",
         BASE_DIR / "images",
     ]
@@ -466,7 +470,8 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Access-Control-Allow-Origin", "*")
             self.end_headers()
-            target_preset = COLOR_PRESETS_PATH if COLOR_PRESETS_PATH.exists() else (LEGACY_COLOR_PRESETS_PATH if LEGACY_COLOR_PRESETS_PATH.exists() else None)
+            legacy_preset = BASE_DIR / "images" / "presets" / "color_presets.json"
+            target_preset = COLOR_PRESETS_PATH if COLOR_PRESETS_PATH.exists() else (legacy_preset if legacy_preset.exists() else None)
             if target_preset and target_preset.exists():
                 with open(target_preset, "rb") as f:
                     self.wfile.write(f.read())

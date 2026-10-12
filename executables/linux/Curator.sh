@@ -15,7 +15,7 @@ else
     exit 1
 fi
 
-export PYTHONPATH="src"
+export PYTHONPATH="source"
 
 # Check if server is already running on port 8095
 if curl -s -m 1 http://localhost:8095/api/catalog >/dev/null 2>&1; then

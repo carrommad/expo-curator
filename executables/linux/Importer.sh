@@ -15,7 +15,7 @@ else
     exit 1
 fi
 
-export PYTHONPATH="src"
+export PYTHONPATH="source"
 
 echo "Starting Importer GUI..."
 "$PYTHON_EXE" -m expo.importer

@@ -8,22 +8,24 @@ dist/
 build/
 executables/build/
 executables/windows/dist/
+executables/windows/bundle/
 executables/specs/
 executables/bin/
 *.spec
 *.exe
 uv.lock
 .pytest_cache/
+local/
+
 
 
 # Image binaries, assets, and backups (DO NOT COMMIT)
-images/*
-!images/catalogs/
-images/catalogs/*
-!images/catalogs/*.json
-!images/presets/
-images/presets/*
-!images/presets/*.json
+gallery/*
+!gallery/catalogs/
+gallery/catalogs/*
+!gallery/catalogs/*.json
+!gallery/color_presets.json
+images/
 images_backup/
 output/book_sequence/
 output/saved_booklet_canvases/

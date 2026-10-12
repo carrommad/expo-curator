@@ -71,7 +71,7 @@ Inside the Color Curves studio (`🎨 Color / Curves`):
 - **Live 4-in-1 Histogram**: Shows master Luma + RGB channel distributions. The curve updates smoothly in real time as spline anchor points or sliders move.
 - **Gaussian Smoothing**: Eliminates comb/sawtooth bin teeth artifacts.
 - **Custom Presets**:
-  - Saved looks are stored in [`images/presets/color_presets.json`](file:///c:/Users/cromero/Desktop/expo/images/presets/color_presets.json).
+  - Saved looks are stored in [`gallery/color_presets.json`](file:///c:/Users/cromero/Desktop/expo/gallery/color_presets.json).
   - Select your desired preset from the `Preset:` dropdown and click `▶ Apply`.
   - Click `💾 Save Preset` to capture your current curves and sliders to disk under a custom name.
   - Click `↩️ Reset Auto` to return curves and sliders to neutral original.
@@ -163,27 +163,26 @@ expo/
 │   ├── linux/               # Linux bash runners (Curator.sh, Importer.sh)
 │   ├── build_executables.py # Standalone PyInstaller build script
 │   └── make_icons.py        # Multi-resolution Windows icon generator
-├── images/
-│   ├── presets/
-│   │   └── color_presets.json   # Color curves & auto-correction presets
+├── gallery/                 # Application metadata, thumbnails & color presets
 │   ├── catalogs/            # Album metadata catalogs
-│   ├── processed/           # Standard local exhibition photos
-│   └── thumbnails/          # Lightweight ~50KB thumbnails of external collections
-├── output/
-│   ├── catalog.json         # Master metadata catalog
-│   ├── catalog.csv          # Exportable spreadsheet catalog
+│   ├── thumbnails/          # Lightweight ~50KB thumbnails of external collections
+│   └── color_presets.json   # Color curves & auto-correction presets
+├── output/                  # User exports and saved sessions
 │   ├── saved_sets.json      # Saved curated photo sets
 │   ├── saved_canvases.json  # Saved 2-page booklet spreads
-│   └── saved_exhibition_walls.json # Saved exhibition wall arrangements
-├── src/expo/
-│   ├── curator_app.py       # Standalone Curator executable entry point
-│   ├── importer_app.py      # Standalone Importer executable entry point
-│   ├── shared/              # Shared color, shape extraction & runtime path bootstrap
-│   ├── curator/             # Web viewer server and book pipeline
-│   └── importer/            # In-place drive scanner & sub-classifier
-└── viewer/                  # Modern client interface
-    ├── js/                  # Modular state, booklet, wall, curves logic
-    ├── css/                 # Modular dark-mode design system
-    └── index.html           # Unified web application layout
+│   ├── saved_exhibition_walls.json # Saved exhibition wall arrangements
+│   ├── booklets/            # High-resolution 300 DPI exported PDF booklets
+│   └── high_res/            # Exported individual high-res JPEG/RAW renders
+└── source/                  # Full application source code
+    ├── expo/                # Python backend package
+    │   ├── curator_app.py   # Standalone Curator executable entry point
+    │   ├── importer_app.py  # Standalone Importer executable entry point
+    │   ├── shared/          # Shared color, shape extraction & runtime paths
+    │   ├── curator/         # Web studio backend server and book pipeline
+    │   └── importer/        # In-place drive scanner & sub-classifier
+    └── viewer/              # Modern web studio client interface
+        ├── js/              # Modular state, booklet, wall, curves logic
+        ├── css/             # Modular dark-mode design system
+        └── index.html       # Unified web application layout
 ```
 

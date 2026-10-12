@@ -10,7 +10,7 @@ if exist ".venv\Scripts\pythonw.exe" (
     set "PYTHON_EXE=pythonw"
 )
 
-set "PYTHONPATH=src"
+set "PYTHONPATH=source"
 
 :: Check if server is already running on port 8095
 curl -s -m 1 http://localhost:8095/api/catalog >nul 2>&1

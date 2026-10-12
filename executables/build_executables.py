@@ -14,8 +14,8 @@ import sys
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-SRC_DIR = ROOT_DIR / "src"
-VIEWER_DIR = ROOT_DIR / "viewer"
+SRC_DIR = ROOT_DIR / "source"
+VIEWER_DIR = SRC_DIR / "viewer"
 EXECUTABLES_DIR = ROOT_DIR / "executables"
 WINDOWS_DIR = EXECUTABLES_DIR / "windows"
 BUILD_DIR = EXECUTABLES_DIR / "build"

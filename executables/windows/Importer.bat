@@ -10,6 +10,6 @@ if exist ".venv\Scripts\pythonw.exe" (
     set "PYTHON_EXE=pythonw"
 )
 
-set "PYTHONPATH=src"
+set "PYTHONPATH=source"
 start "" "%PYTHON_EXE%" -m expo.importer
 exit /b 0

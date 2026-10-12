@@ -15,6 +15,7 @@ BASE_DIR = SCRIPT_DIR.parent.parent.parent
 sys.path.insert(0, str(SCRIPT_DIR.parent.parent))
 
 from expo.shared.color import extract_color_features
+from expo.shared.paths import CATALOGS_DIR, THUMBNAILS_DIR
 from expo.shared.shapes import extract_shape_features
 from expo.importer.importer import classify_shape_sublabel, classify_scene_heuristics
 
@@ -135,12 +136,12 @@ def run_catalog_classification(target_label: str | None = None) -> None:
     if not catalog_json_path.exists():
         catalog_json_path = BASE_DIR / "output" / "catalog.json"
     catalog_csv_path = BASE_DIR / "images" / "full_catalog.csv"
-    catalogs_dir = BASE_DIR / "images" / "catalogs"
+    catalogs_dir = CATALOGS_DIR
     catalogs_dir.mkdir(parents=True, exist_ok=True)
-    processed_dir = BASE_DIR / "images" / "exhibition_guru"
+    processed_dir = BASE_DIR / "gallery" / "exhibition_guru"
     if not processed_dir.exists():
-        processed_dir = BASE_DIR / "images" / "processed"
-    thumbnails_dir = BASE_DIR / "images" / "thumbnails"
+        processed_dir = BASE_DIR / "images" / "exhibition_guru"
+    thumbnails_dir = THUMBNAILS_DIR
 
     if not catalog_json_path.exists():
         print(f"Error: Catalog not found at {catalog_json_path}")
