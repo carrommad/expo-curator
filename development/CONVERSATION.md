@@ -1,5 +1,7 @@
 # Expo Complete Suite: Ingestion, RAW Engine, Studios & Standalone Executables (v4.0)
-> **Target:** c:/Users/cromero/Desktop/expo (branch: v4-complete-suite, tag: 4.0)
+> **Target:** c:/Users/cromero/Desktop/expo (branch: v4-carrommad / v4-public, tag: 4.0)
+
+- 2026-10-12T14:54:00+02:00: Simplified camera breakdown analytics: unified all film/unrecognized metadata fallbacks into clean "Analog" label; updated both `v4-carrommad` and `v4-public`; recompiled `Curator.exe`. Status: Done.
 
 - 2026-10-12T14:32:00+02:00: Smart RAW + JPEG ingestion & RAW-only support: added automatic stem grouping in `Importer` to prefer fast JPEGs when companion RAW exists and save companion link; added instant embedded preview extraction via `rawpy.extract_thumb()` for RAW-only shooting; enabled RAW serving in `Curator` `/image/` and `get_or_create_thumbnail`; updated `.gitignore` and `README.md`; rebuilt `Curator.exe`. Status: Done.
 
