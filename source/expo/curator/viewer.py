@@ -181,6 +181,19 @@ def find_original_image_path(filename: str, catalog: list[dict] | None = None) -
                 _PATH_INDEX[filename] = Path(fp)
                 return Path(fp)
 
+    # 2. Case-insensitive or stem fallback (e.g. looking for DSC03325.JPG when ingested as DSC03325.ARW)
+    stem_target = Path(filename).stem.lower()
+    for item in catalog:
+        item_fn = item.get("file_name", "")
+        if Path(item_fn).stem.lower() == stem_target:
+            fp = item.get("full_path")
+            if fp and Path(fp).exists() and Path(fp).is_file():
+                _PATH_INDEX[filename] = Path(fp)
+                return Path(fp)
+
+    _PATH_INDEX[filename] = None
+    return None
+
 RAW_EXTENSIONS = [".arw", ".cr2", ".cr3", ".nef", ".dng", ".raf", ".rw2", ".orf", ".pef", ".srw"]
 _RAW_PATH_INDEX: dict[str, Path | None] = {}
 

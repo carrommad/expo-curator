@@ -1,13 +1,10 @@
 """
 Build Standalone Windows Executables for Expo Curator & Importer.
-Supports both:
-  1. Single-File Standalone Executables (--onefile)
-  2. Portable USB Directory Bundle (--onedir)
+Produces monolithic single-file executables (.exe) ready for USB drives and distribution.
 """
 from __future__ import annotations
 
 import argparse
-import os
 import shutil
 import subprocess
 import sys
@@ -18,18 +15,17 @@ SRC_DIR = ROOT_DIR / "source"
 VIEWER_DIR = SRC_DIR / "viewer"
 EXECUTABLES_DIR = ROOT_DIR / "executables"
 WINDOWS_DIR = EXECUTABLES_DIR / "windows"
-BUILD_DIR = EXECUTABLES_DIR / "build"
-SPECS_DIR = BUILD_DIR / "specs"
+STANDALONE_DIR = WINDOWS_DIR / "standalone"
+TEMP_BUILD_DIR = ROOT_DIR / ".build_tmp"
 
 
-def build_app(app_name: str, entry_script: Path, mode: str = "onefile") -> None:
+def build_app(app_name: str, entry_script: Path) -> None:
     print(f"\n=======================================================")
-    print(f"Building {app_name} in [{mode.upper()}] mode...")
+    print(f"Building standalone {app_name}.exe ...")
     print(f"=======================================================")
 
-    dist_path = WINDOWS_DIR if mode == "onefile" else (WINDOWS_DIR / "bundle")
-    dist_path.mkdir(parents=True, exist_ok=True)
-    SPECS_DIR.mkdir(parents=True, exist_ok=True)
+    STANDALONE_DIR.mkdir(parents=True, exist_ok=True)
+    TEMP_BUILD_DIR.mkdir(parents=True, exist_ok=True)
 
     cmd = [
         sys.executable,
@@ -39,13 +35,11 @@ def build_app(app_name: str, entry_script: Path, mode: str = "onefile") -> None:
         "--clean",
         "--name",
         app_name,
-        f"--{mode}",
+        "--onefile",
         "--specpath",
-        str(SPECS_DIR),
+        str(TEMP_BUILD_DIR),
+        "--noconsole",
     ]
-
-    # Suppress black terminal CMD window (pure GUI / dialog / browser app)
-    cmd.append("--noconsole")
 
     # Set native Windows Application Icon (.ico)
     icon_file = VIEWER_DIR / f"{app_name.lower()}.ico"
@@ -54,9 +48,9 @@ def build_app(app_name: str, entry_script: Path, mode: str = "onefile") -> None:
 
     cmd.extend([
         "--distpath",
-        str(dist_path),
+        str(STANDALONE_DIR),
         "--workpath",
-        str(BUILD_DIR / mode / app_name),
+        str(TEMP_BUILD_DIR / "work" / app_name),
         "--paths",
         str(SRC_DIR),
     ])
@@ -94,7 +88,7 @@ def build_app(app_name: str, entry_script: Path, mode: str = "onefile") -> None:
             "matplotlib",
         ])
     else:
-        # Importer: Image analysis, OpenCV, Pillow (zero sklearn/scipy)
+        # Importer: Image analysis, OpenCV, Pillow, rawpy RAW engine
         cmd.extend([
             "--add-data",
             f"{VIEWER_DIR};viewer",
@@ -102,6 +96,8 @@ def build_app(app_name: str, entry_script: Path, mode: str = "onefile") -> None:
             "PIL",
             "--collect-all",
             "cv2",
+            "--collect-all",
+            "rawpy",
             "--hidden-import",
             "expo",
             "--hidden-import",
@@ -117,8 +113,6 @@ def build_app(app_name: str, entry_script: Path, mode: str = "onefile") -> None:
             "--hidden-import",
             "expo.importer.importer",
             "--exclude-module",
-            "rawpy",
-            "--exclude-module",
             "sklearn",
             "--exclude-module",
             "scipy",
@@ -132,42 +126,41 @@ def build_app(app_name: str, entry_script: Path, mode: str = "onefile") -> None:
 
     cmd.append(str(entry_script))
 
-
     print(f"Running: {' '.join(cmd)}")
     subprocess.run(cmd, check=True)
-    print(f"[SUCCESS] Built {app_name} -> {dist_path}")
+
+    # Sync fresh executable to root convenience copy
+    built_exe = STANDALONE_DIR / f"{app_name}.exe"
+    if built_exe.exists():
+        shutil.copy2(built_exe, ROOT_DIR / f"{app_name}.exe")
+        print(f"[SUCCESS] Distributed {app_name}.exe -> {STANDALONE_DIR} & root")
+
+    # Clean up temporary compile cache and spec leftovers
+    if TEMP_BUILD_DIR.exists():
+        shutil.rmtree(TEMP_BUILD_DIR, ignore_errors=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description="Build Expo Standalone Executables")
     parser.add_argument(
-        "--mode",
-        choices=["onefile", "onedir", "both"],
-        default="onefile",
-        help="Build mode: 'onefile' (monolithic single .exe), 'onedir' (portable folder), or 'both'",
-    )
-    parser.add_argument(
         "--app",
         choices=["all", "curator", "importer", "both"],
         default="all",
-        help="Which app to build: 'curator' (with RAW engine), 'importer', or 'all'",
+        help="Which app to build: 'curator', 'importer', or 'all' (default: all)",
     )
     args = parser.parse_args()
 
     curator_entry = SRC_DIR / "expo" / "curator_app.py"
     importer_entry = SRC_DIR / "expo" / "importer_app.py"
 
-    modes = ["onefile", "onedir"] if args.mode == "both" else [args.mode]
-
-    for mode in modes:
-        if args.app in ("all", "both", "curator"):
-            build_app("Curator", curator_entry, mode=mode)
-        if args.app in ("all", "both", "importer"):
-            build_app("Importer", importer_entry, mode=mode)
+    if args.app in ("all", "both", "curator"):
+        build_app("Curator", curator_entry)
+    if args.app in ("all", "both", "importer"):
+        build_app("Importer", importer_entry)
 
     print("\n" + "=" * 65)
-    print("ALL BUILDS COMPLETED SUCCESSFULLY!")
-    print(f"Output binaries located in: {WINDOWS_DIR.resolve()}")
+    print("ALL STANDALONE EXECUTABLES BUILT SUCCESSFULLY!")
+    print(f"USB-ready folder: {STANDALONE_DIR.resolve()}")
     print("=" * 65)
 
 
