@@ -1,6 +1,10 @@
 # 3-Star Picture Rating System & Standalone Root Executables (v3.2)
 > **Target:** c:/Users/cromero/Desktop/expo (branch: v3-standalone-executable, tag: 3.2)
 
+- 2026-10-12T13:47:00+02:00: Consolidated [executables/](file:///c:/Users/cromero/Desktop/expo/executables/) folder structure: removed obsolete `tests/` and `specs/` directories; redirected build output to `executables/windows/dist/` and spec cache to `executables/build/specs/` in [build_executables.py](file:///c:/Users/cromero/Desktop/expo/executables/build_executables.py); updated [.gitignore](file:///c:/Users/cromero/Desktop/expo/.gitignore) and [README.md](file:///c:/Users/cromero/Desktop/expo/README.md). Status: Done.
+
+- 2026-10-12T13:44:00+02:00: Cleaned up loose untracked test images (`DSC03303.ARW` and `DSC03303.JPG`) from [images/](file:///c:/Users/cromero/Desktop/expo/images/) so the directory contains only organized subfolders (`catalogs/`, `presets/`, `thumbnails/`). Status: Done.
+
 - 2026-10-12T13:42:00+02:00: Reorganized runner scripts into [executables/windows/](file:///c:/Users/cromero/Desktop/expo/executables/windows/) and [executables/linux/](file:///c:/Users/cromero/Desktop/expo/executables/linux/); created native Linux runners (`Curator.sh`, `Importer.sh`) with auto-venv detection and browser launch; added comprehensive Quickstart and Ubuntu/Debian installation guide in [README.md](file:///c:/Users/cromero/Desktop/expo/README.md). Status: Done.
 
 - 2026-10-12T13:31:00+02:00: Upgraded Exit App button in [viewer/index.html](file:///c:/Users/cromero/Desktop/expo/viewer/index.html) to high-contrast Option 2 (vivid red gradient `linear-gradient(135deg, #ef4444, #dc2626)`, white text, soft glow shadow). Recompiled and refreshed root [Curator.exe](file:///c:/Users/cromero/Desktop/expo/Curator.exe). Status: Done.

@@ -17,9 +17,9 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 SRC_DIR = ROOT_DIR / "src"
 VIEWER_DIR = ROOT_DIR / "viewer"
 EXECUTABLES_DIR = ROOT_DIR / "executables"
-DIST_DIR = EXECUTABLES_DIR / "bin"
-SPECS_DIR = EXECUTABLES_DIR / "specs"
+DIST_DIR = EXECUTABLES_DIR / "windows" / "dist"
 BUILD_DIR = EXECUTABLES_DIR / "build"
+SPECS_DIR = BUILD_DIR / "specs"
 
 
 def build_app(app_name: str, entry_script: Path, mode: str = "onefile") -> None:

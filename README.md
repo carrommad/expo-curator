@@ -140,7 +140,7 @@ python executables/build_executables.py --mode onefile
 # Or build portable folder only
 python executables/build_executables.py --mode onedir
 ```
-Output binaries are generated in `dist/onefile/` and `dist/onedir/`.
+Output binaries are generated in `executables/windows/dist/onefile/` and `executables/windows/dist/onedir/`.
 
 ---
 
@@ -151,13 +151,10 @@ expo/
 ├── Curator.exe              # Standalone web curator studio binary (one-click run)
 ├── Importer.exe             # Standalone photo album importer binary (one-click run)
 ├── executables/             # Packaging, runners & build automation
-│   ├── windows/             # Windows batch runners (Curator.bat, Importer.bat)
+│   ├── windows/             # Windows batch runners (Curator.bat, Importer.bat) & dist builds
 │   ├── linux/               # Linux bash runners (Curator.sh, Importer.sh)
 │   ├── build_executables.py # Standalone PyInstaller build script
-│   ├── make_icons.py        # Multi-resolution Windows icon generator
-│   ├── bin/                 # Built executables
-│   ├── specs/               # PyInstaller .spec files
-│   └── tests/               # Standalone test runners
+│   └── make_icons.py        # Multi-resolution Windows icon generator
 ├── images/
 │   ├── presets/
 │   │   └── color_presets.json   # Color curves & auto-correction presets
