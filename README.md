@@ -67,6 +67,16 @@ Interactive dual-page editorial layouts locked to fixed 16:7 aspect ratios. Feat
 
 ![Canvas Booklet Spread](development/screenshots/canvas_booklet_spread.png)
 
+#### 📑 Saved Canvases Stream
+Overview of all formatted dual-page spreads with drag-and-drop booklet reordering, custom editorial titling, and multi-format booklet exports.
+
+![Saved Canvases Stream](development/screenshots/saved_canvases_tab.png)
+
+#### 🎨 Color Curves & Luma Histogram Studio
+Fine-tune tone curves across master Luma and RGB channels with smooth spline editing, 4-in-1 real-time histogram, and custom curve presets.
+
+![Color Curves Studio](development/screenshots/color_curves_studio.png)
+
 #### 🏛️ Exhibition Wall Studio (Move vs. Crop Panning)
 Freeform spatial curatorial wall to preview prints in physical exhibition space.
 - **✥ Move Mode (Default / Hold `Ctrl`)**: Drag picture frames freely across the wall; snap coordinates and resize frames via corner handles.
@@ -143,22 +153,28 @@ When `Curator.exe` or `Importer.exe` is run for the first time on a fresh USB dr
 
 ### 📦 Distribution Options
 
-| Mode | Format | Description |
-| :--- | :--- | :--- |
-| **Single-File (`--onefile`)** | `Curator.exe`<br>`Importer.exe` | 1 file per app on USB root. Self-extracts dynamically to `%TEMP%` and runs. |
-| **Portable Directory (`--onedir`)** | `dist/onedir/` | Pre-unpacked folder. Launches instantly on USB drives with no decompression latency. |
+| Mode | Format | Description | Build Command |
+| :--- | :--- | :--- | :--- |
+| **Single-File (`--onefile`)** | `Curator.exe`<br>`Importer.exe` | 1 monolithic file per app. Self-extracts dynamically to `%TEMP%` and runs with zero prerequisites. | `python executables/build_executables.py --mode onefile` |
+| **Portable Directory (`--onedir`)** | `executables/windows/bundle/` | Pre-unpacked directory bundle. Launches instantly with zero decompression latency on USB drives. | `python executables/build_executables.py --mode onedir` |
 
 ### 🛠️ Building the Executables
 To compile or re-build standalone executables:
 ```powershell
-# Build single-file executables (Curator.exe & Importer.exe)
+# 1. Build monolithic single-file executables (default: Curator.exe & Importer.exe)
 python executables/build_executables.py
 
-# Or build a specific application only
+# 2. Build unpacked portable USB directory bundles (--mode onedir)
+python executables/build_executables.py --mode onedir
+
+# 3. Build BOTH single-file and directory bundles simultaneously
+python executables/build_executables.py --mode both
+
+# 4. Build a specific application only
 python executables/build_executables.py --app curator
 python executables/build_executables.py --app importer
 ```
-Output binaries are generated directly in `executables/windows/`.
+Single-file executables are output to `executables/windows/` (with convenience root copies `Curator.exe` and `Importer.exe`). Unpacked portable directory bundles are output to `executables/windows/bundle/`.
 
 
 ---
