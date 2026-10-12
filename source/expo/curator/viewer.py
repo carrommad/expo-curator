@@ -897,6 +897,33 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
             self.wfile.write(b'{"status": "ok"}')
             return
 
+        if path == "/api/save_pdf":
+            try:
+                data = json.loads(body.decode("utf-8"))
+                filename = data.get("filename", "booklet.pdf")
+                b64_content = data.get("content", "")
+                if "," in b64_content:
+                    b64_content = b64_content.split(",", 1)[1]
+                pdf_bytes = base64.b64decode(b64_content)
+
+                pdf_dir = GALLERY_DIR / "booklet" / "pdf"
+                pdf_dir.mkdir(parents=True, exist_ok=True)
+                pdf_path = pdf_dir / filename
+
+                with open(pdf_path, "wb") as f:
+                    f.write(pdf_bytes)
+
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.end_headers()
+                self.wfile.write(json.dumps({"status": "saved", "path": str(pdf_path)}).encode("utf-8"))
+            except Exception as e:
+                self.send_response(500)
+                self.end_headers()
+                self.wfile.write(str(e).encode("utf-8"))
+            return
+
         if path == "/api/color_presets":
             COLOR_PRESETS_PATH.parent.mkdir(parents=True, exist_ok=True)
             with open(COLOR_PRESETS_PATH, "wb") as f:
@@ -907,6 +934,7 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(b'{"status": "saved"}')
             return
+
 
         if path == "/api/export_saved_canvases_folders":
             try:
