@@ -1042,7 +1042,7 @@
               }
             ]
           },
-          "filterId": "wall_curve_filter_1"
+          "filterId": "saved_set_filter_8_1"
         },
         "sourceEngine": "raw"
       },
@@ -1190,9 +1190,183 @@
               }
             ]
           },
-          "filterId": "wall_curve_filter_2"
+          "filterId": "saved_set_filter_8_2"
         },
         "sourceEngine": "raw"
+      }
+    ]
+  },
+  {
+    "id": 1791816204907,
+    "name": "Triptych_CHROMATIC_yellow-orange_#4",
+    "strategy": "chromatic",
+    "group_size": 3,
+    "saved_at": "2026-10-12T14:43:24.907Z",
+    "images": [
+      {
+        "file_name": "DSC03311.ARW",
+        "dominant_hue": 52,
+        "dominant_saturation": 0.071,
+        "dominant_value": 0.388,
+        "mean_hue": 76.13,
+        "mean_saturation": 0.322,
+        "mean_brightness": 0.465,
+        "dominant_rgb": [
+          100,
+          98.5,
+          92.2
+        ],
+        "is_monochrome": false,
+        "color_bucket": "yellow",
+        "color_sort_key": 52,
+        "aspect_ratio": 1.497,
+        "orientation": "horizontal",
+        "shape_sublabel": "horizontal",
+        "edge_density": 0.0186,
+        "num_contours": 17,
+        "num_significant_contours": 0,
+        "circularity": 0,
+        "solidity": 0,
+        "shape_complexity": 3.56,
+        "shape_category": "minimal / smooth",
+        "scene_tags": [],
+        "camera_make": "Sony",
+        "camera_model": "ZV-E10",
+        "camera_tag": "sony",
+        "f_number": 4.5,
+        "focal_length": 55,
+        "iso": 2000,
+        "exposure_time": "1/160",
+        "date_taken": "2026-07-29",
+        "time_taken": "20:44:41",
+        "hour_taken": 20,
+        "year_month": "2026-07",
+        "full_path": "C:\\Users\\cromero\\Desktop\\test RAW\\DSC03311.ARW",
+        "thumbnail_path": "thumbnails/DSC03311.ARW",
+        "tags": [
+          "horizontal",
+          "raw",
+          "sony",
+          "test",
+          "yellow"
+        ],
+        "is_raw": true,
+        "raw_companion": "DSC03311.ARW",
+        "book_sequence_index": 481
+      },
+      {
+        "file_name": "DSC03303.ARW",
+        "dominant_hue": 46,
+        "dominant_saturation": 0.502,
+        "dominant_value": 0.063,
+        "mean_hue": 95.93,
+        "mean_saturation": 0.487,
+        "mean_brightness": 0.391,
+        "dominant_rgb": [
+          16.9,
+          14.3,
+          8.6
+        ],
+        "is_monochrome": false,
+        "color_bucket": "yellow",
+        "color_sort_key": 46,
+        "aspect_ratio": 0.668,
+        "orientation": "vertical",
+        "shape_sublabel": "vertical",
+        "edge_density": 0.2688,
+        "num_contours": 77,
+        "num_significant_contours": 7,
+        "circularity": 0.033,
+        "solidity": 0.637,
+        "shape_complexity": 34.58,
+        "shape_category": "dense / intricate",
+        "scene_tags": [
+          "abstract",
+          "architecture",
+          "urban",
+          "nature"
+        ],
+        "camera_make": "Sony",
+        "camera_model": "ZV-E10",
+        "camera_tag": "sony",
+        "f_number": 5.6,
+        "focal_length": 141,
+        "iso": 5000,
+        "exposure_time": "1/250",
+        "date_taken": "2026-07-29",
+        "time_taken": "20:37:45",
+        "hour_taken": 20,
+        "year_month": "2026-07",
+        "full_path": "C:\\Users\\cromero\\Desktop\\test RAW\\DSC03303.ARW",
+        "thumbnail_path": "thumbnails/DSC03303.ARW",
+        "tags": [
+          "abstract",
+          "architecture",
+          "nature",
+          "raw",
+          "sony",
+          "test",
+          "urban",
+          "vertical",
+          "yellow"
+        ],
+        "is_raw": true,
+        "raw_companion": "DSC03303.ARW",
+        "book_sequence_index": 479
+      },
+      {
+        "file_name": "DSC03323.ARW",
+        "dominant_hue": 44,
+        "dominant_saturation": 0.255,
+        "dominant_value": 0.169,
+        "mean_hue": 111.63,
+        "mean_saturation": 0.23,
+        "mean_brightness": 0.282,
+        "dominant_rgb": [
+          44,
+          40.4,
+          32.8
+        ],
+        "is_monochrome": false,
+        "color_bucket": "orange",
+        "color_sort_key": 44,
+        "aspect_ratio": 1.497,
+        "orientation": "horizontal",
+        "shape_sublabel": "horizontal",
+        "edge_density": 0.0413,
+        "num_contours": 58,
+        "num_significant_contours": 0,
+        "circularity": 0,
+        "solidity": 0,
+        "shape_complexity": 9.93,
+        "shape_category": "moderate / structured",
+        "scene_tags": [
+          "nature"
+        ],
+        "camera_make": "Sony",
+        "camera_model": "ZV-E10",
+        "camera_tag": "sony",
+        "f_number": 8,
+        "focal_length": 41,
+        "iso": 51200,
+        "exposure_time": "1/160",
+        "date_taken": "2026-08-02",
+        "time_taken": "15:03:52",
+        "hour_taken": 15,
+        "year_month": "2026-08",
+        "full_path": "C:\\Users\\cromero\\Desktop\\test RAW\\DSC03323.ARW",
+        "thumbnail_path": "thumbnails/DSC03323.ARW",
+        "tags": [
+          "horizontal",
+          "nature",
+          "orange",
+          "raw",
+          "sony",
+          "test"
+        ],
+        "is_raw": true,
+        "raw_companion": "DSC03323.ARW",
+        "book_sequence_index": 482
       }
     ]
   }

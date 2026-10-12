@@ -522,19 +522,32 @@ function renderCanvasesUI() {
       const rot = fData.rotation || 0;
       const zoom = Math.max(1.0, fData.scale || 1.0);
 
-      // Color filter & curves
-      if (fData.colorConfig && typeof updateSvgCurveFilterById === 'function') {
-        const filterId = `canvas_curve_filter_${idx}_${imgPosIdx}`;
-        updateSvgCurveFilterById(filterId, fData.colorConfig);
+      // Color filter & curves: fallback to matching saved set image colorConfig if canvas framing has none
+      let activeColorCfg = fData.colorConfig;
+      let activeSourceEngine = (fData.colorConfig && fData.colorConfig.sourceEngine) || fData.sourceEngine;
+      if (!activeColorCfg && typeof savedSets !== 'undefined' && Array.isArray(savedSets)) {
+        const matchingSet = savedSets.find(s => s.name === canvas.sourceSetName || s.id === canvas.sourceSetId);
+        if (matchingSet && Array.isArray(matchingSet.images)) {
+          const sImg = matchingSet.images.find(img => (typeof img === 'object' ? img.file_name : img) === imgFileName);
+          if (sImg && typeof sImg === 'object' && sImg.colorConfig) {
+            activeColorCfg = sImg.colorConfig;
+            if (sImg.sourceEngine) activeSourceEngine = sImg.sourceEngine;
+          }
+        }
       }
-      const filterCss = (typeof getColorFilterCss === 'function' && fData.colorConfig) ? getColorFilterCss(fData.colorConfig) : 'none';
+
+      if (activeColorCfg && typeof updateSvgCurveFilterById === 'function') {
+        const filterId = `canvas_curve_filter_${idx}_${imgPosIdx}`;
+        updateSvgCurveFilterById(filterId, activeColorCfg);
+      }
+      const filterCss = (typeof getColorFilterCss === 'function' && activeColorCfg) ? getColorFilterCss(activeColorCfg) : 'none';
 
       // Compute transform origin and object-position (default 50% 50%)
       const cropCenterX = fData.cropCenterX !== undefined ? fData.cropCenterX : (fData.objPosX !== undefined ? fData.objPosX : 50);
       const cropCenterY = fData.cropCenterY !== undefined ? fData.cropCenterY : (fData.objPosY !== undefined ? fData.objPosY : 50);
       const transformStyle = `transform: rotate(${rot}deg) scale(${zoom}); transform-origin: ${cropCenterX}% ${cropCenterY}%; filter: ${filterCss}; object-position: ${cropCenterX}% ${cropCenterY}%; pointer-events: none;`;
 
-      const isRawEngine = (fData.colorConfig && fData.colorConfig.sourceEngine === "raw") || (fData.sourceEngine === "raw");
+      const isRawEngine = (activeColorCfg && activeColorCfg.sourceEngine === "raw") || (activeSourceEngine === "raw");
       const canvasPhotoSrc = isRawEngine 
         ? `/api/raw_preview/${encodeURIComponent(imgFileName)}?half=1` 
         : `/image/${encodeURIComponent(imgFileName)}?v=rot1`;

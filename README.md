@@ -154,7 +154,7 @@ Inside the Color Curves studio (`🎨 Color / Curves`):
 ### 5. 3-Star Picture Rating System
 - **Direct Card Rating**: Rate any image 1, 2, or 3 stars directly from the badge row in Photo Sets, Photo Gallery, or the Photo Detail Inspector.
 - **Toggle Behavior**: Clicking the active star unrates the image back to 0.
-- **In-Place Catalog Persistence**: Ratings are saved directly in `gallery/catalogs/*.json` via atomic updates and synced to in-memory cache.
+- **In-Place Catalog Persistence**: Ratings are saved directly in `gallery/albums/*.json` via atomic updates and synced to in-memory cache.
 - **Filtering & Sorting**: Filter gallery by rating (All, 3 Stars, 2+ Stars, 1+ Stars, Unrated) and sort by Rating (Highest ★ First).
 
 ---
@@ -175,34 +175,28 @@ Expo Curator and Importer can be distributed as self-contained Windows `.exe` fi
 
 ### 🌟 Automatic Directory Bootstrapping
 When `Curator.exe` or `Importer.exe` is run for the first time on a fresh USB drive or folder, it automatically bootstraps all required folder structures beside itself:
-- `images/catalogs/` (metadata catalogs)
-- `images/thumbnails/` (high-performance web thumbnails)
-- `output/` (`saved_sets`, `saved_canvases`, `saved_walls`, `booklets`, `high_res`)
+- `gallery/albums/` (metadata catalogs)
+- `gallery/.thumbnails/` (high-performance web thumbnails)
+- `gallery/sets/`, `gallery/canvases/`, `gallery/walls/`, `gallery/booklet/`
 
-### 📦 Distribution Options
+### 📦 Standalone USB Distribution (`executables/windows/standalone/`)
 
-| Mode | Format | Description | Build Command |
-| :--- | :--- | :--- | :--- |
-| **Single-File (`--onefile`)** | `Curator.exe`<br>`Importer.exe` | 1 monolithic file per app. Self-extracts dynamically to `%TEMP%` and runs with zero prerequisites. | `python executables/build_executables.py --mode onefile` |
-| **Portable Directory (`--onedir`)** | `executables/windows/bundle/` | Pre-unpacked directory bundle. Launches instantly with zero decompression latency on USB drives. | `python executables/build_executables.py --mode onedir` |
+Simply copy the **`executables/windows/standalone/`** folder (containing `Curator.exe` and `Importer.exe`) onto your USB stick:
+- **`Curator.exe`**: Complete web curator studio (with rawpy RAW engine, booklet generator, and exhibition wall).
+- **`Importer.exe`**: Ingests whole camera photo cards & RAW files directly without copying raw gigabytes.
+
+Both files are 100% self-contained monolithic executables that self-extract and run on any 64-bit Windows PC with zero installation or setup.
 
 ### 🛠️ Building the Executables
-To compile or re-build standalone executables:
+To compile or re-build the standalone executables:
 ```powershell
-# 1. Build monolithic single-file executables (default: Curator.exe & Importer.exe)
+# Build both Curator.exe & Importer.exe (outputs to executables/windows/standalone/ and root)
 python executables/build_executables.py
 
-# 2. Build unpacked portable USB directory bundles (--mode onedir)
-python executables/build_executables.py --mode onedir
-
-# 3. Build BOTH single-file and directory bundles simultaneously
-python executables/build_executables.py --mode both
-
-# 4. Build a specific application only
+# Or build a specific application only:
 python executables/build_executables.py --app curator
 python executables/build_executables.py --app importer
 ```
-Single-file executables are output to `executables/windows/` (with convenience root copies `Curator.exe` and `Importer.exe`). Unpacked portable directory bundles are output to `executables/windows/bundle/`.
 
 
 ---
@@ -214,22 +208,23 @@ expo/
 ├── Curator.exe              # Standalone web curator studio binary (root convenience copy)
 ├── Importer.exe             # Standalone photo album importer binary (root convenience copy)
 ├── executables/             # Packaging, runners & build automation
-│   ├── windows/             # Windows standalone .exe binaries AND direct uncompiled .bat runners
-│   │   ├── Curator.exe      # Compiled standalone executable
-│   │   ├── Importer.exe     # Compiled standalone executable
+│   ├── windows/             # Direct live uncompiled .bat runners & standalone folder
 │   │   ├── Curator.bat      # Live source runner (no compilation needed)
-│   │   └── Importer.bat     # Live source runner (no compilation needed)
+│   │   ├── Importer.bat     # Live source runner (no compilation needed)
+│   │   └── standalone/      # Monolithic self-contained .exe binaries for USB drives
+│   │       ├── Curator.exe  # Standalone executable
+│   │       └── Importer.exe # Standalone executable
 │   ├── linux/               # Linux bash runners (Curator.sh, Importer.sh)
 │   ├── build_executables.py # Standalone PyInstaller build script
 │   └── make_icons.py        # Multi-resolution Windows icon generator
 ├── gallery/                 # Studio session data, metadata catalogs, presets & exports
-│   ├── catalogs/            # Album metadata catalogs (*.json)
-│   ├── sets/                # Saved curated photo sets (saved_sets.json & .csv)
-│   ├── canvases/            # 2-Page booklet spreads (saved_canvases.json & .csv)
-│   ├── walls/               # Exhibition wall arrangements (saved_exhibition_walls.json & .csv)
+│   ├── albums/              # Album metadata catalogs (*.json)
 │   ├── booklet/             # Booklet studio metadata & PDF exports
 │   │   ├── booklet_content.json # Booklet sequence layout metadata
 │   │   └── pdf/             # Exported 300 DPI printable PDF booklets
+│   ├── canvases/            # 2-Page booklet spreads (saved_canvases.json & .csv)
+│   ├── sets/                # Saved curated photo sets (saved_sets.json & .csv)
+│   ├── walls/               # Exhibition wall arrangements (saved_exhibition_walls.json & .csv)
 │   ├── color_presets.json   # Color curves & auto-correction presets
 │   └── .thumbnails/         # (Hidden) Lightweight ~50KB web thumbnails cache
 └── source/                  # Full application source code

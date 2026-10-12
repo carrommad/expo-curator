@@ -45,7 +45,10 @@ VIEWER_DIR = get_viewer_dir()
 LEGACY_IMAGES_DIR = BASE_DIR / "images"
 GALLERY_DIR = BASE_DIR / "gallery" if (BASE_DIR / "gallery").exists() or not LEGACY_IMAGES_DIR.exists() else LEGACY_IMAGES_DIR
 IMAGES_DIR = GALLERY_DIR  # Alias for backward compatibility
-CATALOGS_DIR = GALLERY_DIR / "catalogs"
+_ALBUMS_DIR = GALLERY_DIR / "albums"
+_LEGACY_CATALOGS_DIR = GALLERY_DIR / "catalogs"
+ALBUMS_DIR = _ALBUMS_DIR if _ALBUMS_DIR.exists() or not _LEGACY_CATALOGS_DIR.exists() else _LEGACY_CATALOGS_DIR
+CATALOGS_DIR = ALBUMS_DIR  # Alias for backward compatibility
 
 # Hidden derived web thumbnails directory (with fallback to legacy thumbnails/)
 _DOT_THUMBS = GALLERY_DIR / ".thumbnails"
@@ -99,7 +102,7 @@ def ensure_app_directories() -> None:
     """
     for d in [
         GALLERY_DIR,
-        CATALOGS_DIR,
+        ALBUMS_DIR,
         THUMBNAILS_DIR,
         SETS_DIR,
         CANVASES_DIR,

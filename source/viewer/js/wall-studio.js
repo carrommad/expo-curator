@@ -145,42 +145,53 @@ function openExhibitionWallForSet(sourceTypeOrSet, index = 0) {
       }
     });
   } else {
-    // Generate fresh default exhibition layout with authentic natural 1:1 proportions
+    // Display modal first so the board DOM elements have accurate clientWidth and clientHeight
+    document.getElementById("wallSetName").textContent = activeWallConfig ? activeWallConfig.setName : setName;
+    document.getElementById("wallBgColor").value = "#E8E5DF";
+    document.getElementById("exhibitionWallViewport").style.backgroundColor = "#E8E5DF";
+    document.getElementById("wallModal").style.display = "flex";
+
     const vp = document.getElementById("exhibitionWallViewport");
     const board = document.getElementById("wallCanvasBoard");
     const boardW = (board && board.clientWidth > 100) ? board.clientWidth : (vp && vp.clientWidth > 400 ? vp.clientWidth - 42 : 1400);
     const boardH = (board && board.clientHeight > 100) ? board.clientHeight : (vp && vp.clientHeight > 300 ? vp.clientHeight - 28 : 720);
 
-    let totalSpan = 0;
     const items = set.images.map((img, idx) => {
-      const catItem = catalogData.find(c => c.file_name === img.file_name);
-      const isPortrait = catItem ? catItem.orientation === "portrait" : false;
+      const fileName = typeof img === "object" ? img.file_name : img;
+      const catItem = (typeof catalogData !== "undefined" && catalogData) ? catalogData.find(c => c.file_name === fileName) : null;
+      let isPortrait = false;
+      if (catItem) {
+        if (catItem.orientation) isPortrait = catItem.orientation.toLowerCase().includes("portrait") || catItem.orientation.toLowerCase().includes("vertical");
+        else if (catItem.aspect_ratio) isPortrait = catItem.aspect_ratio < 0.95;
+      } else if (typeof img === "object" && img.aspect_ratio) {
+        isPortrait = img.aspect_ratio < 0.95;
+      }
       
-      // Default to "natural" (Original 1:1) uncropped aspect ratio
       const sizeKey = "natural";
-      const dims = getDimensionsInPixels(sizeKey, isPortrait, img.file_name);
-      totalSpan += (dims.w + 50);
+      const dims = getDimensionsInPixels(sizeKey, isPortrait, fileName);
 
       return {
-        file_name: img.file_name,
+        file_name: fileName,
         standardSize: sizeKey,
         width: dims.w,
         height: dims.h,
         shape: "rectangle",
-        rotation: img.rotation || 0,
+        rotation: (typeof img === "object" ? img.rotation : 0) || 0,
         cropZoom: 1.0,
         cropX: 0,
         cropY: 0
       };
     });
 
-    totalSpan -= 50;
+    // Clean horizontal centering with 60px equal gap
+    const gap = 60;
+    const totalW = items.reduce((acc, it) => acc + it.width, 0) + Math.max(0, items.length - 1) * gap;
+    let startX = Math.max(40, Math.round((boardW - totalW) / 2));
 
-    let curX = Math.max(40, Math.round((boardW - totalSpan) / 2));
     items.forEach((item) => {
-      item.x = curX;
+      item.x = startX;
       item.y = Math.round((boardH - item.height) / 2);
-      curX += item.width + 50;
+      startX += item.width + gap;
     });
 
     activeWallConfig = {
@@ -396,17 +407,21 @@ function resetCropOnSelected() {
 }
 
 function resetWallArrangement() {
-  if (!activeWallConfig.items.length) return;
-  const count = activeWallConfig.items.length;
+  if (!activeWallConfig || !activeWallConfig.items || !activeWallConfig.items.length) return;
   const vp = document.getElementById("exhibitionWallViewport");
   const board = document.getElementById("wallCanvasBoard");
   const boardW = (board && board.clientWidth > 100) ? board.clientWidth : (vp && vp.clientWidth > 400 ? vp.clientWidth - 42 : 1400);
   const boardH = (board && board.clientHeight > 100) ? board.clientHeight : (vp && vp.clientHeight > 300 ? vp.clientHeight - 28 : 720);
 
-  let totalSpan = 0;
   activeWallConfig.items.forEach((item) => {
-    const catItem = catalogData.find(c => c.file_name === item.file_name);
-    const isPortrait = catItem ? catItem.orientation === "portrait" : false;
+    const catItem = (typeof catalogData !== "undefined" && catalogData) ? catalogData.find(c => c.file_name === item.file_name) : null;
+    let isPortrait = false;
+    if (item._natAspect != null) {
+      isPortrait = item._natAspect < 0.95;
+    } else if (catItem) {
+      if (catItem.orientation) isPortrait = catItem.orientation.toLowerCase().includes("portrait") || catItem.orientation.toLowerCase().includes("vertical");
+      else if (catItem.aspect_ratio) isPortrait = catItem.aspect_ratio < 0.95;
+    }
     const sizeKey = "natural";
     const dims = getDimensionsInPixels(sizeKey, isPortrait, item.file_name);
     item.standardSize = sizeKey;
@@ -417,16 +432,16 @@ function resetWallArrangement() {
     item.cropZoom = 1.0;
     item.cropX = 0;
     item.cropY = 0;
-    totalSpan += item.width + 50;
   });
 
-  totalSpan -= 50;
+  const gap = 60;
+  const totalW = activeWallConfig.items.reduce((acc, it) => acc + it.width, 0) + Math.max(0, activeWallConfig.items.length - 1) * gap;
+  let startX = Math.max(40, Math.round((boardW - totalW) / 2));
 
-  let curX = Math.max(40, Math.round((boardW - totalSpan) / 2));
   activeWallConfig.items.forEach((item) => {
-    item.x = curX;
+    item.x = startX;
     item.y = Math.round((boardH - item.height) / 2);
-    curX += item.width + 50;
+    startX += item.width + gap;
   });
 
   renderWallBoard();
@@ -616,9 +631,26 @@ function onWallImgLoad(imgEl, idx) {
     item.width = Math.round(wCm * pxPerCm);
     item.height = Math.round(hCm * pxPerCm);
     const node = document.querySelector(`.wall-photo-node[data-idx="${idx}"]`);
-    if (node) {
-      node.style.width = `${item.width}px`;
-      node.style.height = `${item.height}px`;
+    // If user hasn't manually moved items around, keep them nicely equi-separated and centered
+    if (!activeWallConfig._userMovedItems) {
+      const vp = document.getElementById("exhibitionWallViewport");
+      const board = document.getElementById("wallCanvasBoard");
+      const boardW = (board && board.clientWidth > 100) ? board.clientWidth : (vp && vp.clientWidth > 400 ? vp.clientWidth - 42 : 1400);
+      const boardH = (board && board.clientHeight > 100) ? board.clientHeight : (vp && vp.clientHeight > 300 ? vp.clientHeight - 28 : 720);
+      const gap = 60;
+      const totalW = activeWallConfig.items.reduce((acc, it) => acc + it.width, 0) + Math.max(0, activeWallConfig.items.length - 1) * gap;
+      let startX = Math.max(40, Math.round((boardW - totalW) / 2));
+
+      activeWallConfig.items.forEach((it, i) => {
+        it.x = startX;
+        it.y = Math.round((boardH - it.height) / 2);
+        startX += it.width + gap;
+        const n = document.querySelector(`.wall-photo-node[data-idx="${i}"]`);
+        if (n) {
+          n.style.left = `${it.x}px`;
+          n.style.top = `${it.y}px`;
+        }
+      });
     }
   }
 
@@ -703,6 +735,7 @@ function initDragWallItem(e, idx, node) {
   const startY = item.y;
 
   function onMouseMove(moveEvent) {
+    activeWallConfig._userMovedItems = true;
     const dx = moveEvent.clientX - startMouseX;
     const dy = moveEvent.clientY - startMouseY;
     const maxW = (activeWallConfig.wallWidth || 1400) - item.width;

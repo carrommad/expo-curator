@@ -453,11 +453,17 @@ function initCharts() {
     activeCatalog.forEach(d => {
       let label = "Analog";
       if (d.camera_make || d.camera_model) {
-        label = `${d.camera_make || ""} ${d.camera_model || ""}`.trim();
+        let make = (d.camera_make || "").trim();
+        let model = (d.camera_model || "").trim();
+        // Standardize common camera make capitalization
+        if (make.toUpperCase() === "SONY") make = "Sony";
+        else if (make.toUpperCase() === "PANASONIC") make = "Panasonic";
+        else if (make) make = make.charAt(0).toUpperCase() + make.slice(1).toLowerCase();
+        label = `${make} ${model}`.trim();
       } else if (d.camera_tag) {
-        if (d.camera_tag === "sony") label = "Sony";
-        else if (d.camera_tag === "panasonic") label = "Panasonic";
-        else if (d.camera_tag === "analog") label = "Analog";
+        if (d.camera_tag.toLowerCase() === "sony") label = "Sony";
+        else if (d.camera_tag.toLowerCase() === "panasonic") label = "Panasonic";
+        else if (d.camera_tag.toLowerCase() === "analog") label = "Analog";
         else label = d.camera_tag.charAt(0).toUpperCase() + d.camera_tag.slice(1);
       } else if (d.tags) {
         if (d.tags.includes("sony")) label = "Sony";

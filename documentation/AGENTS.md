@@ -19,21 +19,8 @@
 - No silent retries. Report failures.
 - Separate facts from opinions.
 - **No redundant or repetitive file inspections.** Never re-read files in small sequential slices over and over. Know the codebase state, use targeted single-shot edits, and avoid repetitive exploratory searches.
-- **Process hygiene for builds.** Before compiling binaries (e.g. PyInstaller `Curator.exe`), always stop any running background processes or instances (`Stop-Process -Name Curator -ErrorAction SilentlyContinue`).
-- **Backward compatibility & graceful fallbacks.** When relocating directories or schema formats (e.g. studios in `gallery/`), maintain fallback paths for legacy files.
-
-## Project Structure & Conventions
-
-- `source/expo/`: Python application core packages (`curator`, `shared`).
-- `gallery/`: Persistent application data and studios:
-  - `gallery/sets/`: Saved curation sets (`.json`, `.csv`).
-  - `gallery/canvases/`: Wall canvas presets (`.json`, `.csv`).
-  - `gallery/walls/`: Exhibition wall configurations (`.json`, `.csv`).
-  - `gallery/booklet/`: Booklet content (`.json`) and exported PDFs in `pdf/`.
-  - `gallery/catalogs/`: Catalog configurations.
-  - `gallery/.thumbnails/`: Auto-generated WebP cache (hidden from explorer).
-- `executables/`: PyInstaller build scripts (`build_executables.py`) and packaged distributions.
-- `documentation/`: Local workspace notes, conversation logs (`CONVERSATION.md`), personal `TODO.md`, and agent rules (`AGENTS.md`).
+- **Process hygiene for builds.** Before compiling or writing binaries, ensure any currently running instances or locking background processes are stopped first.
+- **Backward compatibility & graceful fallbacks.** When relocating directories or modifying schema formats, maintain fallback paths for legacy files.
 
 ## Workflow
 

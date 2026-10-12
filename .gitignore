@@ -6,11 +6,7 @@ __pycache__/
 *.egg-info/
 dist/
 build/
-executables/build/
 executables/windows/dist/
-executables/windows/bundle/
-executables/specs/
-executables/bin/
 *.spec
 *.exe
 uv.lock
@@ -19,6 +15,9 @@ uv.lock
 # Application Data & Gallery Studios
 gallery/*
 !gallery/color_presets.json
+!gallery/albums/
+gallery/albums/*
+!gallery/albums/*.json
 !gallery/catalogs/
 gallery/catalogs/*
 !gallery/catalogs/*.json

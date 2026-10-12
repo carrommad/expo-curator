@@ -1,6 +1,16 @@
 # Expo Complete Suite: Ingestion, RAW Engine, Studios & Standalone Executables (v4.0)
 > **Target:** c:/Users/cromero/Desktop/expo (branch: v4-carrommad / v4-public, tag: 4.0)
 
+- 2026-10-12T17:03:00+02:00: Streamlined executable organization: centralized standalone USB binaries in `executables/windows/standalone/` (`Curator.exe`, `Importer.exe`) alongside uncompiled live runners in `executables/windows/` (`Curator.bat`, `Importer.bat`); removed `build/` directory completely and enabled auto-cleanup of temporary build caches in `build_executables.py`; updated `README.md`, `AGENTS.md`, and `CONVERSATION.md`. Status: Done.
+
+- 2026-10-12T16:58:00+02:00: Automatic canvas color grading inheritance & cross-format lookup: added automatic `colorConfig` and RAW engine inheritance in `booklet.js` and `saved-canvases.js` matching saved photo sets; added stem-based fallback in `find_original_image_path()` so companion RAW assets render smoothly; normalized camera make casing in `analytics.js` (unifying `"SONY"` and `"Sony"` into 3 clean categories); recompiled `Curator.exe`. Status: Done.
+
+- 2026-10-12T16:37:00+02:00: Simplified executable build architecture: removed `onedir` mode completely; streamlined `build_executables.py` to solely build monolithic single-file binaries; automated instant distribution directly into USB-ready `build/standalone/` folder; updated `README.md`. Status: Done.
+
+- 2026-10-12T16:34:00+02:00: Fixed RAW ingestion in compiled `Importer.exe`: bundled `rawpy` into PyInstaller configuration (removed previous `--exclude-module rawpy`); recompiled both standalone `Importer.exe` and `Curator.exe` with `gallery/albums/` support and updated root convenience binaries. Status: Done.
+
+- 2026-10-12T16:29:00+02:00: Renamed `gallery/catalogs/` to `gallery/albums/` for optimal alphabetical ordering at the top of `gallery/`; introduced `ALBUMS_DIR` in `paths.py` and `expo.shared` with seamless backward-compatible fallback for `CATALOGS_DIR`; updated `README.md` and `AGENTS.md`. Status: Done.
+
 - 2026-10-12T14:58:00+02:00: Visual Corpus Analytics expansion: added 2 new curatorial telemetry charts completing the 12-card grid (4x3 in List mode): "ISO Sensitivity & Light Tier" (Base/Day/Golden/Lowlight) and "Color Temperature & Chromatic Harmony" (Warm Tones, Cool Tones, Earthy/Green, Monochrome); recompiled `Curator.exe`; synchronized `v4-carrommad` and `v4-public`. Status: Done.
 
 - 2026-10-12T14:54:00+02:00: Simplified camera breakdown analytics: unified all film/unrecognized metadata fallbacks into clean "Analog" label; updated both `v4-carrommad` and `v4-public`; recompiled `Curator.exe`. Status: Done.

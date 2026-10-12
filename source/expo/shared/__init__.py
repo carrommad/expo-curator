@@ -1,5 +1,6 @@
 from expo.shared.paths import (
     BASE_DIR,
+    ALBUMS_DIR,
     BOOKLET_METADATA_PATH,
     BOOKLETS_DIR,
     CANVASES_DIR,
@@ -27,6 +28,7 @@ __all__ = [
     "BASE_DIR",
     "VIEWER_DIR",
     "IMAGES_DIR",
+    "ALBUMS_DIR",
     "CATALOGS_DIR",
     "THUMBNAILS_DIR",
     "OUTPUT_DIR",
