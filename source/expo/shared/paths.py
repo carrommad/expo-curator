@@ -108,3 +108,38 @@ def ensure_app_directories() -> None:
         BOOKLET_PDF_DIR,
     ]:
         d.mkdir(parents=True, exist_ok=True)
+
+
+def open_in_file_manager(target_path: Path | str) -> bool:
+    """
+    Open the given directory or file in the native file explorer across OS platforms.
+    Windows: explorer.exe
+    macOS: open
+    Linux/BSD: xdg-open
+    """
+    import os
+    import subprocess
+
+    path_obj = Path(target_path).resolve()
+    target_str = str(path_obj)
+    
+    try:
+        if sys.platform == "win32":
+            subprocess.Popen(["explorer.exe", target_str])
+            return True
+        elif sys.platform == "darwin":
+            subprocess.Popen(["open", target_str])
+            return True
+        else:
+            # Linux and BSD desktop environments
+            subprocess.Popen(["xdg-open", target_str])
+            return True
+    except Exception:
+        try:
+            if hasattr(os, "startfile"):
+                os.startfile(target_str)
+                return True
+        except Exception:
+            pass
+    return False
+

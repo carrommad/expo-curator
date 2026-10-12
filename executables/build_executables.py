@@ -143,7 +143,7 @@ def main():
     parser.add_argument(
         "--mode",
         choices=["onefile", "onedir", "both"],
-        default="both",
+        default="onefile",
         help="Build mode: 'onefile' (monolithic single .exe), 'onedir' (portable folder), or 'both'",
     )
     parser.add_argument(

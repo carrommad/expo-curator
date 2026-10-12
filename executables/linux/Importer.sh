@@ -17,5 +17,13 @@ fi
 
 export PYTHONPATH="source"
 
+# Verify python-tk is installed for the GUI file picker
+if ! "$PYTHON_EXE" -c "import tkinter" &>/dev/null; then
+    echo "Warning: Python Tkinter module is not installed."
+    echo "On Ubuntu/Debian, please install it with:"
+    echo "    sudo apt install python3-tk"
+    echo ""
+fi
+
 echo "Starting Importer GUI..."
 "$PYTHON_EXE" -m expo.importer

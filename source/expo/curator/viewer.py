@@ -36,6 +36,7 @@ from expo.shared.paths import (
     VIEWER_DIR,
     WALLS_DIR,
     ensure_app_directories,
+    open_in_file_manager,
 )
 
 PORT = 8095
@@ -875,14 +876,8 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                             dst = c_dir / f"{(p_idx+1):02d}_{p_name}"
                             shutil.copy2(src, dst)
 
-                # Open folder in Windows File Explorer
-                try:
-                    subprocess.Popen(["explorer.exe", str(export_root.resolve())])
-                except Exception as ex:
-                    try:
-                        os.startfile(str(export_root))
-                    except Exception:
-                        pass
+                # Open folder in native file manager
+                open_in_file_manager(export_root)
 
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json")
@@ -913,14 +908,8 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                             dst = set_dir / f"{(idx+1):02d}_{fname}"
                             shutil.copy2(src, dst)
 
-                # Open folder in Windows File Explorer
-                try:
-                    subprocess.Popen(["explorer.exe", str(export_root.resolve())])
-                except Exception as ex:
-                    try:
-                        os.startfile(str(export_root))
-                    except Exception:
-                        pass
+                # Open folder in native file manager
+                open_in_file_manager(export_root)
 
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json")
@@ -938,25 +927,20 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                 data = json.loads(body.decode("utf-8"))
                 ftype = data.get("type", "saved_sets")
                 if ftype == "saved_canvases":
-                    target_dir = BASE_DIR / "output" / "saved_booklet_canvases"
+                    target_dir = CANVASES_DIR
                 elif ftype == "saved_sets":
-                    target_dir = BASE_DIR / "output" / "saved_exhibition_sets"
+                    target_dir = SETS_DIR
+                elif ftype == "saved_walls":
+                    target_dir = WALLS_DIR
+                elif ftype == "booklet":
+                    target_dir = BOOKLET_PDF_DIR
                 else:
-                    target_dir = BASE_DIR / "output"
+                    target_dir = GALLERY_DIR
 
                 target_dir.mkdir(parents=True, exist_ok=True)
                 target_str = str(target_dir.resolve())
                 
-                try:
-                    if os.name == 'nt':
-                        os.system(f'start explorer "{target_str}"')
-                    else:
-                        subprocess.Popen(["xdg-open", target_str])
-                except Exception:
-                    try:
-                        os.startfile(target_str)
-                    except Exception:
-                        pass
+                open_in_file_manager(target_dir)
 
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json")

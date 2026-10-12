@@ -1,6 +1,10 @@
 # 3-Star Picture Rating System & Standalone Root Executables (v3.2)
 > **Target:** c:/Users/cromero/Desktop/expo (branch: v3-standalone-executable, tag: 3.2)
 
+- 2026-10-12T14:22:00+02:00: Removed `executables/windows/bundle/` directory to eliminate redundant unpacked output; updated `build_executables.py` default mode to `onefile` so builds produce clean standalone `.exe` binaries directly into `executables/windows/`. Status: Done.
+
+- 2026-10-12T14:21:00+02:00: Cross-platform path & launcher audit: added `open_in_file_manager()` supporting Windows (`explorer`), macOS (`open`), and Linux (`xdg-open`); updated `/api/open_folder` to point to new `gallery/` studio folders; added proactive `tkinter` detection and guidance in `Importer.sh`; recompiled `Curator.exe`. Status: Done.
+
 - 2026-10-12T14:17:00+02:00: Renamed `local/` to tracked `development/` directory (`development/AGENTS.md`, `development/CONVERSATION.md`, `development/TODO.md`); updated all internal path references in `AGENTS.md`. Status: Done.
 
 - 2026-10-12T14:15:00+02:00: Moved AGENTS.md back into tracked folder; stripped out HPC environment section; removed from `.gitignore` so all project and agent notes are committed and tracked. Status: Done.
