@@ -16,6 +16,7 @@ from pathlib import Path
 from expo.shared.paths import (
     BASE_DIR,
     BOOKLET_METADATA_PATH,
+    BOOKLET_PDF_DIR,
     BOOKLETS_DIR,
     CANVASES_DIR,
     CATALOGS_DIR,
@@ -30,8 +31,10 @@ from expo.shared.paths import (
     SAVED_SETS_JSON_PATH,
     SAVED_WALLS_CSV_PATH,
     SAVED_WALLS_JSON_PATH,
+    SETS_DIR,
     THUMBNAILS_DIR,
     VIEWER_DIR,
+    WALLS_DIR,
     ensure_app_directories,
 )
 
@@ -89,7 +92,6 @@ def load_aggregated_catalog(force_reload: bool = False) -> list[dict]:
     return final_list
 
 
-THUMBNAILS_DIR = BASE_DIR / "images" / "thumbnails"
 THUMBNAILS_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -571,7 +573,9 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
 
         if path.startswith("/download_pdf/"):
             pdf_name = urllib.parse.unquote(path[len("/download_pdf/"):])
-            pdf_path = BASE_DIR / "output" / "pdf_booklets" / pdf_name
+            pdf_path = BOOKLET_PDF_DIR / pdf_name
+            if not pdf_path.exists():
+                pdf_path = BASE_DIR / "output" / "pdf_booklets" / pdf_name
             if pdf_path.exists() and pdf_path.is_file():
                 self.send_response(200)
                 self.send_header("Content-Type", "application/pdf")
@@ -853,7 +857,7 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
             try:
                 data = json.loads(body.decode("utf-8"))
                 canvases_list = data.get("canvases", [])
-                export_root = BASE_DIR / "output" / "saved_booklet_canvases"
+                export_root = GALLERY_DIR / "exports" / "saved_canvases"
                 export_root.mkdir(parents=True, exist_ok=True)
 
                 for idx, c in enumerate(canvases_list):
@@ -884,7 +888,7 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Access-Control-Allow-Origin", "*")
                 self.end_headers()
-                self.wfile.write(b'{"status": "exported", "path": "output/saved_booklet_canvases"}')
+                self.wfile.write(b'{"status": "exported", "path": "gallery/exports/saved_canvases"}')
             except Exception as e:
                 self.send_response(500)
                 self.end_headers()
@@ -895,7 +899,7 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
             try:
                 data = json.loads(body.decode("utf-8"))
                 sets_list = data.get("sets", [])
-                export_root = BASE_DIR / "output" / "saved_exhibition_sets"
+                export_root = GALLERY_DIR / "exports" / "saved_sets"
                 export_root.mkdir(parents=True, exist_ok=True)
 
                 for item in sets_list:
@@ -922,7 +926,7 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Access-Control-Allow-Origin", "*")
                 self.end_headers()
-                self.wfile.write(b'{"status": "exported", "path": "output/saved_exhibition_sets"}')
+                self.wfile.write(b'{"status": "exported", "path": "gallery/exports/saved_sets"}')
             except Exception as e:
                 self.send_response(500)
                 self.end_headers()
@@ -975,7 +979,7 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                 pdf_title = data.get("title", "booklet")
                 safe_title = "".join(c for c in pdf_title if c.isalnum() or c in (" ", "_", "-")).strip() or "booklet"
 
-                pdf_dir = BASE_DIR / "output" / "pdf_booklets"
+                pdf_dir = BOOKLET_PDF_DIR
                 pdf_dir.mkdir(parents=True, exist_ok=True)
                 pdf_path = pdf_dir / f"{safe_title}.pdf"
 

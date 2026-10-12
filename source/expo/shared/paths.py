@@ -46,22 +46,51 @@ LEGACY_IMAGES_DIR = BASE_DIR / "images"
 GALLERY_DIR = BASE_DIR / "gallery" if (BASE_DIR / "gallery").exists() or not LEGACY_IMAGES_DIR.exists() else LEGACY_IMAGES_DIR
 IMAGES_DIR = GALLERY_DIR  # Alias for backward compatibility
 CATALOGS_DIR = GALLERY_DIR / "catalogs"
-THUMBNAILS_DIR = GALLERY_DIR / "thumbnails"
-COLOR_PRESETS_PATH = GALLERY_DIR / "color_presets.json"
-OUTPUT_DIR = BASE_DIR / "output"
-BOOKLETS_DIR = OUTPUT_DIR / "booklets"
-HIGH_RES_DIR = OUTPUT_DIR / "high_res"
-CANVASES_DIR = OUTPUT_DIR / "canvases"
-WALLS_DIR = OUTPUT_DIR / "walls"
 
-# Output data file paths
-SAVED_SETS_JSON_PATH = OUTPUT_DIR / "saved_sets.json"
-SAVED_SETS_CSV_PATH = OUTPUT_DIR / "saved_sets.csv"
-SAVED_CANVASES_JSON_PATH = OUTPUT_DIR / "saved_canvases.json"
-SAVED_CANVASES_CSV_PATH = OUTPUT_DIR / "saved_canvases.csv"
-SAVED_WALLS_JSON_PATH = OUTPUT_DIR / "saved_exhibition_walls.json"
-SAVED_WALLS_CSV_PATH = OUTPUT_DIR / "saved_exhibition_walls.csv"
-BOOKLET_METADATA_PATH = OUTPUT_DIR / "booklet_content.json"
+# Hidden derived web thumbnails directory (with fallback to legacy thumbnails/)
+_DOT_THUMBS = GALLERY_DIR / ".thumbnails"
+_LEGACY_THUMBS = GALLERY_DIR / "thumbnails"
+THUMBNAILS_DIR = _DOT_THUMBS if _DOT_THUMBS.exists() or not _LEGACY_THUMBS.exists() else _LEGACY_THUMBS
+
+COLOR_PRESETS_PATH = GALLERY_DIR / "color_presets.json"
+
+# Studio subdirectories inside gallery/
+SETS_DIR = GALLERY_DIR / "sets"
+CANVASES_DIR = GALLERY_DIR / "canvases"
+WALLS_DIR = GALLERY_DIR / "walls"
+BOOKLET_DIR = GALLERY_DIR / "booklet"
+BOOKLET_PDF_DIR = BOOKLET_DIR / "pdf"
+EXPORTS_DIR = GALLERY_DIR / "exports"
+
+# Backward compatibility aliases
+BOOKLETS_DIR = BOOKLET_PDF_DIR
+HIGH_RES_DIR = EXPORTS_DIR / "high_res"
+LEGACY_OUTPUT_DIR = BASE_DIR / "output"
+OUTPUT_DIR = GALLERY_DIR
+
+def _resolve_data_path(subdir: Path, filename: str) -> Path:
+    # 1. Target subfolder (e.g., gallery/sets/saved_sets.json)
+    target = subdir / filename
+    if target.exists():
+        return target
+    # 2. gallery root (e.g., gallery/saved_sets.json)
+    gal_root = GALLERY_DIR / filename
+    if gal_root.exists():
+        return gal_root
+    # 3. legacy output folder (output/saved_sets.json)
+    legacy = LEGACY_OUTPUT_DIR / filename
+    if legacy.exists():
+        return legacy
+    return target
+
+# Active session data file paths (resolved with automatic fallback)
+SAVED_SETS_JSON_PATH = _resolve_data_path(SETS_DIR, "saved_sets.json")
+SAVED_SETS_CSV_PATH = _resolve_data_path(SETS_DIR, "saved_sets.csv")
+SAVED_CANVASES_JSON_PATH = _resolve_data_path(CANVASES_DIR, "saved_canvases.json")
+SAVED_CANVASES_CSV_PATH = _resolve_data_path(CANVASES_DIR, "saved_canvases.csv")
+SAVED_WALLS_JSON_PATH = _resolve_data_path(WALLS_DIR, "saved_exhibition_walls.json")
+SAVED_WALLS_CSV_PATH = _resolve_data_path(WALLS_DIR, "saved_exhibition_walls.csv")
+BOOKLET_METADATA_PATH = _resolve_data_path(BOOKLET_DIR, "booklet_content.json")
 
 
 def ensure_app_directories() -> None:
@@ -72,10 +101,10 @@ def ensure_app_directories() -> None:
         GALLERY_DIR,
         CATALOGS_DIR,
         THUMBNAILS_DIR,
-        OUTPUT_DIR,
-        BOOKLETS_DIR,
-        HIGH_RES_DIR,
+        SETS_DIR,
         CANVASES_DIR,
         WALLS_DIR,
+        BOOKLET_DIR,
+        BOOKLET_PDF_DIR,
     ]:
         d.mkdir(parents=True, exist_ok=True)

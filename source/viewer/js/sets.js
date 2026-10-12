@@ -564,7 +564,7 @@ async function exportAllSavedSetsFolders() {
       body: JSON.stringify(savedSets, null, 2)
     });
     renderSavedSetsUI();
-    alert(`Successfully exported ${savedSets.length} saved sets to output/saved_exhibition_sets/`);
+    alert(`Successfully exported ${savedSets.length} saved sets to gallery/exports/saved_sets/`);
   } catch (err) {
     console.error("Bulk set export error:", err);
     alert("Could not export sets: " + err);

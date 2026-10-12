@@ -163,16 +163,16 @@ expo/
 │   ├── linux/               # Linux bash runners (Curator.sh, Importer.sh)
 │   ├── build_executables.py # Standalone PyInstaller build script
 │   └── make_icons.py        # Multi-resolution Windows icon generator
-├── gallery/                 # Application metadata, thumbnails & color presets
-│   ├── catalogs/            # Album metadata catalogs
-│   ├── thumbnails/          # Lightweight ~50KB thumbnails of external collections
-│   └── color_presets.json   # Color curves & auto-correction presets
-├── output/                  # User exports and saved sessions
-│   ├── saved_sets.json      # Saved curated photo sets
-│   ├── saved_canvases.json  # Saved 2-page booklet spreads
-│   ├── saved_exhibition_walls.json # Saved exhibition wall arrangements
-│   ├── booklets/            # High-resolution 300 DPI exported PDF booklets
-│   └── high_res/            # Exported individual high-res JPEG/RAW renders
+├── gallery/                 # Studio session data, metadata catalogs, presets & exports
+│   ├── catalogs/            # Album metadata catalogs (*.json)
+│   ├── sets/                # Saved curated photo sets (saved_sets.json & .csv)
+│   ├── canvases/            # 2-Page booklet spreads (saved_canvases.json & .csv)
+│   ├── walls/               # Exhibition wall arrangements (saved_exhibition_walls.json & .csv)
+│   ├── booklet/             # Booklet studio metadata & PDF exports
+│   │   ├── booklet_content.json # Booklet sequence layout metadata
+│   │   └── pdf/             # Exported 300 DPI printable PDF booklets
+│   ├── color_presets.json   # Color curves & auto-correction presets
+│   └── .thumbnails/         # (Hidden) Lightweight ~50KB web thumbnails cache
 └── source/                  # Full application source code
     ├── expo/                # Python backend package
     │   ├── curator_app.py   # Standalone Curator executable entry point

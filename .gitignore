@@ -15,22 +15,36 @@ executables/bin/
 *.exe
 uv.lock
 .pytest_cache/
-local/
+.local/
 
 
 
-# Image binaries, assets, and backups (DO NOT COMMIT)
+# Application Data & Gallery
 gallery/*
 !gallery/catalogs/
 gallery/catalogs/*
 !gallery/catalogs/*.json
 !gallery/color_presets.json
-images/
-images_backup/
-output/book_sequence/
-output/saved_booklet_canvases/
-output/pdf_booklets/
-output/history/
+!gallery/sets/
+gallery/sets/*
+!gallery/sets/*.json
+!gallery/sets/*.csv
+!gallery/canvases/
+gallery/canvases/*
+!gallery/canvases/*.json
+!gallery/canvases/*.csv
+!gallery/walls/
+gallery/walls/*
+!gallery/walls/*.json
+!gallery/walls/*.csv
+!gallery/booklet/
+gallery/booklet/*
+!gallery/booklet/*.json
+gallery/booklet/pdf/
+gallery/.thumbnails/
+gallery/thumbnails/
+gallery/exports/
+output/
 *.JPG
 *.jpg
 *.jpeg
