@@ -994,5 +994,165 @@
       }
     ],
     "saved_at": "2026-10-13T10:41:19.769Z"
+  },
+  {
+    "id": "wall_set_1791888889389",
+    "sourceSetId": 1791888889389,
+    "sourceCanvasId": null,
+    "isDraftCanvas": false,
+    "setName": "Triptych_CHROMATIC_orange-yellow_#1",
+    "bgColor": "#E8E5DF",
+    "wallWidth": 2308,
+    "wallHeight": 1118,
+    "items": [
+      {
+        "file_name": "DSC03323.ARW",
+        "standardSize": "natural",
+        "width": 252,
+        "height": 168,
+        "shape": "rectangle",
+        "rotation": 0,
+        "cropZoom": 1,
+        "cropX": 0,
+        "cropY": 0,
+        "colorConfig": null,
+        "sourceEngine": null,
+        "x": 758,
+        "y": 475,
+        "_natAspect": 1.5
+      },
+      {
+        "file_name": "DSC03303.ARW",
+        "standardSize": "natural",
+        "width": 168,
+        "height": 252,
+        "shape": "rectangle",
+        "rotation": 0,
+        "cropZoom": 1,
+        "cropX": 0,
+        "cropY": 0,
+        "colorConfig": {
+          "sourceEngine": "jpeg",
+          "brightness": 180,
+          "contrast": 100,
+          "saturation": 100,
+          "warmth": -50,
+          "tint": -50,
+          "gamma": 1,
+          "curves": {
+            "master": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 0.25,
+                "y": 0.25
+              },
+              {
+                "x": 0.5,
+                "y": 0.5
+              },
+              {
+                "x": 0.75,
+                "y": 0.75
+              },
+              {
+                "x": 1,
+                "y": 1
+              }
+            ],
+            "red": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 0.25,
+                "y": 0.25
+              },
+              {
+                "x": 0.5,
+                "y": 0.5
+              },
+              {
+                "x": 0.75,
+                "y": 0.75
+              },
+              {
+                "x": 1,
+                "y": 1
+              }
+            ],
+            "green": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 0.25,
+                "y": 0.25
+              },
+              {
+                "x": 0.5,
+                "y": 0.5
+              },
+              {
+                "x": 0.75,
+                "y": 0.75
+              },
+              {
+                "x": 1,
+                "y": 1
+              }
+            ],
+            "blue": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 0.25,
+                "y": 0.25
+              },
+              {
+                "x": 0.5,
+                "y": 0.5
+              },
+              {
+                "x": 0.75,
+                "y": 0.75
+              },
+              {
+                "x": 1,
+                "y": 1
+              }
+            ]
+          },
+          "filterId": "canvas_curve_filter_3_1_saved"
+        },
+        "sourceEngine": null,
+        "x": 1070,
+        "y": 433,
+        "_natAspect": 0.6666666666666666
+      },
+      {
+        "file_name": "DSC03311.ARW",
+        "standardSize": "natural",
+        "width": 252,
+        "height": 168,
+        "shape": "rectangle",
+        "rotation": 0,
+        "cropZoom": 1,
+        "cropX": 0,
+        "cropY": 0,
+        "colorConfig": null,
+        "sourceEngine": null,
+        "x": 1298,
+        "y": 475,
+        "_natAspect": 1.5
+      }
+    ],
+    "saved_at": "2026-10-13T10:55:05.828Z"
   }
 ]
