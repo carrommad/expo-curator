@@ -54,14 +54,45 @@ function getPhysicalPxPerCm() {
 
 // Exact Physical Metric Sizes in Centimeters [width_cm, height_cm] (landscape orientation)
 const STANDARD_SIZES_CM = {
-  "20x20": { w: 20, h: 20, isSquare: true },
-  "30x20": { w: 30, h: 20 },
-  "40x30": { w: 40, h: 30 },
-  "50x40": { w: 50, h: 40 },
-  "60x45": { w: 60, h: 45 },
-  "70x50": { w: 70, h: 50 },
-  "60x30": { w: 60, h: 30 },
-  "90x30": { w: 90, h: 30 }
+  // Classic 3:2 Photo Prints
+  "15x10": { w: 15, h: 10, group: "photo" },
+  "18x13": { w: 18, h: 13, group: "photo" },
+  "30x20": { w: 30, h: 20, group: "photo" },
+  "45x30": { w: 45, h: 30, group: "photo" },
+  "60x40": { w: 60, h: 40, group: "photo" },
+  "90x60": { w: 90, h: 60, group: "photo" },
+  "120x80": { w: 120, h: 80, group: "photo" },
+
+  // Medium & Gallery Formats (4:3 and 5:4)
+  "40x30": { w: 40, h: 30, group: "gallery" },
+  "50x40": { w: 50, h: 40, group: "gallery" },
+  "60x45": { w: 60, h: 45, group: "gallery" },
+  "70x50": { w: 70, h: 50, group: "gallery" },
+  "80x60": { w: 80, h: 60, group: "gallery" },
+  "100x70": { w: 100, h: 70, group: "gallery" },
+  "100x80": { w: 100, h: 80, group: "gallery" },
+
+  // International Standard (ISO A-Series: 1:√2 ≈ 1:1.414)
+  "iso_a4": { w: 29.7, h: 21.0, group: "iso" },
+  "iso_a3": { w: 42.0, h: 29.7, group: "iso" },
+  "iso_a2": { w: 59.4, h: 42.0, group: "iso" },
+  "iso_a1": { w: 84.1, h: 59.4, group: "iso" },
+
+  // Squares (1:1)
+  "20x20": { w: 20, h: 20, isSquare: true, group: "square" },
+  "30x30": { w: 30, h: 30, isSquare: true, group: "square" },
+  "40x40": { w: 40, h: 40, isSquare: true, group: "square" },
+  "50x50": { w: 50, h: 50, isSquare: true, group: "square" },
+  "60x60": { w: 60, h: 60, isSquare: true, group: "square" },
+  "80x80": { w: 80, h: 80, isSquare: true, group: "square" },
+
+  // Panoramas & Banners (16:9, 2:1, 3:1)
+  "53x30": { w: 53.3, h: 30, group: "pano" }, // 16:9
+  "60x30": { w: 60, h: 30, group: "pano" },   // 2:1
+  "80x40": { w: 80, h: 40, group: "pano" },   // 2:1
+  "90x30": { w: 90, h: 30, group: "pano" },   // 3:1
+  "120x40": { w: 120, h: 40, group: "pano" }, // 3:1
+  "120x60": { w: 120, h: 60, group: "pano" }  // 2:1
 };
 
 function getDimensionsInPixels(sizeKey, isPortrait = false, fileName = null) {
@@ -130,11 +161,17 @@ function openExhibitionWallForSet(sourceTypeOrSet, index = 0) {
   const setName = set.name || set.suggestedName || (typeof set.id === "string" ? set.id : `Set_${index + 1}`);
   selectedWallItemIdx = null;
   
-  // Check if we have an existing saved wall layout for this set
-  const existingWall = savedWalls.find(w => w.setName === setName);
+  // Check if we have an existing saved wall layout for this set (must not be a canvas-specific wall)
+  const existingWall = savedWalls.find(w => !w.sourceCanvasId && (
+    (set.id && String(w.sourceSetId) === String(set.id)) ||
+    w.setName === setName
+  ));
 
   if (existingWall) {
     activeWallConfig = JSON.parse(JSON.stringify(existingWall));
+    activeWallConfig.sourceSetId = set.id;
+    activeWallConfig.sourceCanvasId = null;
+    activeWallConfig.isDraftCanvas = false;
     // Ensure all items have crop framing and color properties
     activeWallConfig.items.forEach((item, idx) => {
       if (item.cropZoom == null) item.cropZoom = 1.0;
@@ -179,8 +216,16 @@ function openExhibitionWallForSet(sourceTypeOrSet, index = 0) {
         rotation: (typeof img === "object" ? img.rotation : 0) || 0,
         cropZoom: 1.0,
         cropX: 0,
-        cropY: 0
+        cropY: 0,
+        colorConfig: (typeof img === "object" && img.colorConfig) ? JSON.parse(JSON.stringify(img.colorConfig)) : null,
+        sourceEngine: (typeof img === "object" && img.sourceEngine) ? img.sourceEngine : null
       };
+    });
+
+    items.forEach((item, idx) => {
+      if (item.colorConfig) {
+        updateSvgCurveFilter(idx, item.colorConfig);
+      }
     });
 
     // Clean horizontal centering with 60px equal gap
@@ -195,13 +240,175 @@ function openExhibitionWallForSet(sourceTypeOrSet, index = 0) {
     });
 
     activeWallConfig = {
-      id: "wall_" + Date.now(),
+      id: "wall_set_" + (set.id || Date.now()),
+      sourceSetId: set.id,
+      sourceCanvasId: null,
+      isDraftCanvas: false,
       setName: setName,
       bgColor: "#E8E5DF",
       wallWidth: boardW,
       wallHeight: boardH,
       items: items
     };
+  }
+
+  // Update UI Elements
+  document.getElementById("wallSetName").textContent = activeWallConfig.setName;
+  document.getElementById("wallBgColor").value = activeWallConfig.bgColor;
+  document.getElementById("exhibitionWallViewport").style.backgroundColor = activeWallConfig.bgColor;
+  document.getElementById("wallModal").style.display = "flex";
+
+  try {
+    localStorage.setItem("curator_active_wall_set", activeWallConfig.setName);
+    if (history.replaceState) {
+      history.replaceState(null, null, "#wall:" + encodeURIComponent(activeWallConfig.setName));
+    }
+  } catch (e) {}
+
+  // Select first item by default
+  selectWallItem(0);
+  renderWallBoard();
+}
+
+function openExhibitionWallForCanvas(canvasIdx, isDraft = false) {
+  const canvasList = isDraft ? activeCanvases : savedCanvases;
+  const canvas = canvasList ? canvasList[canvasIdx] : null;
+  if (!canvas || !canvas.images || !canvas.images.length) return;
+
+  selectedWallItemIdx = null;
+
+  // 1. Check if an independent wall layout ALREADY exists for this canvas
+  const existingCanvasWall = savedWalls.find(w => w.sourceCanvasId && String(w.sourceCanvasId) === String(canvas.id));
+
+  if (existingCanvasWall) {
+    activeWallConfig = JSON.parse(JSON.stringify(existingCanvasWall));
+    activeWallConfig.sourceCanvasId = canvas.id;
+    activeWallConfig.isDraftCanvas = isDraft;
+    // Ensure all items have crop framing and color properties
+    activeWallConfig.items.forEach((item, idx) => {
+      if (item.cropZoom == null) item.cropZoom = 1.0;
+      if (item.cropX == null) item.cropX = 0;
+      if (item.cropY == null) item.cropY = 0;
+      if (item.colorConfig) {
+        updateSvgCurveFilter(idx, item.colorConfig);
+      }
+    });
+  } else {
+    // 2. First time opening wall for this canvas: Branch off parent set's wall (inherit initial conditions)
+    const parentWall = savedWalls.find(w => !w.sourceCanvasId && (
+      (canvas.sourceSetId && String(w.sourceSetId) === String(canvas.sourceSetId)) ||
+      (canvas.sourceSetName && w.setName === canvas.sourceSetName) ||
+      (canvas.title && w.setName === canvas.title)
+    ));
+
+    if (parentWall) {
+      // Inherit the exact positions, frames, background color, and curves of the set's wall
+      activeWallConfig = JSON.parse(JSON.stringify(parentWall));
+      activeWallConfig.id = "wall_canvas_" + canvas.id;
+      activeWallConfig.sourceCanvasId = canvas.id;
+      activeWallConfig.isDraftCanvas = isDraft;
+      activeWallConfig.setName = canvas.title || parentWall.setName || "Canvas Wall";
+
+      // Apply any canvas-specific framing color/rotation adjustments on top
+      (activeWallConfig.items || []).forEach((item, i) => {
+        const cIdx = (canvas.images || []).indexOf(item.file_name);
+        const fKey = cIdx >= 0 ? `img_${cIdx}` : `img_${i}`;
+        const fData = (canvas.framing && canvas.framing[fKey]) ? canvas.framing[fKey] : null;
+        if (fData) {
+          if (fData.rotation !== undefined && fData.rotation !== 0) item.rotation = fData.rotation;
+          // Only override inherited wall curves if canvas framing has its own explicit colorConfig
+          if (fData.colorConfig) {
+            item.colorConfig = JSON.parse(JSON.stringify(fData.colorConfig));
+          }
+          if (fData.sourceEngine) item.sourceEngine = fData.sourceEngine;
+        }
+        if (item.colorConfig) {
+          updateSvgCurveFilter(i, item.colorConfig);
+        }
+      });
+    } else {
+      // 3. Fallback: Generate a fresh natural wall layout from canvas images and framing
+      document.getElementById("wallSetName").textContent = canvas.title || `Canvas ${canvasIdx + 1}`;
+      document.getElementById("wallBgColor").value = canvas.bgColor || "#E8E5DF";
+      document.getElementById("exhibitionWallViewport").style.backgroundColor = canvas.bgColor || "#E8E5DF";
+      document.getElementById("wallModal").style.display = "flex";
+
+      const vp = document.getElementById("exhibitionWallViewport");
+      const board = document.getElementById("wallCanvasBoard");
+      const boardW = (board && board.clientWidth > 100) ? board.clientWidth : (vp && vp.clientWidth > 400 ? vp.clientWidth - 42 : 1400);
+      const boardH = (board && board.clientHeight > 100) ? board.clientHeight : (vp && vp.clientHeight > 300 ? vp.clientHeight - 28 : 720);
+
+      const items = canvas.images.map((fileName, idx) => {
+        const catItem = (typeof catalogData !== "undefined" && catalogData) ? catalogData.find(c => c.file_name === fileName) : null;
+        let isPortrait = false;
+        if (catItem) {
+          if (catItem.orientation) isPortrait = catItem.orientation.toLowerCase().includes("portrait") || catItem.orientation.toLowerCase().includes("vertical");
+          else if (catItem.aspect_ratio) isPortrait = catItem.aspect_ratio < 0.95;
+        }
+        const sizeKey = "natural";
+        const dims = getDimensionsInPixels(sizeKey, isPortrait, fileName);
+        const fKey = `img_${idx}`;
+        const fData = (canvas.framing && canvas.framing[fKey]) ? canvas.framing[fKey] : {};
+
+        let activeColor = fData.colorConfig ? JSON.parse(JSON.stringify(fData.colorConfig)) : null;
+        let activeEngine = fData.sourceEngine || (fData.colorConfig && fData.colorConfig.sourceEngine) || null;
+
+        // If no framing color, inherit from matching savedSet
+        if (!activeColor && typeof savedSets !== 'undefined' && Array.isArray(savedSets)) {
+          const matchingSet = savedSets.find(s => 
+            (canvas.sourceSetId && String(s.id) === String(canvas.sourceSetId)) ||
+            (canvas.sourceSetName && s.name === canvas.sourceSetName)
+          );
+          if (matchingSet && Array.isArray(matchingSet.images)) {
+            const sImg = matchingSet.images.find(img => (typeof img === 'object' ? img.file_name : img) === fileName);
+            if (sImg && typeof sImg === 'object' && sImg.colorConfig) {
+              activeColor = JSON.parse(JSON.stringify(sImg.colorConfig));
+              if (sImg.sourceEngine) activeEngine = sImg.sourceEngine;
+            }
+          }
+        }
+
+        return {
+          file_name: fileName,
+          standardSize: sizeKey,
+          width: dims.w,
+          height: dims.h,
+          shape: canvas.shapeMask || "rectangle",
+          rotation: fData.rotation || 0,
+          cropZoom: 1.0,
+          cropX: 0,
+          cropY: 0,
+          colorConfig: activeColor,
+          sourceEngine: activeEngine
+        };
+      });
+
+      items.forEach((item, idx) => {
+        if (item.colorConfig) {
+          updateSvgCurveFilter(idx, item.colorConfig);
+        }
+      });
+
+      const gap = 60;
+      const totalW = items.reduce((acc, it) => acc + it.width, 0) + Math.max(0, items.length - 1) * gap;
+      let startX = Math.max(40, Math.round((boardW - totalW) / 2));
+      items.forEach((item) => {
+        item.x = startX;
+        item.y = Math.round((boardH - item.height) / 2);
+        startX += item.width + gap;
+      });
+
+      activeWallConfig = {
+        id: "wall_canvas_" + canvas.id,
+        sourceCanvasId: canvas.id,
+        isDraftCanvas: isDraft,
+        setName: canvas.title || `Canvas ${canvasIdx + 1}`,
+        bgColor: canvas.bgColor || "#E8E5DF",
+        wallWidth: boardW,
+        wallHeight: boardH,
+        items: items
+      };
+    }
   }
 
   // Update UI Elements
@@ -281,28 +488,93 @@ function selectWallItem(idx) {
     if (sizeSelect) {
       const isPortrait = isWallItemPortrait(item);
 
-      let optionsHtml = `<option value="natural">Original 1:1</option>`;
-      optionsHtml += `<option value="20x20">20 × 20 cm (1:1)</option>`;
+      let optionsHtml = `<option value="natural">Original (Native 1:1 Aspect)</option>`;
 
       if (isPortrait) {
         optionsHtml += `
-          <option value="30x20">20 × 30 cm (2:3)</option>
-          <option value="40x30">30 × 40 cm (3:4)</option>
-          <option value="50x40">40 × 50 cm (4:5)</option>
-          <option value="60x45">45 × 60 cm (3:4)</option>
-          <option value="70x50">50 × 70 cm (5:7)</option>
-          <option value="60x30">30 × 60 cm (1:2 Pillar)</option>
-          <option value="90x30">30 × 90 cm (1:3 Column)</option>
+          <optgroup label="Classic Photo Prints (2:3)">
+            <option value="15x10">10 × 15 cm (4 × 6 in)</option>
+            <option value="18x13">13 × 18 cm (5 × 7 in)</option>
+            <option value="30x20">20 × 30 cm (8 × 12 in)</option>
+            <option value="45x30">30 × 45 cm (12 × 18 in)</option>
+            <option value="60x40">40 × 60 cm (16 × 24 in)</option>
+            <option value="90x60">60 × 90 cm (24 × 36 in)</option>
+            <option value="120x80">80 × 120 cm (32 × 48 in)</option>
+          </optgroup>
+          <optgroup label="Gallery & Exhibition Formats (3:4 & 4:5)">
+            <option value="40x30">30 × 40 cm (12 × 16 in)</option>
+            <option value="50x40">40 × 50 cm (16 × 20 in)</option>
+            <option value="60x45">45 × 60 cm (18 × 24 in)</option>
+            <option value="70x50">50 × 70 cm (B2 / 20 × 28 in)</option>
+            <option value="80x60">60 × 80 cm (24 × 32 in)</option>
+            <option value="100x70">70 × 100 cm (B1 / 28 × 40 in)</option>
+            <option value="100x80">80 × 100 cm (32 × 40 in)</option>
+          </optgroup>
+          <optgroup label="International Standard (ISO A-Series)">
+            <option value="iso_a4">A4 (21.0 × 29.7 cm)</option>
+            <option value="iso_a3">A3 (29.7 × 42.0 cm)</option>
+            <option value="iso_a2">A2 (42.0 × 59.4 cm)</option>
+            <option value="iso_a1">A1 (59.4 × 84.1 cm)</option>
+          </optgroup>
+          <optgroup label="Square Prints (1:1)">
+            <option value="20x20">20 × 20 cm (8 × 8 in)</option>
+            <option value="30x30">30 × 30 cm (12 × 12 in)</option>
+            <option value="40x40">40 × 40 cm (16 × 16 in)</option>
+            <option value="50x50">50 × 50 cm (20 × 20 in)</option>
+            <option value="60x60">60 × 60 cm (24 × 24 in)</option>
+            <option value="80x80">80 × 80 cm (32 × 32 in)</option>
+          </optgroup>
+          <optgroup label="Vertical Columns & Pillars (1:2 & 1:3)">
+            <option value="53x30">30 × 53.3 cm (9:16 Story)</option>
+            <option value="60x30">30 × 60 cm (1:2 Pillar)</option>
+            <option value="80x40">40 × 80 cm (1:2 Large Pillar)</option>
+            <option value="90x30">30 × 90 cm (1:3 Column)</option>
+            <option value="120x40">40 × 120 cm (1:3 Totem)</option>
+            <option value="120x60">60 × 120 cm (1:2 Monument)</option>
+          </optgroup>
         `;
       } else {
         optionsHtml += `
-          <option value="30x20">30 × 20 cm (3:2)</option>
-          <option value="40x30">40 × 30 cm (4:3)</option>
-          <option value="50x40">50 × 40 cm (5:4)</option>
-          <option value="60x45">60 × 45 cm (4:3)</option>
-          <option value="70x50">70 × 50 cm (7:5)</option>
-          <option value="60x30">60 × 30 cm (2:1 Panorama)</option>
-          <option value="90x30">90 × 30 cm (3:1 Strip)</option>
+          <optgroup label="Classic Photo Prints (3:2)">
+            <option value="15x10">15 × 10 cm (6 × 4 in)</option>
+            <option value="18x13">18 × 13 cm (7 × 5 in)</option>
+            <option value="30x20">30 × 20 cm (12 × 8 in)</option>
+            <option value="45x30">45 × 30 cm (18 × 12 in)</option>
+            <option value="60x40">60 × 40 cm (24 × 16 in)</option>
+            <option value="90x60">90 × 60 cm (36 × 24 in)</option>
+            <option value="120x80">120 × 80 cm (48 × 32 in)</option>
+          </optgroup>
+          <optgroup label="Gallery & Exhibition Formats (4:3 & 5:4)">
+            <option value="40x30">40 × 30 cm (16 × 12 in)</option>
+            <option value="50x40">50 × 40 cm (20 × 16 in)</option>
+            <option value="60x45">60 × 45 cm (24 × 18 in)</option>
+            <option value="70x50">70 × 50 cm (B2 / 28 × 20 in)</option>
+            <option value="80x60">80 × 60 cm (32 × 24 in)</option>
+            <option value="100x70">100 × 70 cm (B1 / 40 × 28 in)</option>
+            <option value="100x80">100 × 80 cm (40 × 32 in)</option>
+          </optgroup>
+          <optgroup label="International Standard (ISO A-Series)">
+            <option value="iso_a4">A4 (29.7 × 21.0 cm)</option>
+            <option value="iso_a3">A3 (42.0 × 29.7 cm)</option>
+            <option value="iso_a2">A2 (59.4 × 42.0 cm)</option>
+            <option value="iso_a1">A1 (84.1 × 59.4 cm)</option>
+          </optgroup>
+          <optgroup label="Square Prints (1:1)">
+            <option value="20x20">20 × 20 cm (8 × 8 in)</option>
+            <option value="30x30">30 × 30 cm (12 × 12 in)</option>
+            <option value="40x40">40 × 40 cm (16 × 16 in)</option>
+            <option value="50x50">50 × 50 cm (20 × 20 in)</option>
+            <option value="60x60">60 × 60 cm (24 × 24 in)</option>
+            <option value="80x80">80 × 80 cm (32 × 32 in)</option>
+          </optgroup>
+          <optgroup label="Panoramas & Wide Banners (16:9, 2:1, 3:1)">
+            <option value="53x30">53.3 × 30 cm (16:9 Cinema)</option>
+            <option value="60x30">60 × 30 cm (2:1 Panorama)</option>
+            <option value="80x40">80 × 40 cm (2:1 Large Panorama)</option>
+            <option value="90x30">90 × 30 cm (3:1 Ultra-Wide Strip)</option>
+            <option value="120x40">120 × 40 cm (3:1 Grand Panorama)</option>
+            <option value="120x60">120 × 60 cm (2:1 Monumental Wall)</option>
+          </optgroup>
         `;
       }
 
@@ -863,58 +1135,103 @@ function initResizeWallItem(e, idx, corner = 'se') {
 async function saveExhibitionWall() {
   activeWallConfig.saved_at = new Date().toISOString();
 
-  // Find or insert in savedWalls
-  const existingIdx = savedWalls.findIndex(w => w.setName === activeWallConfig.setName);
-  if (existingIdx >= 0) {
-    savedWalls[existingIdx] = JSON.parse(JSON.stringify(activeWallConfig));
-  } else {
-    savedWalls.push(JSON.parse(JSON.stringify(activeWallConfig)));
-  }
+  if (activeWallConfig.sourceCanvasId) {
+    // ==================================================================
+    // 1. CANVAS EXHIBITION WALL (Independent from Set Wall)
+    // ==================================================================
+    const existingIdx = savedWalls.findIndex(w => w.sourceCanvasId && String(w.sourceCanvasId) === String(activeWallConfig.sourceCanvasId));
+    if (existingIdx >= 0) {
+      savedWalls[existingIdx] = JSON.parse(JSON.stringify(activeWallConfig));
+    } else {
+      savedWalls.push(JSON.parse(JSON.stringify(activeWallConfig)));
+    }
 
-  // Synchronize color modifications back to the corresponding Saved Set
-  const matchingSet = (typeof savedSets !== 'undefined') ? savedSets.find(s => s.name === activeWallConfig.setName) : null;
-  if (matchingSet && Array.isArray(matchingSet.images)) {
-    activeWallConfig.items.forEach(wItem => {
-      const sImg = matchingSet.images.find(img => (typeof img === 'object' ? img.file_name : img) === wItem.file_name);
-      if (sImg && typeof sImg === 'object') {
-        if (wItem.colorConfig) sImg.colorConfig = JSON.parse(JSON.stringify(wItem.colorConfig));
-        if (wItem.sourceEngine) sImg.sourceEngine = wItem.sourceEngine;
-      }
-    });
-    fetch("/api/saved_sets", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(savedSets, null, 2)
-    }).catch(e => console.error("Could not sync saved sets:", e));
-    if (typeof renderSavedSetsUI === 'function') renderSavedSetsUI();
-  }
+    // Synchronize color modifications strictly to the targeted Canvas
+    const targetCanvases = activeWallConfig.isDraftCanvas ? activeCanvases : savedCanvases;
+    let canvasModified = false;
 
-  // Also synchronize colorConfig into matching activeCanvases
-  if (typeof activeCanvases !== 'undefined' && Array.isArray(activeCanvases)) {
-    activeCanvases.forEach(canvas => {
-      if (canvas.sourceSetName === activeWallConfig.setName || canvas.title === activeWallConfig.setName) {
+    if (targetCanvases && Array.isArray(targetCanvases)) {
+      const canvas = targetCanvases.find(c => String(c.id) === String(activeWallConfig.sourceCanvasId));
+      if (canvas) {
         if (!canvas.framing) canvas.framing = {};
         (canvas.images || []).forEach((cImg, cIdx) => {
           const wItem = activeWallConfig.items.find(i => i.file_name === cImg);
-          if (wItem && wItem.colorConfig) {
+          if (wItem) {
             const fKey = `img_${cIdx}`;
             if (!canvas.framing[fKey]) canvas.framing[fKey] = { x: 0, y: 0, scale: 1.0, rotation: 0 };
-            canvas.framing[fKey].colorConfig = JSON.parse(JSON.stringify(wItem.colorConfig));
-            if (wItem.sourceEngine) canvas.framing[fKey].sourceEngine = wItem.sourceEngine;
+            canvas.framing[fKey].colorConfig = wItem.colorConfig ? JSON.parse(JSON.stringify(wItem.colorConfig)) : null;
+            if (wItem.sourceEngine) {
+              canvas.framing[fKey].sourceEngine = wItem.sourceEngine;
+            }
+            if (wItem.rotation !== undefined) {
+              canvas.framing[fKey].rotation = wItem.rotation;
+            }
+            canvasModified = true;
           }
         });
       }
-    });
-    if (typeof renderCanvasesUI === 'function') renderCanvasesUI();
+    }
+
+    if (canvasModified) {
+      if (!activeWallConfig.isDraftCanvas) {
+        fetch("/api/saved_canvases", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(savedCanvases, null, 2)
+        }).catch(e => console.error("Could not sync saved canvases:", e));
+        if (typeof renderSavedCanvasesUI === 'function') {
+          renderSavedCanvasesUI();
+        }
+      } else {
+        if (typeof renderCanvasesUI === 'function') {
+          renderCanvasesUI();
+        }
+      }
+    }
+  } else {
+    // ==================================================================
+    // 2. PHOTO SET EXHIBITION WALL (Independent from Canvas Walls)
+    // ==================================================================
+    const existingIdx = savedWalls.findIndex(w => !w.sourceCanvasId && (
+      (activeWallConfig.sourceSetId && String(w.sourceSetId) === String(activeWallConfig.sourceSetId)) ||
+      w.setName === activeWallConfig.setName
+    ));
+    if (existingIdx >= 0) {
+      savedWalls[existingIdx] = JSON.parse(JSON.stringify(activeWallConfig));
+    } else {
+      savedWalls.push(JSON.parse(JSON.stringify(activeWallConfig)));
+    }
+
+    // Synchronize color modifications strictly to the corresponding Saved Set
+    const matchingSet = (typeof savedSets !== 'undefined') ? savedSets.find(s => 
+      (activeWallConfig.sourceSetId && String(s.id) === String(activeWallConfig.sourceSetId)) ||
+      s.name === activeWallConfig.setName
+    ) : null;
+
+    if (matchingSet && Array.isArray(matchingSet.images)) {
+      activeWallConfig.items.forEach(wItem => {
+        const sImg = matchingSet.images.find(img => (typeof img === 'object' ? img.file_name : img) === wItem.file_name);
+        if (sImg && typeof sImg === 'object') {
+          if (wItem.colorConfig) sImg.colorConfig = JSON.parse(JSON.stringify(wItem.colorConfig));
+          if (wItem.sourceEngine) sImg.sourceEngine = wItem.sourceEngine;
+        }
+      });
+      fetch("/api/saved_sets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(savedSets, null, 2)
+      }).catch(e => console.error("Could not sync saved sets:", e));
+      if (typeof renderSavedSetsUI === 'function') renderSavedSetsUI();
+    }
   }
 
+  // Persist all walls to disk
   try {
     const res = await fetch("/api/saved_exhibition_walls", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(savedWalls, null, 2)
     });
-    const data = await res.json();
     alert(`Exhibition Wall arrangement saved successfully for "${activeWallConfig.setName}"! Synchronized to disk.`);
     closeWallModal();
   } catch (err) {

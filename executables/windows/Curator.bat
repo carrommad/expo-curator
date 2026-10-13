@@ -20,7 +20,5 @@ if %ERRORLEVEL% equ 0 (
 )
 
 start "" "%PYTHON_EXE%" -m expo.curator_app --port 8095
-timeout /t 1 /nobreak >nul
-start http://localhost:8095/
 exit /b 0
 

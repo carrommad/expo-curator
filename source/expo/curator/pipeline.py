@@ -222,7 +222,7 @@ def run_pipeline(
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Image color & shape classifier for book sequencing")
     parser.add_argument("--images-base", type=str, default="images", help="Base directory containing processed/ and unprocessed/")
-    parser.add_argument("--output-dir", type=str, default="output", help="Directory for catalog and exported book sequence")
+    parser.add_argument("--output-dir", type=str, default="gallery", help="Directory for catalog and exported book sequence")
     parser.add_argument("--no-export-images", action="store_true", help="Skip creating image copies in output folder")
     parser.add_argument("--copy-mode", choices=["copy", "symlink"], default="copy", help="Export copy or symlink")
     args = parser.parse_args()

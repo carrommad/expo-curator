@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import base64
 import csv
+import io
 import http.server
 import json
 import os
@@ -23,6 +25,9 @@ from expo.shared.paths import (
     COLOR_PRESETS_PATH,
     GALLERY_DIR,
     HIGH_RES_DIR,
+    HISTORY_DIR,
+    HISTORY_SETS_DIR,
+    HISTORY_CANVASES_DIR,
     IMAGES_DIR,
     OUTPUT_DIR,
     SAVED_CANVASES_CSV_PATH,
@@ -99,11 +104,27 @@ THUMBNAILS_DIR.mkdir(parents=True, exist_ok=True)
 _PATH_INDEX: dict[str, Path] = {}
 
 
-def get_or_create_thumbnail(filename: str) -> Path | None:
-    """Get existing fast web thumbnail or generate 600px optimized WebP/JPEG thumbnail on demand."""
-    thumb_path = THUMBNAILS_DIR / f"{Path(filename).stem}_thumb.jpg"
+def get_or_create_thumbnail(filename: str, rot: int = 0) -> Path | None:
+    """Get existing fast web thumbnail or generate 600px optimized WebP/JPEG thumbnail on demand, optionally rotated."""
+    rot = (int(rot) % 360) if rot else 0
+    rot_suffix = f"_rot{rot}" if rot else ""
+    thumb_path = THUMBNAILS_DIR / f"{Path(filename).stem}_thumb{rot_suffix}.jpg"
     if thumb_path.exists() and thumb_path.is_file() and thumb_path.stat().st_size > 0:
         return thumb_path
+
+    # If rot != 0, first generate the base thumbnail and rotate it
+    if rot != 0:
+        base_thumb = get_or_create_thumbnail(filename, rot=0)
+        if base_thumb and base_thumb.exists() and base_thumb.is_file():
+            try:
+                from PIL import Image
+                with Image.open(base_thumb) as b_img:
+                    rot_img = b_img.rotate(-rot, expand=True)
+                    thumb_path.parent.mkdir(parents=True, exist_ok=True)
+                    rot_img.save(thumb_path, "JPEG", quality=85, optimize=True)
+                    return thumb_path
+            except Exception as e:
+                print(f"Error rotating thumbnail for {filename}: {e}")
 
     # Locate source full image
     original = find_original_image_path(filename)
@@ -132,6 +153,8 @@ def get_or_create_thumbnail(filename: str) -> Path | None:
                 if thumb_img:
                     thumb_img = ImageOps.exif_transpose(thumb_img).convert("RGB")
                     thumb_img.thumbnail((600, 600), Image.Resampling.LANCZOS)
+                    if rot != 0:
+                        thumb_img = thumb_img.rotate(-rot, expand=True)
                     thumb_path.parent.mkdir(parents=True, exist_ok=True)
                     thumb_img.save(thumb_path, "JPEG", quality=82, optimize=True)
                     return thumb_path
@@ -141,6 +164,8 @@ def get_or_create_thumbnail(filename: str) -> Path | None:
             img = img.convert("RGB")
             # Downsample to maximum 600px dimension preserving aspect ratio
             img.thumbnail((600, 600), Image.Resampling.LANCZOS)
+            if rot != 0:
+                img = img.rotate(-rot, expand=True)
             thumb_path.parent.mkdir(parents=True, exist_ok=True)
             img.save(thumb_path, "JPEG", quality=82, optimize=True)
             return thumb_path
@@ -193,6 +218,11 @@ def find_original_image_path(filename: str, catalog: list[dict] | None = None) -
 
     _PATH_INDEX[filename] = None
     return None
+
+
+def find_image_path_on_disk(filename: str, catalog: list[dict] | None = None) -> Path | None:
+    """Find image path for high-res rendering or export."""
+    return find_original_image_path(filename, catalog)
 
 RAW_EXTENSIONS = [".arw", ".cr2", ".cr3", ".nef", ".dng", ".raf", ".rw2", ".orf", ".pef", ".srw"]
 _RAW_PATH_INDEX: dict[str, Path | None] = {}
@@ -298,7 +328,7 @@ def develop_raw_image(
         )
         img = Image.fromarray(rgb)
         buf = io.BytesIO()
-        img.save(buf, format="JPEG", quality=90, optimize=True)
+        img.save(buf, format="JPEG", quality=96 if not half_size else 90, optimize=True)
         return buf.getvalue()
 
 
@@ -469,6 +499,21 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Origin", "*")
             self.end_headers()
             if SAVED_SETS_JSON_PATH.exists():
+                try:
+                    with open(SAVED_SETS_JSON_PATH, "r", encoding="utf-8") as f:
+                        data = json.load(f)
+                    if isinstance(data, list):
+                        export_root = GALLERY_DIR / "exports" / "sets"
+                        for s in data:
+                            if isinstance(s, dict):
+                                name = s.get("name", "set")
+                                folder = "".join(c for c in name if c.isalnum() or c in (" ", "_", "-")).strip()
+                                s_dir = export_root / folder
+                                s["exported"] = bool(s_dir.exists() and any(s_dir.iterdir()))
+                        self.wfile.write(json.dumps(data, ensure_ascii=False).encode("utf-8"))
+                        return
+                except Exception as read_err:
+                    print("Error checking saved_sets export status:", read_err)
                 with open(SAVED_SETS_JSON_PATH, "rb") as f:
                     self.wfile.write(f.read())
             else:
@@ -481,6 +526,21 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Origin", "*")
             self.end_headers()
             if SAVED_CANVASES_JSON_PATH.exists():
+                try:
+                    with open(SAVED_CANVASES_JSON_PATH, "r", encoding="utf-8") as f:
+                        data = json.load(f)
+                    if isinstance(data, list):
+                        export_root = EXPORTS_CANVASES_DIR
+                        for idx, c in enumerate(data):
+                            if isinstance(c, dict):
+                                title = c.get("title") or f"Canvas_{(idx+1):02d}"
+                                clean = "".join(ch for ch in title if ch.isalnum() or ch in (" ", "_", "-")).strip()
+                                c_dir = export_root / f"{(idx+1):02d}_{clean}"
+                                c["exported"] = bool(c_dir.exists() and any(c_dir.iterdir()))
+                        self.wfile.write(json.dumps(data, ensure_ascii=False).encode("utf-8"))
+                        return
+                except Exception as read_err:
+                    print("Error checking saved_canvases export status:", read_err)
                 with open(SAVED_CANVASES_JSON_PATH, "rb") as f:
                     self.wfile.write(f.read())
             else:
@@ -559,9 +619,18 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
             half = qs.get("half", ["1"])[0] != "0"
             exp = float(qs.get("exp", ["0.0"])[0])
             hl = int(qs.get("hl", ["0"])[0])
+            rot = int(qs.get("rot", ["0"])[0]) % 360
 
             try:
                 jpeg_bytes = develop_raw_image(raw_path, half_size=half, exp_shift=exp, highlight_mode=hl)
+                if rot != 0:
+                    from PIL import Image
+                    import io
+                    im = Image.open(io.BytesIO(jpeg_bytes)).rotate(-rot, expand=True)
+                    out_buf = io.BytesIO()
+                    im.save(out_buf, format="JPEG", quality=90)
+                    jpeg_bytes = out_buf.getvalue()
+
                 self.send_response(200)
                 self.send_header("Content-Type", "image/jpeg")
                 self.send_header("Cache-Control", "no-cache")
@@ -580,11 +649,40 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
             filename = urllib.parse.unquote(path[len("/image/"):])
             # Check for ?original=1 query parameter if uncompressed full image is specifically requested
             qs = urllib.parse.parse_qs(parsed.query)
+            rot = int(qs.get("rot", ["0"])[0]) % 360
             if qs.get("original", ["0"])[0] == "1":
+                # Check companion RAW first if present
+                raw_path = find_companion_raw_path(filename)
+                if raw_path and raw_path.exists() and HAS_RAW_ENGINE:
+                    try:
+                        jpeg_bytes = develop_raw_image(raw_path, half_size=False)
+                        if rot != 0:
+                            from PIL import Image
+                            import io
+                            im = Image.open(io.BytesIO(jpeg_bytes)).rotate(-rot, expand=True)
+                            out_buf = io.BytesIO()
+                            im.save(out_buf, format="JPEG", quality=96)
+                            jpeg_bytes = out_buf.getvalue()
+                        self.send_response(200)
+                        self.send_header("Content-Type", "image/jpeg")
+                        self.send_header("Access-Control-Allow-Origin", "*")
+                        self.end_headers()
+                        self.wfile.write(jpeg_bytes)
+                        return
+                    except Exception as e:
+                        print(f"Error developing companion RAW {filename}: {e}")
+
                 file_path = find_original_image_path(filename)
                 if file_path and file_path.suffix.lower() in RAW_EXTENSIONS and HAS_RAW_ENGINE:
                     try:
                         jpeg_bytes = develop_raw_image(file_path, half_size=False)
+                        if rot != 0:
+                            from PIL import Image
+                            import io
+                            im = Image.open(io.BytesIO(jpeg_bytes)).rotate(-rot, expand=True)
+                            out_buf = io.BytesIO()
+                            im.save(out_buf, format="JPEG", quality=96)
+                            jpeg_bytes = out_buf.getvalue()
                         self.send_response(200)
                         self.send_header("Content-Type", "image/jpeg")
                         self.send_header("Access-Control-Allow-Origin", "*")
@@ -593,8 +691,25 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                         return
                     except Exception as e:
                         print(f"Error serving RAW original {filename}: {e}")
+
+                if file_path and file_path.exists() and file_path.is_file() and rot != 0:
+                    try:
+                        from PIL import Image, ImageOps
+                        import io
+                        with Image.open(file_path) as im:
+                            im = ImageOps.exif_transpose(im).rotate(-rot, expand=True)
+                            out_buf = io.BytesIO()
+                            im.save(out_buf, format="JPEG", quality=96)
+                            self.send_response(200)
+                            self.send_header("Content-Type", "image/jpeg")
+                            self.send_header("Access-Control-Allow-Origin", "*")
+                            self.end_headers()
+                            self.wfile.write(out_buf.getvalue())
+                            return
+                    except Exception as e:
+                        print(f"Error rotating original {filename}: {e}")
             else:
-                file_path = get_or_create_thumbnail(filename)
+                file_path = get_or_create_thumbnail(filename, rot=rot)
 
             if file_path and file_path.exists() and file_path.is_file():
                 self.send_response(200)
@@ -605,6 +720,7 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                 elif ext == ".webp":
                     mime = "image/webp"
                 self.send_header("Content-Type", mime)
+                self.send_header("Access-Control-Allow-Origin", "*")
                 self.send_header("Cache-Control", "public, max-age=31536000, immutable")
                 self.end_headers()
                 with open(file_path, "rb") as f:
@@ -629,8 +745,6 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
         if path.startswith("/download_pdf/"):
             pdf_name = urllib.parse.unquote(path[len("/download_pdf/"):])
             pdf_path = BOOKLET_PDF_DIR / pdf_name
-            if not pdf_path.exists():
-                pdf_path = BASE_DIR / "output" / "pdf_booklets" / pdf_name
             if pdf_path.exists() and pdf_path.is_file():
                 self.send_response(200)
                 self.send_header("Content-Type", "application/pdf")
@@ -766,7 +880,7 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
             SAVED_SETS_JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
             import datetime
             ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-            hist_dir = BASE_DIR / "output" / "history" / "saved_sets_history"
+            hist_dir = HISTORY_SETS_DIR
             hist_dir.mkdir(parents=True, exist_ok=True)
 
             # Audit removals against current on-disk state
@@ -779,7 +893,7 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                 new_sets = json.loads(body.decode("utf-8"))
                 new_ids = {s.get("id") for s in new_sets if isinstance(s, dict)}
                 
-                audit_file = BASE_DIR / "output" / "history" / "removals_audit.jsonl"
+                audit_file = HISTORY_DIR / "removals_audit.jsonl"
                 for old_s in old_sets:
                     if isinstance(old_s, dict) and old_s.get("id") not in new_ids:
                         audit_entry = {
@@ -824,7 +938,7 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
             SAVED_CANVASES_JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
             import datetime
             ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-            hist_dir = BASE_DIR / "output" / "history" / "saved_canvases_history"
+            hist_dir = HISTORY_CANVASES_DIR
             hist_dir.mkdir(parents=True, exist_ok=True)
 
             # Audit removals against current on-disk state
@@ -837,7 +951,7 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                 new_canvases = json.loads(body.decode("utf-8"))
                 new_ids = {c.get("id") for c in new_canvases if isinstance(c, dict)}
 
-                audit_file = BASE_DIR / "output" / "history" / "removals_audit.jsonl"
+                audit_file = HISTORY_DIR / "removals_audit.jsonl"
                 for old_c in old_canvases:
                     if isinstance(old_c, dict) and old_c.get("id") not in new_ids:
                         audit_entry = {
@@ -897,6 +1011,40 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
             self.wfile.write(b'{"status": "ok"}')
             return
 
+        if path == "/api/save_pdf":
+            try:
+                data = json.loads(body.decode("utf-8"))
+                filename = data.get("filename", "booklet.pdf")
+                subfolder = data.get("subfolder", "booklet")  # "canvases" or "booklet"
+                b64_content = data.get("content", "")
+                if "," in b64_content:
+                    b64_content = b64_content.split(",", 1)[1]
+                pdf_bytes = base64.b64decode(b64_content)
+
+                if subfolder == "canvases":
+                    pdf_dir = GALLERY_DIR / "exports" / "canvases"
+                else:
+                    pdf_dir = GALLERY_DIR / "exports" / "booklet"
+                pdf_dir.mkdir(parents=True, exist_ok=True)
+                pdf_path = pdf_dir / filename
+
+                with open(pdf_path, "wb") as f:
+                    f.write(pdf_bytes)
+
+                # Open destination folder in native File Explorer
+                open_in_file_manager(pdf_dir)
+
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.end_headers()
+                self.wfile.write(json.dumps({"status": "saved", "path": str(pdf_path)}).encode("utf-8"))
+            except Exception as e:
+                self.send_response(500)
+                self.end_headers()
+                self.wfile.write(str(e).encode("utf-8"))
+            return
+
         if path == "/api/color_presets":
             COLOR_PRESETS_PATH.parent.mkdir(parents=True, exist_ok=True)
             with open(COLOR_PRESETS_PATH, "wb") as f:
@@ -908,11 +1056,12 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
             self.wfile.write(b'{"status": "saved"}')
             return
 
+
         if path == "/api/export_saved_canvases_folders":
             try:
                 data = json.loads(body.decode("utf-8"))
                 canvases_list = data.get("canvases", [])
-                export_root = GALLERY_DIR / "exports" / "saved_canvases"
+                export_root = EXPORTS_CANVASES_DIR
                 export_root.mkdir(parents=True, exist_ok=True)
 
                 for idx, c in enumerate(canvases_list):
@@ -937,7 +1086,7 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Access-Control-Allow-Origin", "*")
                 self.end_headers()
-                self.wfile.write(b'{"status": "exported", "path": "gallery/exports/saved_canvases"}')
+                self.wfile.write(b'{"status": "exported", "path": "gallery/exports/canvases"}')
             except Exception as e:
                 self.send_response(500)
                 self.end_headers()
@@ -948,7 +1097,7 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
             try:
                 data = json.loads(body.decode("utf-8"))
                 sets_list = data.get("sets", [])
-                export_root = GALLERY_DIR / "exports" / "saved_sets"
+                export_root = GALLERY_DIR / "exports" / "sets"
                 export_root.mkdir(parents=True, exist_ok=True)
 
                 for item in sets_list:
@@ -969,7 +1118,7 @@ class ExpoViewerHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Access-Control-Allow-Origin", "*")
                 self.end_headers()
-                self.wfile.write(b'{"status": "exported", "path": "gallery/exports/saved_sets"}')
+                self.wfile.write(b'{"status": "exported", "path": "gallery/exports/sets"}')
             except Exception as e:
                 self.send_response(500)
                 self.end_headers()

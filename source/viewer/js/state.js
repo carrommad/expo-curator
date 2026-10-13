@@ -293,13 +293,15 @@ function switchTab(tab) {
   if (tab === "booklet") {
     document.getElementById("tabBookletBtn").classList.add("active");
     document.getElementById("viewBooklet").classList.add("active");
+    if (typeof syncUnsavedSetsToDraftCanvases === 'function') {
+      syncUnsavedSetsToDraftCanvases();
+    }
+    renderCanvasesUI();
   } else if (tab === "savedCanvases") {
     document.getElementById("tabSavedCanvasesBtn").classList.add("active");
     document.getElementById("viewSavedCanvases").classList.add("active");
-    if (savedCanvasesDirty) {
-      renderSavedCanvasesUI();
-      savedCanvasesDirty = false;
-    }
+    renderSavedCanvasesUI();
+    savedCanvasesDirty = false;
   } else if (tab === "museum") {
     document.getElementById("tabMuseumBtn").classList.add("active");
     document.getElementById("viewMuseum").classList.add("active");
@@ -307,10 +309,8 @@ function switchTab(tab) {
     tab = "savedSets";
     document.getElementById("tabSavedBtn").classList.add("active");
     document.getElementById("viewSaved").classList.add("active");
-    if (savedSetsDirty) {
-      renderSavedSetsUI();
-      savedSetsDirty = false;
-    }
+    renderSavedSetsUI();
+    savedSetsDirty = false;
   } else if (tab === "analytics") {
     document.getElementById("tabAnalyticsBtn").classList.add("active");
     document.getElementById("viewAnalytics").classList.add("active");
