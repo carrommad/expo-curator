@@ -1,5 +1,7 @@
-# Expo Complete Suite: Ingestion, RAW Engine, Studios & Standalone Executables (v4.0)
-> **Target:** c:/Users/cromero/Desktop/expo (branch: v4-carrommad / v4-public, tag: 4.0)
+# Expo Complete Suite: Ingestion, RAW Engine, Studios & Standalone Executables (v4.1)
+> **Target:** c:/Users/cromero/Desktop/expo (branch: v4-carrommad / v4-public, tag: 4.1)
+
+- 2026-10-13T12:53:00+02:00: Release 4.1 & Complete Documentation Update: tagged and published release `4.1`; rebuilt and distributed standalone monolithic executables (`Curator.exe` and `Importer.exe`) to root and `executables/windows/standalone/`; updated `README.md` with explicit release note indicating that interface screenshots reflect `4.0` while `4.1` incorporates subtle workflow improvements; documented 4.1 capabilities including decoupled Canvas Exhibition Wall tone-curve inheritance, smart non-duplicate set generator with instant card removal on save, unified high-res export tree (`gallery/exports/{sets,canvases,booklet}`), and fully synchronized repository directory layout including `documentation/` and `gallery/history/`. Status: Done.
 
 - 2026-10-13T12:42:00+02:00: Automatic Skip & Immediate Removal of Saved Sets in Photo Sets: updated `toggleSaveSet()` in `sets.js` to immediately remove the saved set from `currentSets` so it leaves the suggestions tab upon saving; implemented `isSetCompositionSaved()` to cross-match candidate photo groups against `savedSets` by image composition and name; updated `generateSets()` to dynamically loop until 8 uncurated sets are found, filtering out already saved compositions and duplicates within the batch; updated `replaceSingleSet()` to guarantee fresh uncurated replacement sets; added empty-state feedback when all possible sets are curated. Status: Done.
 
