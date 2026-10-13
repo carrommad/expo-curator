@@ -59,8 +59,14 @@ If you have tens or hundreds of gigabytes of photos on an external SSD or SD car
 
 ### 2. Studio Interface & Visual Showcase
 
+> [!NOTE]
+> **Screenshot Version Notice (`Release 4.0`)**:  
+> The screenshots and interface captures throughout this guide were taken against release **`4.0`**. The current codebase is **`4.1`**. While the interface design and layout remains identical, recent `4.1` workflows—such as dedicated Canvas Exhibition Wall tone-curve inheritance, automatic skipping of already-saved sets in the set generator, instant card removal upon saving, and unified export folders—introduce subtle workflow enhancements beyond what is visible in these static captures.
+
 #### 🏛️ Generated Photo Sets (`🏛️ Photo Sets`)
 Dynamic compositional groupings (3-photo or 5-photo triptychs and sequences) with instant reordering, single-photo swapping, rotation, and slot-level criteria filtering.
+- **Smart Non-Duplicate Generator**: The generator checks your saved library and automatically skips photo combinations already present in Saved Photo Sets.
+- **Instant Save & Refresh**: Clicking `⭐ Save Set` immediately adds the set to your collection and removes it from the suggestions tab in real-time without requiring a full re-roll.
 
 - **Large Mode (Spread Focus)**:
   ![Photo Sets Large Mode](documentation/screenshots/photo_sets_large_mode.png)
@@ -122,6 +128,7 @@ Fine-tune tone curves across master Luma and RGB channels with smooth spline edi
 Freeform spatial curatorial wall to preview prints in physical exhibition space with real-world metric dimensions (e.g. 20×20 cm, 30×20 cm, 40×30 cm up to 90×30 cm panoramic), frame snapping, and drag-to-crop matting.
 - **✥ Move Mode (Default / Hold `Ctrl`)**: Drag picture frames freely across the wall; snap coordinates and resize frames via corner handles.
 - **✂ Crop / Pan Mode**: Click and drag *inside* a framed picture to pan the image within the matting window with boundary clamping.
+- **Decoupled Set vs. Canvas Walls**: Saved Sets and Saved Canvases each maintain independent Exhibition Walls. When a canvas is created from a set, its wall inherits the set's wall arrangement and custom color curves, allowing independent editing without modifying the original set wall.
 
 ![Exhibition Wall Studio Fullscreen](documentation/screenshots/exhibition_wall_studio.png)
 
@@ -207,6 +214,11 @@ python executables/build_executables.py --app importer
 expo/
 ├── Curator.exe              # Standalone web curator studio binary (root convenience copy)
 ├── Importer.exe             # Standalone photo album importer binary (root convenience copy)
+├── pyproject.toml           # Project metadata, dependencies and build configuration
+├── documentation/           # Project documentation, visual assets & logs
+│   ├── screenshots/         # Curatorial studio UI visual walkthrough captures
+│   ├── CONVERSATION.md      # Detailed engineering and feature changelog
+│   └── TODO.md              # Active roadmap and planning items
 ├── executables/             # Packaging, runners & build automation
 │   ├── windows/             # Direct live uncompiled .bat runners & standalone folder
 │   │   ├── Curator.bat      # Live source runner (no compilation needed)
@@ -225,6 +237,11 @@ expo/
 │   ├── canvases/            # 2-Page booklet spreads (saved_canvases.json & .csv)
 │   ├── sets/                # Saved curated photo sets (saved_sets.json & .csv)
 │   ├── walls/               # Exhibition wall arrangements (saved_exhibition_walls.json & .csv)
+│   ├── exports/             # High-resolution production exports with auto-opened folders
+│   │   ├── sets/            # Exported full-res photo sets
+│   │   ├── canvases/        # Exported high-res canvas spreads (PNG/ZIP)
+│   │   └── booklet/         # Exported full print-ready PDF booklets
+│   ├── history/             # Safety backups and deletion audit log (removals_audit.jsonl)
 │   ├── color_presets.json   # Color curves & auto-correction presets
 │   └── .thumbnails/         # (Hidden) Lightweight ~50KB web thumbnails cache
 └── source/                  # Full application source code
