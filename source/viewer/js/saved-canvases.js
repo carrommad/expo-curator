@@ -120,8 +120,8 @@ function renderSavedCanvasesUI() {
           <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
             <span class="canvas-id-badge" style="font-family:'Courier Prime',monospace;font-size:0.72rem;background:rgba(255,255,255,0.08);padding:3px 8px;border-radius:4px;letter-spacing:0.05em;color:var(--text-muted);" title="Unique Canvas Identifier">ID: ${canvas.id || `canvas_${idx + 1}`}</span>
             <span style="font-size:0.75rem;color:var(--text-muted);">${new Date(canvas.saved_at || Date.now()).toLocaleDateString()}</span>
-            <span style="font-size:0.75rem;background:rgba(255,255,255,0.08);padding:2px 6px;border-radius:4px;">${canvas.layoutMode.toUpperCase()}</span>
-            <span style="font-size:0.75rem;background:rgba(255,255,255,0.08);padding:2px 6px;border-radius:4px;">SHAPE: ${canvas.shapeMask.toUpperCase()}</span>
+            <span style="font-size:0.75rem;background:rgba(255,255,255,0.08);padding:2px 6px;border-radius:4px;">${(canvas.layoutMode || 'triptych-classic').toUpperCase()}</span>
+            <span style="font-size:0.75rem;background:rgba(255,255,255,0.08);padding:2px 6px;border-radius:4px;">SHAPE: ${(canvas.shapeMask || 'rectangle').toUpperCase()}</span>
           </div>
           <div style="display:flex;gap:0.5rem;align-items:center;margin-left:auto;">
             <button class="btn btn-ghost" style="padding:0.35rem 0.65rem;font-size:0.8rem;" onclick="exportSingleCanvasPdf(${idx})" title="Export this 2-page canvas to tablet-ready PDF">
@@ -169,11 +169,48 @@ function renderSavedCanvasesUI() {
       const rot = fData.rotation || 0;
       const safeScale = Math.max(1.0, fData.scale || 1.0);
 
-      // Color filter & curves: fallback to matching saved set image colorConfig if canvas framing has none
-      let activeColorCfg = fData.colorConfig;
+      // Color filter & curves: check dedicated canvas wall, canvas framing, or fallback to parent set
+      let activeColorCfg = undefined;
       let activeSourceEngine = (fData.colorConfig && fData.colorConfig.sourceEngine) || fData.sourceEngine;
+
+      // 1. Dedicated Exhibition Wall for this Canvas
+      if (typeof savedWalls !== 'undefined' && Array.isArray(savedWalls)) {
+        const canvasWall = savedWalls.find(w => w.sourceCanvasId && String(w.sourceCanvasId) === String(canvas.id));
+        if (canvasWall && Array.isArray(canvasWall.items)) {
+          const wItem = canvasWall.items.find(img => img.file_name === imgFileName);
+          if (wItem) {
+            activeColorCfg = wItem.colorConfig || null;
+            if (wItem.sourceEngine) activeSourceEngine = wItem.sourceEngine;
+          }
+        }
+      }
+
+      // 2. Direct Canvas framing
+      if (activeColorCfg === undefined && fData && fData.colorConfig !== undefined) {
+        activeColorCfg = fData.colorConfig;
+      }
+
+      // 3. Fallback to parent Set Wall (initial conditions if canvas has no wall or framing color)
+      if (!activeColorCfg && typeof savedWalls !== 'undefined' && Array.isArray(savedWalls)) {
+        const parentSetWall = savedWalls.find(w => !w.sourceCanvasId && (
+          (canvas.sourceSetId && String(w.sourceSetId) === String(canvas.sourceSetId)) ||
+          (canvas.sourceSetName && w.setName === canvas.sourceSetName)
+        ));
+        if (parentSetWall && Array.isArray(parentSetWall.items)) {
+          const pItem = parentSetWall.items.find(img => img.file_name === imgFileName);
+          if (pItem && pItem.colorConfig) {
+            activeColorCfg = pItem.colorConfig;
+            if (pItem.sourceEngine) activeSourceEngine = pItem.sourceEngine;
+          }
+        }
+      }
+
+      // 4. Fallback to parent Saved Set images
       if (!activeColorCfg && typeof savedSets !== 'undefined' && Array.isArray(savedSets)) {
-        const matchingSet = savedSets.find(s => s.name === canvas.sourceSetName || s.id === canvas.sourceSetId);
+        const matchingSet = savedSets.find(s => 
+          (canvas.sourceSetId && String(s.id) === String(canvas.sourceSetId)) ||
+          (canvas.sourceSetName && s.name === canvas.sourceSetName)
+        );
         if (matchingSet && Array.isArray(matchingSet.images)) {
           const sImg = matchingSet.images.find(img => (typeof img === 'object' ? img.file_name : img) === imgFileName);
           if (sImg && typeof sImg === 'object' && sImg.colorConfig) {
@@ -189,24 +226,45 @@ function renderSavedCanvasesUI() {
       }
       const filterCss = (typeof getColorFilterCss === 'function' && activeColorCfg) ? getColorFilterCss(activeColorCfg) : 'none';
 
-      const cropCenterX = fData.cropCenterX !== undefined ? fData.cropCenterX : (fData.objPosX !== undefined ? fData.objPosX : 50);
-      const cropCenterY = fData.cropCenterY !== undefined ? fData.cropCenterY : (fData.objPosY !== undefined ? fData.objPosY : 50);
-      const transformStyle = `transform: rotate(${rot}deg) scale(${safeScale}); transform-origin: ${cropCenterX}% ${cropCenterY}%; filter: ${filterCss}; object-position: ${cropCenterX}% ${cropCenterY}%;`;
+      // Render framed photo with exact crop positioning
+      let frameStyle = "";
+      if (fData.frameWidthPct !== undefined && fData.frameHeightPct !== undefined && (fData.cropRot === undefined || fData.cropRot === rot)) {
+        frameStyle = `position:absolute; width:${fData.frameWidthPct.toFixed(2)}%; height:${fData.frameHeightPct.toFixed(2)}%; left:${fData.frameLeftPct.toFixed(2)}%; top:${fData.frameTopPct.toFixed(2)}%; object-fit:fill; filter:${filterCss}; pointer-events:none;`;
+      } else {
+        const posX = fData.objPosX !== undefined ? fData.objPosX : (fData.cropCenterX !== undefined ? fData.cropCenterX : 50);
+        const posY = fData.objPosY !== undefined ? fData.objPosY : (fData.cropCenterY !== undefined ? fData.cropCenterY : 50);
+        frameStyle = `position:absolute; width:100%; height:100%; top:0; left:0; object-fit:cover; object-position:${posX}% ${posY}%; filter:${filterCss}; pointer-events:none;`;
+      }
 
       const isRawEngine = (activeColorCfg && activeColorCfg.sourceEngine === "raw") || (activeSourceEngine === "raw");
       const canvasPhotoSrc = isRawEngine 
-        ? `/api/raw_preview/${encodeURIComponent(imgFileName)}?half=1` 
-        : `/image/${encodeURIComponent(imgFileName)}?v=rot1`;
+        ? `/api/raw_preview/${encodeURIComponent(imgFileName)}?rot=${rot}&half=1` 
+        : `/image/${encodeURIComponent(imgFileName)}?rot=${rot}&v=rot1`;
+
+      const colorCfgAttr = activeColorCfg ? encodeURIComponent(JSON.stringify(activeColorCfg)) : '';
+      const heightStyle = customHeight ? `height:${customHeight};` : '';
 
       return `
-        <div class="masked-img-box ${maskClass} ${customClass}" style="height:${customHeight};position:relative;">
+        <div class="masked-img-box ${maskClass} ${customClass}" 
+             style="${heightStyle}position:relative;cursor:pointer;overflow:hidden;" 
+             data-canvas-idx="${idx}" 
+             data-img-pos="${imgPosIdx}"
+             data-is-saved="1"
+             ondblclick="openCropModalForCanvasPhoto(${idx}, ${imgPosIdx}, true)"
+             title="Double-click to open Crop & Framing Viewer">
           <img 
             src="${canvasPhotoSrc}" 
             alt="${imgFileName}" 
             class="draggable-frame"
-            style="${transformStyle}" 
-            title="Framed Photo"
+            data-canvas-idx="${idx}"
+            data-img-pos="${imgPosIdx}"
+            data-color-config="${colorCfgAttr}"
+            style="${frameStyle}" 
           />
+          <div class="canvas-img-overlay-controls">
+            <button class="canvas-ctrl-btn" title="Crop & Framing Viewer" onclick="event.stopPropagation(); openCropModalForCanvasPhoto(${idx}, ${imgPosIdx}, true)">✂</button>
+            <button class="canvas-ctrl-btn" title="Rotate 90°" onclick="rotateSavedPhotoInCanvas(event, ${idx}, ${imgPosIdx})">↻</button>
+          </div>
         </div>
       `;
     }
@@ -473,6 +531,40 @@ function renderSavedCanvasesUI() {
   });
 }
 
+async function rotateSavedPhotoInCanvas(e, canvasIdx, imgPosIdx) {
+  if (e) e.stopPropagation();
+  const canvas = savedCanvases[canvasIdx];
+  if (!canvas) return;
+  if (!canvas.framing) canvas.framing = {};
+  const fKey = `img_${imgPosIdx}`;
+  if (!canvas.framing[fKey]) {
+    canvas.framing[fKey] = { x: 0, y: 0, scale: 1.0, rotation: 0 };
+  }
+  const fData = canvas.framing[fKey];
+  fData.rotation = ((fData.rotation || 0) + 90) % 360;
+  // Clear obsolete crop coordinates so image re-centers cleanly on new rotation
+  delete fData.frameWidthPct;
+  delete fData.frameHeightPct;
+  delete fData.frameLeftPct;
+  delete fData.frameTopPct;
+  delete fData.cropPosPct;
+  fData.objPosX = 50;
+  fData.objPosY = 50;
+  fData.cropCenterX = 50;
+  fData.cropCenterY = 50;
+
+  try {
+    await fetch("/api/saved_canvases", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(savedCanvases, null, 2)
+    });
+  } catch (err) {
+    console.error("Failed saving canvas framing rotation:", err);
+  }
+  renderSavedCanvasesUI();
+}
+
 function startSavedDragFraming(e, savedIdx, imgPosIdx) {
   if (e.button !== 0) return;
   e.preventDefault();
@@ -587,6 +679,23 @@ function duplicateSavedCanvasIntoBooklet(idx) {
   clone.title = (clone.title || "Canvas") + " (Copy)";
   delete clone.saved_at;
 
+  // Clone independent exhibition wall if one exists for the original canvas
+  if (typeof savedWalls !== 'undefined' && Array.isArray(savedWalls)) {
+    const origWall = savedWalls.find(w => w.sourceCanvasId && String(w.sourceCanvasId) === String(saved.id));
+    if (origWall) {
+      const clonedWall = JSON.parse(JSON.stringify(origWall));
+      clonedWall.id = "wall_canvas_" + clone.id;
+      clonedWall.sourceCanvasId = clone.id;
+      clonedWall.isDraftCanvas = true;
+      savedWalls.push(clonedWall);
+      fetch("/api/saved_exhibition_walls", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(savedWalls, null, 2)
+      }).catch(e => console.error("Could not sync cloned wall:", e));
+    }
+  }
+
   activeCanvases.unshift(clone);
   switchTab("booklet");
   renderCanvasesUI();
@@ -635,7 +744,19 @@ async function removeSavedCanvas(idx) {
   if (!confirm(`Are you sure you want to delete "${title}"?\n\nThis will be archived in the historic log so it can be recovered.`)) {
     return;
   }
-  savedCanvases.splice(idx, 1);
+  const removed = savedCanvases.splice(idx, 1)[0];
+  if (removed && typeof savedWalls !== 'undefined' && Array.isArray(savedWalls)) {
+    const wallIdx = savedWalls.findIndex(w => w.sourceCanvasId && String(w.sourceCanvasId) === String(removed.id));
+    if (wallIdx >= 0) {
+      savedWalls.splice(wallIdx, 1);
+      fetch("/api/saved_exhibition_walls", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(savedWalls, null, 2)
+      }).catch(e => console.error("Could not prune canvas wall:", e));
+    }
+  }
+
   await fetch("/api/saved_canvases", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -686,7 +807,7 @@ async function toggleExportIndividualCanvas(idx) {
 }
 
 // Helper: Render a photo with all its active color adjustments and curves baked onto an HTML5 2D Canvas
-async function renderPhotoWithColorGradingToCanvas(src, colorCfg) {
+async function renderPhotoWithColorGradingToCanvas(src, colorCfg, fallbackSrc = null) {
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = "anonymous";
@@ -705,11 +826,11 @@ async function renderPhotoWithColorGradingToCanvas(src, colorCfg) {
           if (colorCfg.brightness !== undefined && colorCfg.brightness !== 100) filterStr += `brightness(${colorCfg.brightness}%) `;
           if (colorCfg.contrast !== undefined && colorCfg.contrast !== 100) filterStr += `contrast(${colorCfg.contrast}%) `;
           if (colorCfg.saturation !== undefined && colorCfg.saturation !== 100) filterStr += `saturate(${colorCfg.saturation}%) `;
-          if (colorCfg.warmth) {
+          if (colorCfg.warmth && colorCfg.warmth !== 0) {
             if (colorCfg.warmth > 0) filterStr += `sepia(${colorCfg.warmth * 0.45}%) `;
             else filterStr += `hue-rotate(${colorCfg.warmth * 0.4}deg) `;
           }
-          if (colorCfg.tint) filterStr += `hue-rotate(${colorCfg.tint * 0.6}deg) `;
+          if (colorCfg.tint && colorCfg.tint !== 0) filterStr += `hue-rotate(${colorCfg.tint * 0.6}deg) `;
         }
 
         if (filterStr.trim() && ctx.filter !== undefined) {
@@ -722,12 +843,22 @@ async function renderPhotoWithColorGradingToCanvas(src, colorCfg) {
         if (ctx.filter !== undefined) ctx.filter = "none";
 
         // 2. Custom Spline Curves & Gamma pass (if curves deviate from identity)
+        const checkCurveIdentity = (typeof isCurveIdentity === 'function') 
+          ? isCurveIdentity 
+          : (pts) => {
+              if (!pts || !pts.length) return true;
+              for (let i = 0; i < pts.length; i++) {
+                if (Math.abs(pts[i].x - pts[i].y) > 0.005) return false;
+              }
+              return true;
+            };
+
         const needsCurveBake = colorCfg && colorCfg.curves && typeof buildInterpolatedCurveTable === 'function' &&
           ((colorCfg.gamma && colorCfg.gamma !== 1.0) ||
-           !isCurveIdentity(colorCfg.curves.master) ||
-           !isCurveIdentity(colorCfg.curves.red) ||
-           !isCurveIdentity(colorCfg.curves.green) ||
-           !isCurveIdentity(colorCfg.curves.blue));
+           !checkCurveIdentity(colorCfg.curves.master) ||
+           !checkCurveIdentity(colorCfg.curves.red) ||
+           !checkCurveIdentity(colorCfg.curves.green) ||
+           !checkCurveIdentity(colorCfg.curves.blue));
 
         if (needsCurveBake) {
           const imgData = ctx.getImageData(0, 0, w, h);
@@ -758,27 +889,122 @@ async function renderPhotoWithColorGradingToCanvas(src, colorCfg) {
         resolve(offCanvas.toDataURL("image/jpeg", 0.95));
       } catch (e) {
         console.warn("Could not bake color curves to canvas:", e);
+        if (fallbackSrc && fallbackSrc !== src) {
+          renderPhotoWithColorGradingToCanvas(fallbackSrc, colorCfg, null).then(resolve);
+        } else {
+          resolve(src);
+        }
+      }
+    };
+    img.onerror = () => {
+      if (fallbackSrc && fallbackSrc !== src) {
+        renderPhotoWithColorGradingToCanvas(fallbackSrc, colorCfg, null).then(resolve);
+      } else {
         resolve(src);
       }
     };
-    img.onerror = () => resolve(src);
     img.src = src;
   });
 }
 
-async function captureSpreadForPdf(viewportEl) {
+async function captureSpreadForPdf(viewportEl, cData = null) {
+  // If cData is not explicitly provided, attempt lookup from DOM attributes or parent card
+  if (!cData) {
+    const cIdxAttr = viewportEl.getAttribute("data-canvas-idx");
+    if (cIdxAttr !== null && typeof savedCanvases !== 'undefined' && savedCanvases[parseInt(cIdxAttr)]) {
+      cData = savedCanvases[parseInt(cIdxAttr)];
+    } else {
+      const card = viewportEl.closest("[id^='saved_canvas_card_']");
+      if (card) {
+        const cardIdx = parseInt(card.id.replace("saved_canvas_card_", ""));
+        if (!isNaN(cardIdx) && typeof savedCanvases !== 'undefined' && savedCanvases[cardIdx]) {
+          cData = savedCanvases[cardIdx];
+        }
+      }
+    }
+  }
+
   // Pre-bake all framed photos with their color curves and grading into data URLs
   const imgElements = viewportEl.querySelectorAll(".masked-img-box img.draggable-frame");
   const bakedUrls = new Map();
 
-  for (const img of imgElements) {
+  for (let bIdx = 0; bIdx < imgElements.length; bIdx++) {
+    const img = imgElements[bIdx];
     if (!img.src) continue;
+
+    const origFilename = img.alt || "";
+    const imgPos = img.getAttribute("data-img-pos") !== null ? img.getAttribute("data-img-pos") : bIdx;
+
     let cfg = null;
+    const fData = (cData && cData.framing) ? cData.framing[`img_${imgPos}`] : null;
+
+    // 1. Check data-color-config attribute on the <img> element
     const cfgAttr = img.getAttribute("data-color-config");
     if (cfgAttr) {
-      try { cfg = JSON.parse(cfgAttr); } catch (e) {}
+      try {
+        cfg = JSON.parse(decodeURIComponent(cfgAttr));
+      } catch (e) {
+        try { cfg = JSON.parse(cfgAttr); } catch (e2) {}
+      }
     }
-    const baked = await renderPhotoWithColorGradingToCanvas(img.src, cfg);
+
+    // 2. Check cData framing directly if cData was provided or discovered
+    if (!cfg && fData && fData.colorConfig) {
+      cfg = fData.colorConfig;
+    }
+
+    // 2. Check dedicated Canvas Exhibition Wall
+    if (!cfg && typeof savedWalls !== 'undefined' && Array.isArray(savedWalls) && cData) {
+      const canvasWall = savedWalls.find(w => w.sourceCanvasId && String(w.sourceCanvasId) === String(cData.id));
+      if (canvasWall && Array.isArray(canvasWall.items)) {
+        const wItem = canvasWall.items.find(item => (item.file_name || item.filename) === origFilename);
+        if (wItem && wItem.colorConfig) cfg = wItem.colorConfig;
+      }
+    }
+
+    // 3. Check cData framing directly if cData was provided or discovered
+    if (!cfg && fData && fData.colorConfig) {
+      cfg = fData.colorConfig;
+    }
+
+    // 4. Fallback to parent Set Wall lookup if not yet found
+    if (!cfg && typeof savedWalls !== 'undefined' && Array.isArray(savedWalls) && cData) {
+      const parentWall = savedWalls.find(w => !w.sourceCanvasId && (
+        (cData.sourceSetId && String(w.sourceSetId) === String(cData.sourceSetId)) ||
+        (cData.sourceSetName && w.setName === cData.sourceSetName)
+      ));
+      if (parentWall && Array.isArray(parentWall.items)) {
+        const pItem = parentWall.items.find(item => (item.file_name || item.filename) === origFilename);
+        if (pItem && pItem.colorConfig) cfg = pItem.colorConfig;
+      }
+    }
+
+    // 5. Fallback to savedSets lookup if not yet found
+    if (!cfg && typeof savedSets !== 'undefined' && Array.isArray(savedSets) && cData) {
+      const matchingSet = savedSets.find(s => 
+        (cData.sourceSetId && String(s.id) === String(cData.sourceSetId)) ||
+        (cData.sourceSetName && s.name === cData.sourceSetName)
+      );
+      if (matchingSet && Array.isArray(matchingSet.images)) {
+        const sImg = matchingSet.images.find(im => (typeof im === 'object' ? im.file_name : im) === origFilename);
+        if (sImg && typeof sImg === 'object' && sImg.colorConfig) cfg = sImg.colorConfig;
+      }
+    }
+
+    // Rotation: from fData or fallback from img src
+    let rot = (fData && fData.rotation) || 0;
+    if (!rot && img.src) {
+      const rotMatch = img.src.match(/[?&]rot=(\d+)/);
+      if (rotMatch) rot = parseInt(rotMatch[1], 10);
+    }
+    const isRawEngine = (cfg && cfg.sourceEngine === "raw");
+    const highResUrl = origFilename 
+      ? (isRawEngine 
+          ? `/api/raw_preview/${encodeURIComponent(origFilename)}?rot=${rot}` 
+          : `/image/${encodeURIComponent(origFilename)}?original=1&rot=${rot}`) 
+      : img.src;
+
+    const baked = await renderPhotoWithColorGradingToCanvas(highResUrl, cfg, img.src);
     bakedUrls.set(img, baked);
   }
 
@@ -800,24 +1026,40 @@ async function captureSpreadForPdf(viewportEl) {
         const origImg = origBox ? origBox.querySelector("img.draggable-frame") : null;
         const bakedSrc = (origImg && bakedUrls.get(origImg)) || clonedImg.src;
 
-        const style = clonedImg.getAttribute("style") || "";
-        const posMatch = style.match(/object-position:\s*([^;]+)/i);
-        const bgPos = posMatch ? posMatch[1] : "center center";
-
         const bgDiv = clonedDoc.createElement("div");
         bgDiv.className = "pdf-bg-cover-frame";
-        bgDiv.style.cssText = `
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          background-image: url("${bakedSrc}");
-          background-size: cover;
-          background-position: ${bgPos};
-          background-repeat: no-repeat;
-          pointer-events: none;
-        `;
+
+        // Check if clonedImg uses exact percentage framing (position: absolute with width/height/left/top)
+        if (clonedImg.style.width && clonedImg.style.width !== "100%" && clonedImg.style.left) {
+          bgDiv.style.cssText = `
+            position: absolute;
+            top: ${clonedImg.style.top};
+            left: ${clonedImg.style.left};
+            width: ${clonedImg.style.width};
+            height: ${clonedImg.style.height};
+            background-image: url("${bakedSrc}");
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+            pointer-events: none;
+          `;
+        } else {
+          const style = clonedImg.getAttribute("style") || "";
+          const posMatch = style.match(/object-position:\s*([^;]+)/i);
+          const bgPos = posMatch ? posMatch[1] : "center center";
+
+          bgDiv.style.cssText = `
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("${bakedSrc}");
+            background-size: cover;
+            background-position: ${bgPos};
+            background-repeat: no-repeat;
+            pointer-events: none;
+          `;
+        }
 
         clonedImg.style.display = "none";
         box.insertBefore(bgDiv, clonedImg);
@@ -826,8 +1068,8 @@ async function captureSpreadForPdf(viewportEl) {
   });
 }
 
-async function renderSpreadToTwoPagesPdf(viewportEl, pdfDoc, isFirstCanvas = true) {
-  const canvas = await captureSpreadForPdf(viewportEl);
+async function renderSpreadToTwoPagesPdf(viewportEl, pdfDoc, isFirstCanvas = true, cData = null) {
+  const canvas = await captureSpreadForPdf(viewportEl, cData);
 
   const fullW = canvas.width;
   const fullH = canvas.height;
@@ -840,7 +1082,7 @@ async function renderSpreadToTwoPagesPdf(viewportEl, pdfDoc, isFirstCanvas = tru
   leftCanvas.height = fullH;
   const leftCtx = leftCanvas.getContext("2d");
   leftCtx.drawImage(canvas, 0, 0, halfW, fullH, 0, 0, halfW, fullH);
-  const leftDataUrl = leftCanvas.toDataURL("image/jpeg", 0.96);
+  const leftDataUrl = leftCanvas.toDataURL("image/jpeg", 0.98);
 
   // Right Page
   const rightCanvas = document.createElement("canvas");
@@ -848,7 +1090,7 @@ async function renderSpreadToTwoPagesPdf(viewportEl, pdfDoc, isFirstCanvas = tru
   rightCanvas.height = fullH;
   const rightCtx = rightCanvas.getContext("2d");
   rightCtx.drawImage(canvas, halfW, 0, halfW, fullH, 0, 0, halfW, fullH);
-  const rightDataUrl = rightCanvas.toDataURL("image/jpeg", 0.96);
+  const rightDataUrl = rightCanvas.toDataURL("image/jpeg", 0.98);
 
   // Page 1 (Left Page)
   if (!isFirstCanvas) {
@@ -872,12 +1114,19 @@ async function exportSingleCanvasPdf(idx) {
     return;
   }
 
+  const exportBtn = card ? card.querySelector("button[onclick*='exportSingleCanvasPdf']") : null;
+  const originalBtnText = exportBtn ? exportBtn.textContent : "";
+  if (exportBtn) {
+    exportBtn.disabled = true;
+    exportBtn.textContent = "⏳ Exporting High-Res PDF...";
+  }
+
   const safeTitle = (cData.title || `Canvas_${idx + 1}`).replace(/[^a-zA-Z0-9_-]/g, '_');
 
   try {
     const { jsPDF } = window.jspdf;
     // High-resolution spread capture preserving exact layouts, typography tags, and custom crops
-    const sampleCanvas = await captureSpreadForPdf(viewport);
+    const sampleCanvas = await captureSpreadForPdf(viewport, cData);
     const targetHalfW = Math.floor(sampleCanvas.width / 2);
     const targetFullH = sampleCanvas.height;
     const orientation = targetHalfW > targetFullH ? 'landscape' : 'portrait';
@@ -904,17 +1153,41 @@ async function exportSingleCanvasPdf(idx) {
     pdf.addImage(rightCanvas.toDataURL("image/jpeg", 0.98), 'JPEG', 0, 0, targetHalfW, targetFullH);
 
     const pdfFileName = `${safeTitle}_2Page_Booklet.pdf`;
-    pdf.save(pdfFileName);
 
-    // Also persist PDF into gallery/exports/canvases/ on server disk
+    // Trigger local browser download
     try {
-      const pdfBase64 = pdf.output("datauristring");
-      fetch("/api/save_pdf", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ filename: pdfFileName, subfolder: "canvases", content: pdfBase64 })
-      }).catch(err => console.warn("Could not persist PDF to gallery/exports/canvases:", err));
-    } catch (e) {}
+      pdf.save(pdfFileName);
+    } catch (saveErr) {
+      console.warn("Browser pdf.save notice:", saveErr);
+    }
+
+    // Persist PDF directly into gallery/exports/canvases/ on server disk
+    const pdfBase64 = pdf.output("datauristring");
+    const res = await fetch("/api/save_pdf", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ filename: pdfFileName, subfolder: "canvases", content: pdfBase64 })
+    });
+
+    if (res.ok) {
+      if (exportBtn) exportBtn.textContent = "✅ Exported to gallery/exports/canvases/";
+      setTimeout(() => {
+        if (exportBtn) {
+          exportBtn.disabled = false;
+          exportBtn.textContent = originalBtnText || "📄 Export as PDF";
+        }
+      }, 3000);
+    } else {
+      throw new Error(`Server returned HTTP ${res.status}`);
+    }
+  } catch (err) {
+    console.error("Single canvas PDF export error:", err);
+    alert("Single canvas PDF export failed: " + err);
+    if (exportBtn) {
+      exportBtn.disabled = false;
+      exportBtn.textContent = originalBtnText || "📄 Export as PDF";
+    }
+  }
 }
 
 async function exportBookletPdf() {
@@ -923,16 +1196,26 @@ async function exportBookletPdf() {
     return;
   }
 
+  const exportBtn = document.querySelector("button[onclick*='exportBookletPdf']");
+  const originalBtnText = exportBtn ? exportBtn.textContent : "";
+  if (exportBtn) {
+    exportBtn.disabled = true;
+    exportBtn.textContent = "⏳ Exporting High-Res Complete Booklet PDF...";
+  }
+
   try {
     const { jsPDF } = window.jspdf;
     let pdf = null;
     let isFirst = true;
 
     for (let idx = 0; idx < savedCanvases.length; idx++) {
+      if (exportBtn) {
+        exportBtn.textContent = `⏳ Rendering High-Res Spread ${idx + 1}/${savedCanvases.length}...`;
+      }
       const card = document.getElementById(`saved_canvas_card_${idx}`);
       const viewport = card ? card.querySelector(".spread-viewport") : null;
       if (viewport) {
-        const cCanvas = await captureSpreadForPdf(viewport);
+        const cCanvas = await captureSpreadForPdf(viewport, savedCanvases[idx]);
         const targetHalfW = Math.floor(cCanvas.width / 2);
         const targetFullH = cCanvas.height;
         const orientation = targetHalfW > targetFullH ? 'landscape' : 'portrait';
@@ -970,21 +1253,41 @@ async function exportBookletPdf() {
 
     if (pdf) {
       const pdfFileName = "Exhibition_Curated_Booklet_2Page.pdf";
-      pdf.save(pdfFileName);
 
-      // Also persist PDF into gallery/exports/booklet/ on server disk
+      // Trigger local browser download
       try {
-        const pdfBase64 = pdf.output("datauristring");
-        fetch("/api/save_pdf", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ filename: pdfFileName, subfolder: "booklet", content: pdfBase64 })
-        }).catch(err => console.warn("Could not persist complete booklet PDF to gallery/exports/booklet:", err));
-      } catch (e) {}
+        pdf.save(pdfFileName);
+      } catch (saveErr) {
+        console.warn("Browser pdf.save notice:", saveErr);
+      }
+
+      // Persist PDF directly into gallery/exports/booklet/ on server disk
+      const pdfBase64 = pdf.output("datauristring");
+      const res = await fetch("/api/save_pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ filename: pdfFileName, subfolder: "booklet", content: pdfBase64 })
+      });
+
+      if (res.ok) {
+        if (exportBtn) exportBtn.textContent = "✅ Exported to gallery/exports/booklet/";
+        setTimeout(() => {
+          if (exportBtn) {
+            exportBtn.disabled = false;
+            exportBtn.textContent = originalBtnText || "📂 Export Complete Booklet PDF";
+          }
+        }, 3000);
+      } else {
+        throw new Error(`Server returned HTTP ${res.status}`);
+      }
     }
   } catch (err) {
     console.error("Booklet PDF error:", err);
     alert("Booklet PDF generation failed: " + err);
+    if (exportBtn) {
+      exportBtn.disabled = false;
+      exportBtn.textContent = originalBtnText || "📂 Export Complete Booklet PDF";
+    }
   }
 }
 

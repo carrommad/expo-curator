@@ -67,6 +67,9 @@ EXPORTS_DIR = GALLERY_DIR / "exports"
 EXPORTS_SETS_DIR = EXPORTS_DIR / "sets"
 EXPORTS_CANVASES_DIR = EXPORTS_DIR / "canvases"
 EXPORTS_BOOKLET_DIR = EXPORTS_DIR / "booklet"
+HISTORY_DIR = GALLERY_DIR / "history"
+HISTORY_SETS_DIR = HISTORY_DIR / "sets"
+HISTORY_CANVASES_DIR = HISTORY_DIR / "canvases"
 
 # Backward compatibility aliases
 BOOKLETS_DIR = BOOKLET_PDF_DIR
@@ -116,6 +119,9 @@ def ensure_app_directories() -> None:
         EXPORTS_SETS_DIR,
         EXPORTS_CANVASES_DIR,
         EXPORTS_BOOKLET_DIR,
+        HISTORY_DIR,
+        HISTORY_SETS_DIR,
+        HISTORY_CANVASES_DIR,
     ]:
         d.mkdir(parents=True, exist_ok=True)
 

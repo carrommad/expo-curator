@@ -15,6 +15,20 @@ function computeSetName(set) {
   return `${type}_${strat}_${tones}_#${set.id}`;
 }
 
+function isSetCompositionSaved(imageObjs, suggestedName = "") {
+  if (!imageObjs || !imageObjs.length) return false;
+  const candidateKey = imageObjs.map(img => (typeof img === 'string' ? img : img.file_name)).sort().join("|");
+
+  if (typeof savedSets !== 'undefined' && Array.isArray(savedSets)) {
+    return savedSets.some(s => {
+      if (suggestedName && (s.name === suggestedName || s.suggestedName === suggestedName)) return true;
+      const sKey = (s.images || []).map(img => (typeof img === 'string' ? img : img.file_name)).sort().join("|");
+      return sKey && sKey === candidateKey;
+    });
+  }
+  return false;
+}
+
 let setsRatingThreshold = 0;
 
 function setSetsRatingThreshold(star, event) {
@@ -87,8 +101,11 @@ function generateSets() {
 
   currentSets = [];
   const targetSetCount = 8;
+  const maxAttempts = targetSetCount * 30;
+  let attempts = 0;
 
-  for (let s = 0; s < targetSetCount; s++) {
+  while (currentSets.length < targetSetCount && attempts < maxAttempts) {
+    attempts++;
     let chosen = [];
     if (strategy === "chromatic") {
       const chromaticPool = pool.filter(p => !p.is_monochrome);
@@ -134,6 +151,21 @@ function generateSets() {
     }
 
     if (chosen.length === currentGroupSize) {
+      // 1. Skip if identical image composition is already in savedSets
+      if (isSetCompositionSaved(chosen)) {
+        continue;
+      }
+
+      // 2. Skip if identical image composition is already generated in this currentSets batch
+      const candidateKey = chosen.map(img => img.file_name).sort().join("|");
+      const alreadyInBatch = currentSets.some(cs => {
+        const csKey = (cs.images || []).map(img => img.file_name).sort().join("|");
+        return csKey === candidateKey;
+      });
+      if (alreadyInBatch) {
+        continue;
+      }
+
       // Initialize slotFilters with current tagFilter
       const initialSlotFilters = {};
       const defaultColl = tagFilter !== "all" ? tagFilter : "all";
@@ -142,14 +174,26 @@ function generateSets() {
       }
 
       const setObj = {
-        id: s + 1,
+        id: currentSets.length + 1,
         strategy: strategy,
         images: chosen,
         slotFilters: initialSlotFilters
       };
       setObj.suggestedName = computeSetName(setObj);
+
+      // Skip if by chance the computed name matches a saved set
+      if (isSetCompositionSaved(chosen, setObj.suggestedName)) {
+        continue;
+      }
+
       currentSets.push(setObj);
     }
+  }
+
+  if (currentSets.length === 0) {
+    document.getElementById("setsContainer").innerHTML = `<div style="padding:2.5rem;text-align:center;color:#9ca3af;background:var(--bg-card);border-radius:var(--radius-lg);">All available sets matching these filters have already been saved into <strong>Saved Photo Sets</strong>.</div>`;
+    updateExcludedBanner();
+    return;
   }
 
   renderSetsUI();
@@ -158,6 +202,17 @@ function generateSets() {
 
 function renderSetsUI() {
   const container = document.getElementById("setsContainer");
+  if (!container) return;
+
+  if (currentSets.length === 0) {
+    container.innerHTML = `
+      <div style="padding:3.5rem;text-align:center;color:var(--text-muted);background:var(--bg-card);border-radius:var(--radius-lg);">
+        All suggested photo sets in this batch have been curated and saved into <strong>⭐ Saved Photo Sets</strong>.<br/><br/>
+        <button class="btn btn-primary" onclick="generateSets()">✨ Generate New Full Set</button>
+      </div>`;
+    return;
+  }
+
   container.innerHTML = "";
 
   currentSets.forEach((set, setIndex) => {
@@ -212,7 +267,7 @@ function renderSetsUI() {
       renderSetsUI();
     };
 
-    const isAlreadySaved = savedSets.some(s => s.name === set.suggestedName);
+    const isAlreadySaved = isSetCompositionSaved(set.images, set.suggestedName);
     const dominantHues = set.images.map(img => img.color_bucket).join(" → ");
 
     const headerHtml = `
@@ -229,9 +284,6 @@ function renderSetsUI() {
           </button>
           <button class="btn btn-ghost btn-view-large" style="padding:0.4rem 0.85rem;font-size:0.8rem;border:1px solid rgba(255,255,255,0.15);" onclick="scrollToItemInLargeView('museum', 'set_card_${setIndex}')" title="Open and inspect this set in full Large mode">
             👁️ View
-          </button>
-          <button class="btn btn-ghost" style="padding:0.4rem 0.85rem;font-size:0.8rem;" onclick="openExhibitionWallForSet('live', ${setIndex})">
-            🏛️ Exhibition Wall
           </button>
           <button class="btn btn-ghost" style="padding:0.4rem 0.85rem;font-size:0.8rem;" onclick="replaceSingleSet(${setIndex})">
             🔄 Refresh Set
@@ -343,19 +395,38 @@ function updateSlotFilter(setIndex, imgIdx, key, val) {
 
 async function toggleSaveSet(setIndex) {
   const set = currentSets[setIndex];
-  const existingIdx = savedSets.findIndex(s => s.name === set.suggestedName);
+  if (!set) return;
+  const existingIdx = savedSets.findIndex(s => {
+    if (s.name === set.suggestedName) return true;
+    const sKey = (s.images || []).map(img => (typeof img === 'string' ? img : img.file_name)).sort().join("|");
+    const setKey = (set.images || []).map(img => (typeof img === 'string' ? img : img.file_name)).sort().join("|");
+    return sKey && sKey === setKey;
+  });
 
   if (existingIdx >= 0) {
-    savedSets.splice(existingIdx, 1);
+    const unSaved = savedSets.splice(existingIdx, 1)[0];
+    if (unSaved) {
+      onSavedSetRemoved(unSaved.id, unSaved.name || unSaved.suggestedName);
+    }
   } else {
-    savedSets.push({
+    const newSavedSet = {
       id: Date.now(),
       name: set.suggestedName,
       strategy: set.strategy,
       group_size: currentGroupSize,
       saved_at: new Date().toISOString(),
       images: JSON.parse(JSON.stringify(set.images))
-    });
+    };
+    savedSets.push(newSavedSet);
+    if (typeof dismissedDraftSetIds !== 'undefined') {
+      if (newSavedSet.id) dismissedDraftSetIds.delete(String(newSavedSet.id));
+      if (newSavedSet.name) dismissedDraftSetIds.delete(String(newSavedSet.name));
+    }
+    if (typeof syncUnsavedSetsToDraftCanvases === 'function') {
+      syncUnsavedSetsToDraftCanvases();
+    }
+    // Remove from currentSets immediately now that it is saved
+    currentSets.splice(setIndex, 1);
   }
 
   await fetch("/api/saved_sets", {
@@ -366,6 +437,9 @@ async function toggleSaveSet(setIndex) {
 
   renderStats();
   renderSetsUI();
+  if (typeof renderSavedSetsUI === 'function') {
+    renderSavedSetsUI();
+  }
 }
 
 function renderSavedSetsUI() {
@@ -519,6 +593,13 @@ async function duplicateSavedSet(idx) {
   };
 
   savedSets.splice(idx + 1, 0, duplicate);
+  if (typeof dismissedDraftSetIds !== 'undefined') {
+    if (duplicate.id) dismissedDraftSetIds.delete(String(duplicate.id));
+    if (duplicate.name) dismissedDraftSetIds.delete(String(duplicate.name));
+  }
+  if (typeof syncUnsavedSetsToDraftCanvases === 'function') {
+    syncUnsavedSetsToDraftCanvases();
+  }
 
   await fetch("/api/saved_sets", {
     method: "POST",
@@ -608,18 +689,42 @@ async function selectPhotoForSavedSet(setIdx, imgIdx, fileName) {
   }
 }
 
+function onSavedSetRemoved(setId, setName) {
+  if (typeof dismissedDraftSetIds !== 'undefined') {
+    if (setId) dismissedDraftSetIds.delete(String(setId));
+    if (setName) dismissedDraftSetIds.delete(String(setName));
+  }
+  if (typeof activeCanvases !== 'undefined' && Array.isArray(activeCanvases)) {
+    activeCanvases = activeCanvases.filter(c => {
+      const isLinked = (setId !== undefined && setId !== null && String(c.sourceSetId) === String(setId)) ||
+                       (setName && (c.sourceSetName === setName || c.title === setName));
+      // Keep canvas if it has already been saved to savedCanvases
+      const isSaved = typeof savedCanvases !== 'undefined' && savedCanvases.some(sc => sc.id === c.id);
+      return !isLinked || isSaved;
+    });
+    if (typeof renderCanvasesUI === 'function') {
+      renderCanvasesUI();
+    }
+  }
+}
+
 async function removeSavedSet(idx) {
   const set = savedSets[idx];
   const name = set ? (set.name || set.suggestedName || `Set #${idx + 1}`) : `Set #${idx + 1}`;
   if (!confirm(`Are you sure you want to delete "${name}"?\n\nThis will be archived in the historic log so it can be recovered.`)) {
     return;
   }
-  savedSets.splice(idx, 1);
+  const removedSet = savedSets.splice(idx, 1)[0];
   await fetch("/api/saved_sets", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(savedSets, null, 2)
   });
+
+  if (removedSet) {
+    onSavedSetRemoved(removedSet.id, removedSet.name || removedSet.suggestedName);
+  }
+
   renderStats();
   renderSavedSetsUI();
   renderSetsUI();
@@ -897,9 +1002,35 @@ function swapPhotoInSet(setIndex, imgIdx) {
 }
 
 function replaceSingleSet(setIndex) {
-  const pool = catalogData.filter(img => !excludedFilenames.has(img.file_name));
-  const shuffled = [...pool].sort(() => 0.5 - Math.random());
-  currentSets[setIndex].images = shuffled.slice(0, currentGroupSize);
-  renderSetsUI();
+  if (!currentSets[setIndex]) return;
+  const tagFilter = document.getElementById("setFilterTag") ? document.getElementById("setFilterTag").value : "all";
+  let pool = catalogData.filter(img => !excludedFilenames.has(img.file_name));
+  if (setsRatingThreshold > 0) {
+    pool = pool.filter(img => (img.rating || 0) >= setsRatingThreshold);
+  }
+  if (tagFilter !== "all") {
+    pool = pool.filter(img => img.tags && img.tags.includes(tagFilter));
+  }
+
+  let attempts = 0;
+  let newImages = null;
+  while (attempts < 60) {
+    attempts++;
+    const shuffled = [...pool].sort(() => 0.5 - Math.random());
+    const candidate = shuffled.slice(0, currentGroupSize);
+    if (candidate.length === currentGroupSize && !isSetCompositionSaved(candidate)) {
+      const cKey = candidate.map(i => i.file_name).sort().join("|");
+      const inOther = currentSets.some((cs, idx) => idx !== setIndex && (cs.images || []).map(i => i.file_name).sort().join("|") === cKey);
+      if (!inOther) {
+        newImages = candidate;
+        break;
+      }
+    }
+  }
+  if (newImages) {
+    currentSets[setIndex].images = newImages;
+    currentSets[setIndex].suggestedName = computeSetName(currentSets[setIndex]);
+    renderSetsUI();
+  }
 }
 

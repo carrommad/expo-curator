@@ -76,29 +76,110 @@ function applyGlobalBookletShape(shape) {
   renderCanvasesUI();
 }
 
-// Initialize activeCanvases from savedCanvases or from savedSets
-function initInitialCanvases() {
-  activeCanvases = [];
+// Automatically discover and add draft canvases for newly added saved sets without wiping existing drafts
+let dismissedDraftSetIds = new Set();
 
-  if (savedCanvases && savedCanvases.length > 0) {
-    activeCanvases = JSON.parse(JSON.stringify(savedCanvases.slice().reverse()));
-    activeCanvases.forEach(c => {
-      c.bgColor = c.bgColor || "#FFFFFF";
-      c.shapeMask = c.shapeMask || "rectangle";
-      c.layoutMode = normalizeLayoutMode(c.layoutMode, (c.images || []).length);
+function syncUnsavedSetsToDraftCanvases() {
+  if (typeof savedSets === 'undefined' || !Array.isArray(savedSets)) return false;
+  if (typeof activeCanvases === 'undefined') activeCanvases = [];
+  if (typeof savedCanvases === 'undefined') savedCanvases = [];
+
+  let modified = false;
+
+  // Iterate chronological order so unshifting places newly saved sets at the top, older at the bottom
+  savedSets.forEach((set, sIdx) => {
+    const setId = (set.id !== undefined && set.id !== null) ? String(set.id) : "";
+    const setName = set.name || set.suggestedName || "";
+
+    // 0. Skip if user explicitly removed this draft in the current session
+    if (typeof dismissedDraftSetIds !== 'undefined') {
+      if ((setId && dismissedDraftSetIds.has(setId)) || (setName && dismissedDraftSetIds.has(setName))) {
+        return;
+      }
+    }
+
+    // 1. Skip if already saved as a permanent canvas in Saved Canvases
+    const isSaved = savedCanvases.some(sc => {
+      const scId = (sc.sourceSetId !== undefined && sc.sourceSetId !== null) ? String(sc.sourceSetId) : "";
+      if (setId && scId && scId === setId) return true;
+      if (setName && (sc.sourceSetName === setName || sc.title === setName)) return true;
+      return false;
     });
-    return;
-  }
+    if (isSaved) return;
 
-  generateNewFullBookletSet();
+    // 2. Skip if already present in the active drafts workbench
+    const hasDraft = activeCanvases.some(ac => {
+      const acId = (ac.sourceSetId !== undefined && ac.sourceSetId !== null) ? String(ac.sourceSetId) : "";
+      if (setId && acId && acId === setId) return true;
+      if (setName && (ac.sourceSetName === setName || ac.title === setName)) return true;
+      return false;
+    });
+    if (hasDraft) return;
+
+    // 3. New uncurated set! Add a draft canvas at the top
+    const pCount = (set.images || []).length;
+    const defaultLayout = typeof normalizeLayoutMode === 'function' ? normalizeLayoutMode(null, pCount) : (pCount >= 5 ? "penta-magazine" : "triptych-classic");
+    const canvasId = "canvas_" + (sIdx + 1) + "_" + Date.now() + "_" + Math.random().toString(36).substring(2, 6);
+
+    const newCanvas = {
+      id: canvasId,
+      sourceSetId: set.id,
+      sourceSetName: setName || `Saved Set #${sIdx + 1}`,
+      title: setName || `Canvas ${(sIdx + 1).toString().padStart(2, "0")}`,
+      layoutMode: defaultLayout,
+      shapeMask: "rectangle",
+      bgColor: "#FFFFFF",
+      images: (set.images || []).map(img => (typeof img === 'string' ? img : img.file_name)),
+      framing: {},
+      permutationIndex: 0,
+      originalImages: (set.images || []).map(img => (typeof img === 'string' ? img : img.file_name)),
+      originalColorConfigs: (set.images || []).map(img => ((typeof img === 'object' && img.colorConfig) ? JSON.parse(JSON.stringify(img.colorConfig)) : null))
+    };
+
+    (set.images || []).forEach((img, iIdx) => {
+      const fKey = `img_${iIdx}`;
+      newCanvas.framing[fKey] = {
+        x: 0,
+        y: 0,
+        scale: 1.0,
+        rotation: (typeof img === 'object' && img.rotation) ? img.rotation : 0,
+        colorConfig: (typeof img === 'object' && img.colorConfig) ? JSON.parse(JSON.stringify(img.colorConfig)) : null
+      };
+    });
+
+    activeCanvases.unshift(newCanvas);
+    modified = true;
+  });
+
+  return modified;
 }
 
-// Generate canvases from existing savedSets (newest set first)
-function generateNewFullBookletSet() {
+// Initialize activeCanvases: load unsaved sets as drafts (Option B)
+function initInitialCanvases() {
   activeCanvases = [];
+  syncUnsavedSetsToDraftCanvases();
+}
+
+// Generate canvases from savedSets (only unsaved sets if forceAll=false)
+function generateNewFullBookletSet(forceAll = false) {
+  activeCanvases = [];
+  if (typeof dismissedDraftSetIds !== 'undefined') {
+    dismissedDraftSetIds.clear();
+  }
 
   if (savedSets && savedSets.length > 0) {
-    savedSets.slice().reverse().forEach((set, sIdx) => {
+    // If not forcing all, filter out sets that already exist in savedCanvases
+    const targetSets = forceAll 
+      ? savedSets.slice().reverse()
+      : savedSets.slice().reverse().filter(set => {
+          return !savedCanvases.some(sc => 
+            (sc.sourceSetId !== undefined && String(sc.sourceSetId) === String(set.id)) || 
+            (sc.sourceSetName && sc.sourceSetName === set.name) || 
+            (sc.title && sc.title === set.name)
+          );
+        });
+
+    targetSets.forEach((set, sIdx) => {
       const pCount = (set.images || []).length;
       const defaultLayout = pCount === 5 ? "penta-magazine" : "triptych-classic";
       const canvasId = "canvas_" + (sIdx + 1) + "_" + Date.now();
@@ -131,8 +212,6 @@ function generateNewFullBookletSet() {
 
       activeCanvases.push(newCanvas);
     });
-  } else {
-    addNewBlankCanvas();
   }
 
   renderCanvasesUI();
@@ -339,6 +418,21 @@ function duplicateActiveCanvas(idx) {
   renderCanvasesUI();
 }
 
+function removeActiveCanvas(idx) {
+  if (idx < 0 || idx >= activeCanvases.length) return;
+  const canvas = activeCanvases[idx];
+  if (canvas) {
+    if (canvas.sourceSetId) dismissedDraftSetIds.add(String(canvas.sourceSetId));
+    if (canvas.sourceSetName) dismissedDraftSetIds.add(String(canvas.sourceSetName));
+    if (canvas.title) dismissedDraftSetIds.add(String(canvas.title));
+  }
+  activeCanvases.splice(idx, 1);
+  renderCanvasesUI();
+  if (typeof renderStats === 'function') {
+    renderStats();
+  }
+}
+
 // ==========================================================
 // RENDER CANVASES UI
 // ==========================================================
@@ -346,6 +440,25 @@ function renderCanvasesUI() {
   const container = document.getElementById("canvasesContainer");
   if (!container) return;
   container.innerHTML = "";
+
+  if (activeCanvases.length === 0) {
+    container.innerHTML = `
+      <div style="text-align:center;padding:3.5rem 2rem;color:var(--text-muted);border:1px dashed rgba(255,255,255,0.15);border-radius:12px;margin:2rem auto;max-width:620px;background:rgba(255,255,255,0.015);">
+        <div style="font-size:2.4rem;margin-bottom:0.75rem;">✨</div>
+        <h3 style="color:var(--text-bright);font-size:1.25rem;font-weight:700;margin-bottom:0.5rem;">All Photo Sets Curated</h3>
+        <p style="font-size:0.88rem;line-height:1.6;margin-bottom:1.5rem;color:var(--text-muted);">
+          All your saved photo sets have already been framed and saved into <strong>Saved Canvases</strong>.<br/>
+          To work on a new canvas, add a blank canvas, re-open any canvas from <strong>Saved Canvases</strong> using <strong>📋 Duplicate</strong>, or regenerate all sets.
+        </p>
+        <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="generateNewFullBookletSet(true)">🔄 Regenerate All Sets</button>
+          <button class="btn" style="background:linear-gradient(135deg, #10b981, #059669);color:#fff;" onclick="addNewBlankCanvas()">➕ Add Blank Canvas</button>
+          <button class="btn btn-secondary" onclick="switchTab('savedCanvases')">📑 Go to Saved Canvases</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
 
   activeCanvases.forEach((canvas, idx) => {
     const card = document.createElement("div");
@@ -439,6 +552,9 @@ function renderCanvasesUI() {
             <button class="btn-save ${isSaved ? 'saved' : ''}" onclick="toggleSaveIndividualCanvas(${idx})">
               ${isSaved ? '✓ Saved' : '⭐ Save'}
             </button>
+            <button class="btn btn-ghost" style="padding:0.35rem 0.75rem;font-size:0.8rem;border:1px solid rgba(255,255,255,0.15);" onclick="openExhibitionWallForCanvas(${idx}, true)" title="Open this spread in Exhibition Wall Studio for color grading & layout">
+              🏛️ Exhibition Wall
+            </button>
             <button class="btn btn-ghost" style="padding:0.35rem 0.75rem;font-size:0.8rem;border:1px solid rgba(255,255,255,0.15);" onclick="duplicateActiveCanvas(${idx})" title="Duplicate this canvas into an editable copy">
               📋 Duplicate
             </button>
@@ -525,11 +641,48 @@ function renderCanvasesUI() {
       const rot = fData.rotation || 0;
       const zoom = Math.max(1.0, fData.scale || 1.0);
 
-      // Color filter & curves: fallback to matching saved set image colorConfig if canvas framing has none
-      let activeColorCfg = fData.colorConfig;
+      // Color filter & curves: check dedicated canvas wall, canvas framing, or fallback to parent set
+      let activeColorCfg = undefined;
       let activeSourceEngine = (fData.colorConfig && fData.colorConfig.sourceEngine) || fData.sourceEngine;
+
+      // 1. Dedicated Exhibition Wall for this Canvas
+      if (typeof savedWalls !== 'undefined' && Array.isArray(savedWalls)) {
+        const canvasWall = savedWalls.find(w => w.sourceCanvasId && String(w.sourceCanvasId) === String(canvas.id));
+        if (canvasWall && Array.isArray(canvasWall.items)) {
+          const wItem = canvasWall.items.find(img => img.file_name === imgFileName);
+          if (wItem) {
+            activeColorCfg = wItem.colorConfig || null;
+            if (wItem.sourceEngine) activeSourceEngine = wItem.sourceEngine;
+          }
+        }
+      }
+
+      // 2. Direct Canvas framing
+      if (activeColorCfg === undefined && fData && fData.colorConfig !== undefined) {
+        activeColorCfg = fData.colorConfig;
+      }
+
+      // 3. Fallback to parent Set Wall (initial conditions if canvas has no wall or framing color)
+      if (!activeColorCfg && typeof savedWalls !== 'undefined' && Array.isArray(savedWalls)) {
+        const parentSetWall = savedWalls.find(w => !w.sourceCanvasId && (
+          (canvas.sourceSetId && String(w.sourceSetId) === String(canvas.sourceSetId)) ||
+          (canvas.sourceSetName && w.setName === canvas.sourceSetName)
+        ));
+        if (parentSetWall && Array.isArray(parentSetWall.items)) {
+          const pItem = parentSetWall.items.find(img => img.file_name === imgFileName);
+          if (pItem && pItem.colorConfig) {
+            activeColorCfg = pItem.colorConfig;
+            if (pItem.sourceEngine) activeSourceEngine = pItem.sourceEngine;
+          }
+        }
+      }
+
+      // 4. Fallback to parent Saved Set images
       if (!activeColorCfg && typeof savedSets !== 'undefined' && Array.isArray(savedSets)) {
-        const matchingSet = savedSets.find(s => s.name === canvas.sourceSetName || s.id === canvas.sourceSetId);
+        const matchingSet = savedSets.find(s => 
+          (canvas.sourceSetId && String(s.id) === String(canvas.sourceSetId)) ||
+          (canvas.sourceSetName && s.name === canvas.sourceSetName)
+        );
         if (matchingSet && Array.isArray(matchingSet.images)) {
           const sImg = matchingSet.images.find(img => (typeof img === 'object' ? img.file_name : img) === imgFileName);
           if (sImg && typeof sImg === 'object' && sImg.colorConfig) {
@@ -545,19 +698,24 @@ function renderCanvasesUI() {
       }
       const filterCss = (typeof getColorFilterCss === 'function' && activeColorCfg) ? getColorFilterCss(activeColorCfg) : 'none';
 
-      // Compute transform origin and object-position (default 50% 50%)
-      const cropCenterX = fData.cropCenterX !== undefined ? fData.cropCenterX : (fData.objPosX !== undefined ? fData.objPosX : 50);
-      const cropCenterY = fData.cropCenterY !== undefined ? fData.cropCenterY : (fData.objPosY !== undefined ? fData.objPosY : 50);
-      const transformStyle = `transform: rotate(${rot}deg) scale(${zoom}); transform-origin: ${cropCenterX}% ${cropCenterY}%; filter: ${filterCss}; object-position: ${cropCenterX}% ${cropCenterY}%; pointer-events: none;`;
+      // Render framed photo with exact crop positioning
+      let frameStyle = "";
+      if (fData.frameWidthPct !== undefined && fData.frameHeightPct !== undefined && (fData.cropRot === undefined || fData.cropRot === rot)) {
+        frameStyle = `position:absolute; width:${fData.frameWidthPct.toFixed(2)}%; height:${fData.frameHeightPct.toFixed(2)}%; left:${fData.frameLeftPct.toFixed(2)}%; top:${fData.frameTopPct.toFixed(2)}%; object-fit:fill; filter:${filterCss}; pointer-events:none;`;
+      } else {
+        const posX = fData.objPosX !== undefined ? fData.objPosX : 50;
+        const posY = fData.objPosY !== undefined ? fData.objPosY : 50;
+        frameStyle = `position:absolute; width:100%; height:100%; top:0; left:0; object-fit:cover; object-position:${posX}% ${posY}%; filter:${filterCss}; pointer-events:none;`;
+      }
 
       const isRawEngine = (activeColorCfg && activeColorCfg.sourceEngine === "raw") || (activeSourceEngine === "raw");
       const canvasPhotoSrc = isRawEngine 
-        ? `/api/raw_preview/${encodeURIComponent(imgFileName)}?half=1` 
-        : `/image/${encodeURIComponent(imgFileName)}?v=rot1`;
+        ? `/api/raw_preview/${encodeURIComponent(imgFileName)}?rot=${rot}&half=1` 
+        : `/image/${encodeURIComponent(imgFileName)}?rot=${rot}&v=rot1`;
 
       return `
         <div class="masked-img-box ${maskClass} ${customClass}" 
-             style="${heightStyle}position:relative;cursor:pointer;" 
+             style="${heightStyle}position:relative;cursor:pointer;overflow:hidden;" 
              data-canvas-idx="${idx}" 
              data-img-pos="${imgPosIdx}"
              ondblclick="openCropModalForCanvasPhoto(${idx}, ${imgPosIdx})"
@@ -566,7 +724,10 @@ function renderCanvasesUI() {
             src="${canvasPhotoSrc}" 
             alt="${imgFileName}" 
             class="draggable-frame"
-            style="${transformStyle}" 
+            data-canvas-idx="${idx}"
+            data-img-pos="${imgPosIdx}"
+            data-color-config="${activeColorCfg ? encodeURIComponent(JSON.stringify(activeColorCfg)) : ''}"
+            style="${frameStyle}" 
           />
           <div class="canvas-img-overlay-controls">
             <button class="canvas-ctrl-btn" title="Crop & Framing Viewer" onclick="event.stopPropagation(); openCropModalForCanvasPhoto(${idx}, ${imgPosIdx})">✂</button>
@@ -960,6 +1121,17 @@ function rotatePhotoInCanvas(e, canvasIdx, imgPosIdx) {
   }
   const fData = canvas.framing[fKey];
   fData.rotation = ((fData.rotation || 0) + 90) % 360;
+  // Clear obsolete crop coordinates so image re-centers cleanly on new rotation
+  delete fData.frameWidthPct;
+  delete fData.frameHeightPct;
+  delete fData.frameLeftPct;
+  delete fData.frameTopPct;
+  delete fData.cropPosPct;
+  fData.objPosX = 50;
+  fData.objPosY = 50;
+  fData.cropCenterX = 50;
+  fData.cropCenterY = 50;
+
   canvas.id = "canvas_" + Date.now();
   renderCanvasesUI();
 }
@@ -973,8 +1145,9 @@ async function syncCanvasFraming(canvasIdx) {
 // ==========================================================
 let activeCropTarget = null; // { canvasIdx, imgPosIdx, fileName, shapeMask, boxW, boxH, cropRect: { x, y, w, h }, imgW, imgH }
 
-function openCropModalForCanvasPhoto(canvasIdx, imgPosIdx) {
-  const canvas = activeCanvases[canvasIdx];
+function openCropModalForCanvasPhoto(canvasIdx, imgPosIdx, isSaved = false) {
+  const canvasList = isSaved ? savedCanvases : activeCanvases;
+  const canvas = canvasList[canvasIdx];
   if (!canvas || !canvas.images || !canvas.images[imgPosIdx]) return;
 
   const fileName = canvas.images[imgPosIdx];
@@ -986,19 +1159,23 @@ function openCropModalForCanvasPhoto(canvasIdx, imgPosIdx) {
   const fData = canvas.framing[fKey];
 
   // Retrieve rendered slot dimensions from the canvas DOM element
-  const slotEl = document.querySelector(`.masked-img-box[data-canvas-idx="${canvasIdx}"][data-img-pos="${imgPosIdx}"]`);
+  const selector = isSaved
+    ? `.masked-img-box[data-canvas-idx="${canvasIdx}"][data-img-pos="${imgPosIdx}"][data-is-saved="1"]`
+    : `.masked-img-box[data-canvas-idx="${canvasIdx}"][data-img-pos="${imgPosIdx}"]:not([data-is-saved="1"])`;
+  const slotEl = document.querySelector(selector) || document.querySelector(`.masked-img-box[data-canvas-idx="${canvasIdx}"][data-img-pos="${imgPosIdx}"]`);
   const slotW = (slotEl && slotEl.clientWidth) || 360;
   const slotH = (slotEl && slotEl.clientHeight) || 400;
 
   activeCropTarget = {
     canvasIdx,
     imgPosIdx,
+    isSaved,
     fileName,
     shapeMask: canvas.shapeMask || 'rectangle',
     slotW,
     slotH,
     fData: JSON.parse(JSON.stringify(fData)),
-    scale: Math.max(0.5, fData.userScale || (fData.scale ? Math.min(4.0, fData.scale) : 1.0)),
+    scale: Math.max(1.0, fData.userScale || (fData.scale ? Math.min(4.0, fData.scale) : 1.0)),
     rotation: fData.rotation || 0,
     cropPos: { x: 0, y: 0, w: 0, h: 0 }
   };
@@ -1013,7 +1190,9 @@ function openCropModalForCanvasPhoto(canvasIdx, imgPosIdx) {
   if (!modal || !fullImg || !cropWin) return;
 
   modalTitle.textContent = `Crop & Framing • Slot #${imgPosIdx + 1} (${fileName})`;
-  fullImg.src = `/image/${encodeURIComponent(fileName)}`;
+  const rot = activeCropTarget.rotation || 0;
+  fullImg.style.transform = "none";
+  fullImg.src = `/image/${encodeURIComponent(fileName)}?rot=${rot}&v=${rot}_${Date.now()}`;
 
   // Set crop window shape
   if (activeCropTarget.shapeMask === 'circle') {
@@ -1051,37 +1230,41 @@ function initCropWindowPlacement() {
   const dispH = fullImg.clientHeight || 450;
   const slotAspect = activeCropTarget.slotW / Math.max(1, activeCropTarget.slotH);
 
-  // Maximum crop window dimension that fits within the displayed photo
-  let winW, winH;
+  // Maximum crop window dimension that fits completely within the displayed photo (100% cover ratio)
+  let baseW, baseH;
   if (dispW / dispH > slotAspect) {
-    winH = Math.floor(dispH * 0.88);
-    winW = Math.floor(winH * slotAspect);
+    baseH = dispH;
+    baseW = Math.round(baseH * slotAspect);
   } else {
-    winW = Math.floor(dispW * 0.88);
-    winH = Math.floor(winW / slotAspect);
+    baseW = dispW;
+    baseH = Math.round(baseW / slotAspect);
   }
 
-  // Adjust crop window size by the inverse zoom factor (zoom in = smaller crop window, zoom out = larger)
-  const zoom = Math.max(0.5, activeCropTarget.scale || 1.0);
-  winW = Math.max(40, Math.min(dispW, Math.floor(winW / zoom)));
-  winH = Math.max(40, Math.min(dispH, Math.floor(winH / zoom)));
+  // Adjust crop window size by the inverse zoom factor (zoom in = smaller crop window)
+  const zoom = Math.max(1.0, activeCropTarget.scale || 1.0);
+  let winW = Math.round(baseW / zoom);
+  let winH = Math.round(baseH / zoom);
+
+  winW = Math.max(40, Math.min(dispW, winW));
+  winH = Math.max(40, Math.min(dispH, winH));
 
   // Center or restore previous position from framing metadata
   const fData = activeCropTarget.fData || {};
   let posX, posY;
 
-  if (fData.cropCenterX !== undefined && fData.cropCenterY !== undefined) {
-    const centerX = (fData.cropCenterX / 100) * dispW;
-    const centerY = (fData.cropCenterY / 100) * dispH;
-    posX = Math.round(centerX - winW / 2);
-    posY = Math.round(centerY - winH / 2);
-  } else {
-    const pctX = (fData.objPosX !== undefined ? fData.objPosX : 50) / 100;
-    const pctY = (fData.objPosY !== undefined ? fData.objPosY : 50) / 100;
+  if (fData.cropPosPct && fData.cropRot === activeCropTarget.rotation) {
+    winW = Math.round((fData.cropPosPct.wPct / 100) * dispW);
+    winH = Math.round((fData.cropPosPct.hPct / 100) * dispH);
+    posX = Math.round((fData.cropPosPct.xPct / 100) * dispW);
+    posY = Math.round((fData.cropPosPct.yPct / 100) * dispH);
+  } else if (fData.objPosX !== undefined && fData.objPosY !== undefined) {
     const maxShiftX = Math.max(0, dispW - winW);
     const maxShiftY = Math.max(0, dispH - winH);
-    posX = maxShiftX > 0 ? Math.round(pctX * maxShiftX) : 0;
-    posY = maxShiftY > 0 ? Math.round(pctY * maxShiftY) : 0;
+    posX = Math.round((fData.objPosX / 100) * maxShiftX);
+    posY = Math.round((fData.objPosY / 100) * maxShiftY);
+  } else {
+    posX = Math.round((dispW - winW) / 2);
+    posY = Math.round((dispH - winH) / 2);
   }
 
   activeCropTarget.cropPos = { 
@@ -1106,7 +1289,7 @@ function renderCropWindow() {
 
 function onCropZoomSliderChange(val) {
   if (!activeCropTarget) return;
-  const num = parseFloat(val);
+  const num = Math.max(1.0, parseFloat(val) || 1.0);
   activeCropTarget.scale = num;
   document.getElementById("cropZoomVal").textContent = `${num.toFixed(2)}×`;
   
@@ -1119,16 +1302,18 @@ function onCropZoomSliderChange(val) {
 
   let baseW, baseH;
   if (dispW / dispH > slotAspect) {
-    baseH = Math.floor(dispH * 0.88);
-    baseW = Math.floor(baseH * slotAspect);
+    baseH = dispH;
+    baseW = Math.round(baseH * slotAspect);
   } else {
-    baseW = Math.floor(dispW * 0.88);
-    baseH = Math.floor(baseW / slotAspect);
+    baseW = dispW;
+    baseH = Math.round(baseW / slotAspect);
   }
 
-  // Inverse zoom scaling: at 1.0x it occupies full base proportion; < 1.0x expands wider up to full image
-  let newW = Math.max(40, Math.min(dispW, Math.floor(baseW / Math.max(0.5, num))));
-  let newH = Math.max(40, Math.min(dispH, Math.floor(baseH / Math.max(0.5, num))));
+  let newW = Math.round(baseW / num);
+  let newH = Math.round(baseH / num);
+
+  newW = Math.max(40, Math.min(dispW, newW));
+  newH = Math.max(40, Math.min(dispH, newH));
 
   const curCenter = {
     x: activeCropTarget.cropPos.x + activeCropTarget.cropPos.w / 2,
@@ -1150,7 +1335,11 @@ function rotateCropModalPhoto() {
   activeCropTarget.rotation = ((activeCropTarget.rotation || 0) + 90) % 360;
   const fullImg = document.getElementById("cropFullImg");
   if (fullImg) {
-    fullImg.style.transform = `rotate(${activeCropTarget.rotation}deg)`;
+    fullImg.style.transform = "none";
+    fullImg.src = `/image/${encodeURIComponent(activeCropTarget.fileName)}?rot=${activeCropTarget.rotation}&v=${Date.now()}`;
+    fullImg.onload = () => {
+      initCropWindowPlacement();
+    };
   }
 }
 
@@ -1164,12 +1353,22 @@ function resetCropModalFraming() {
     activeCropTarget.fData.objPosX = 50;
     activeCropTarget.fData.objPosY = 50;
     activeCropTarget.fData.scale = 1.0;
+    delete activeCropTarget.fData.cropPosPct;
+    delete activeCropTarget.fData.frameWidthPct;
+    delete activeCropTarget.fData.frameHeightPct;
+    delete activeCropTarget.fData.frameLeftPct;
+    delete activeCropTarget.fData.frameTopPct;
   }
   document.getElementById("cropZoomSlider").value = 1.0;
   document.getElementById("cropZoomVal").textContent = "1.00×";
   const fullImg = document.getElementById("cropFullImg");
-  if (fullImg) fullImg.style.transform = "none";
-  initCropWindowPlacement();
+  if (fullImg) {
+    fullImg.style.transform = "none";
+    fullImg.src = `/image/${encodeURIComponent(activeCropTarget.fileName)}?rot=0&v=${Date.now()}`;
+    fullImg.onload = () => {
+      initCropWindowPlacement();
+    };
+  }
 }
 
 function setupCropWindowDrag() {
@@ -1222,7 +1421,7 @@ function setupCropWindowDrag() {
     if (!activeCropTarget) return;
     e.preventDefault();
     const delta = e.deltaY < 0 ? 0.08 : -0.08;
-    const nextScale = Math.max(0.5, Math.min(4.0, Math.round((activeCropTarget.scale + delta) * 100) / 100));
+    const nextScale = Math.max(1.0, Math.min(4.0, Math.round((activeCropTarget.scale + delta) * 100) / 100));
     document.getElementById("cropZoomSlider").value = nextScale;
     onCropZoomSliderChange(nextScale);
   });
@@ -1230,11 +1429,12 @@ function setupCropWindowDrag() {
 
 function applyCropModal() {
   if (!activeCropTarget) return;
-  const { canvasIdx, imgPosIdx, cropPos, scale, rotation } = activeCropTarget;
+  const { canvasIdx, imgPosIdx, cropPos, scale, rotation, isSaved } = activeCropTarget;
   const fullImg = document.getElementById("cropFullImg");
-  const canvas = activeCanvases[canvasIdx];
+  const canvasList = isSaved ? savedCanvases : activeCanvases;
+  const canvas = canvasList[canvasIdx];
 
-  if (!prepareCanvasForModification(canvasIdx)) {
+  if (!isSaved && !prepareCanvasForModification(canvasIdx)) {
     closeCropModal();
     return;
   }
@@ -1243,6 +1443,11 @@ function applyCropModal() {
     const dispW = fullImg.clientWidth;
     const dispH = fullImg.clientHeight;
 
+    const cropXPct = (cropPos.x / dispW) * 100;
+    const cropYPct = (cropPos.y / dispH) * 100;
+    const cropWPct = (cropPos.w / dispW) * 100;
+    const cropHPct = (cropPos.h / dispH) * 100;
+
     // Center point of the selected crop box
     const centerX = cropPos.x + cropPos.w / 2;
     const centerY = cropPos.y + cropPos.h / 2;
@@ -1250,26 +1455,15 @@ function applyCropModal() {
     const cropCenterX = Math.max(0, Math.min(100, Math.round((centerX / dispW) * 1000) / 10));
     const cropCenterY = Math.max(0, Math.min(100, Math.round((centerY / dispH) * 1000) / 10));
 
-    // Calculate effective zoom so the cropped rectangle fills the container
-    // When object-fit: cover renders, the image fills the slot.
-    // If the crop box covers (cropPos.w / dispW) horizontally or (cropPos.h / dispH) vertically,
-    // the zoom factor needed to blow up that crop box to fill 100% of the frame is:
-    const slotAspect = (activeCropTarget.slotW || 1) / Math.max(1, activeCropTarget.slotH || 1);
-    const imgAspect = dispW / Math.max(1, dispH);
-    let baseCoverRatio = 1.0;
-    if (imgAspect > slotAspect) {
-      // Image is wider than slot: height covers 100% (dispH), horizontal overflow
-      baseCoverRatio = cropPos.h / dispH;
-    } else {
-      // Image is taller than slot: width covers 100% (dispW), vertical overflow
-      baseCoverRatio = cropPos.w / dispW;
-    }
-    const effectiveZoom = Math.max(1.0, Math.round((1.0 / Math.max(0.05, baseCoverRatio)) * 100) / 100);
-
     const maxShiftX = Math.max(1, dispW - cropPos.w);
     const maxShiftY = Math.max(1, dispH - cropPos.h);
-    const objPosX = Math.max(0, Math.min(100, Math.round((cropPos.x / maxShiftX) * 100)));
-    const objPosY = Math.max(0, Math.min(100, Math.round((cropPos.y / maxShiftY) * 100)));
+    const objPosX = Math.max(0, Math.min(100, (cropPos.x / maxShiftX) * 100));
+    const objPosY = Math.max(0, Math.min(100, (cropPos.y / maxShiftY) * 100));
+
+    const frameWidthPct = (dispW / cropPos.w) * 100;
+    const frameHeightPct = (dispH / cropPos.h) * 100;
+    const frameLeftPct = - (cropPos.x / cropPos.w) * 100;
+    const frameTopPct = - (cropPos.y / cropPos.h) * 100;
 
     if (!canvas.framing) canvas.framing = {};
     const fKey = `img_${imgPosIdx}`;
@@ -1280,15 +1474,32 @@ function applyCropModal() {
       cropCenterY,
       objPosX,
       objPosY,
-      scale: effectiveZoom, // Precise zoom factor to display exactly the cropped window
-      userScale: scale,    // Store slider position for reopening crop modal
+      cropPosPct: { xPct: cropXPct, yPct: cropYPct, wPct: cropWPct, hPct: cropHPct },
+      cropRot: rotation,
+      frameWidthPct,
+      frameHeightPct,
+      frameLeftPct,
+      frameTopPct,
+      scale: 1.0,
+      userScale: scale,
       rotation: rotation,
       colorConfig: canvas.framing[fKey] ? canvas.framing[fKey].colorConfig : null
     };
 
-    // Any framing change produces a new canvas ID
-    canvas.id = "canvas_" + Date.now();
-    renderCanvasesUI();
+    if (isSaved) {
+      fetch("/api/saved_canvases", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(savedCanvases, null, 2)
+      }).catch(e => console.error("Could not sync saved canvases:", e));
+      if (typeof renderSavedCanvasesUI === 'function') {
+        renderSavedCanvasesUI();
+      }
+    } else {
+      // Any framing change produces a new canvas ID
+      canvas.id = "canvas_" + Date.now();
+      renderCanvasesUI();
+    }
   }
 
   closeCropModal();

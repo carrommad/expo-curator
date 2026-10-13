@@ -19,6 +19,24 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    window.addEventListener('error', function(e) {
+      console.error("GLOBAL ERROR:", e.message, e.filename, e.lineno, e.error);
+      var d = document.createElement("div");
+      d.id = "global-js-error";
+      d.style.display = "none";
+      d.textContent = "GLOBAL ERROR: " + e.message + " at " + e.filename + ":" + e.lineno + " stack: " + (e.error ? e.error.stack : "");
+      document.documentElement.appendChild(d);
+    });
+    window.addEventListener('unhandledrejection', function(e) {
+      console.error("UNHANDLED REJECTION:", e.reason);
+      var d = document.createElement("div");
+      d.id = "unhandled-rejection-error";
+      d.style.display = "none";
+      d.textContent = "UNHANDLED REJECTION: " + (e.reason ? (e.reason.message || e.reason) : "") + " stack: " + (e.reason && e.reason.stack ? e.reason.stack : "");
+      document.documentElement.appendChild(d);
+    });
+  </script>
 </head>
 
 <body>
@@ -80,7 +98,7 @@
         <!-- Canvas Studio Toolbar -->
         <div class="panel-toolbar" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
           <div style="display:flex;align-items:center;gap:0.75rem;">
-            <button class="btn btn-primary" onclick="generateNewFullBookletSet()">
+            <button class="btn btn-primary" onclick="generateNewFullBookletSet(true)">
               ✨ Generate Canvases from Saved Sets
             </button>
             <button class="btn" style="background:linear-gradient(135deg, #10b981, #059669);color:#fff;box-shadow:0 2px 10px rgba(16,185,129,0.3);" onclick="addNewBlankCanvas()">
@@ -587,15 +605,47 @@
               <div class="wall-tool-item">
                 <label>Sizes:</label>
                 <select id="selectedImageStandardSize" onchange="applyStandardSizeToSelected(this.value)">
-                  <option value="natural">Original 1:1</option>
-                  <option value="20x20">20 × 20 cm (1:1)</option>
-                  <option value="30x20">30 × 20 cm (3:2)</option>
-                  <option value="40x30">40 × 30 cm (4:3)</option>
-                  <option value="50x40">50 × 40 cm (5:4)</option>
-                  <option value="60x45">60 × 45 cm (4:3)</option>
-                  <option value="70x50">70 × 50 cm (7:5)</option>
-                  <option value="60x30">60 × 30 cm (2:1)</option>
-                  <option value="90x30">90 × 30 cm (3:1)</option>
+                  <option value="natural">Original (Native 1:1 Aspect)</option>
+                  <optgroup label="Classic Photo Prints (3:2)">
+                    <option value="15x10">15 × 10 cm (6 × 4 in)</option>
+                    <option value="18x13">18 × 13 cm (7 × 5 in)</option>
+                    <option value="30x20">30 × 20 cm (12 × 8 in)</option>
+                    <option value="45x30">45 × 30 cm (18 × 12 in)</option>
+                    <option value="60x40">60 × 40 cm (24 × 16 in)</option>
+                    <option value="90x60">90 × 60 cm (36 × 24 in)</option>
+                    <option value="120x80">120 × 80 cm (48 × 32 in)</option>
+                  </optgroup>
+                  <optgroup label="Gallery & Exhibition Formats (4:3 & 5:4)">
+                    <option value="40x30">40 × 30 cm (16 × 12 in)</option>
+                    <option value="50x40">50 × 40 cm (20 × 16 in)</option>
+                    <option value="60x45">60 × 45 cm (24 × 18 in)</option>
+                    <option value="70x50">70 × 50 cm (B2 / 28 × 20 in)</option>
+                    <option value="80x60">80 × 60 cm (32 × 24 in)</option>
+                    <option value="100x70">100 × 70 cm (B1 / 40 × 28 in)</option>
+                    <option value="100x80">100 × 80 cm (40 × 32 in)</option>
+                  </optgroup>
+                  <optgroup label="International Standard (ISO A-Series)">
+                    <option value="iso_a4">A4 (29.7 × 21.0 cm)</option>
+                    <option value="iso_a3">A3 (42.0 × 29.7 cm)</option>
+                    <option value="iso_a2">A2 (59.4 × 42.0 cm)</option>
+                    <option value="iso_a1">A1 (84.1 × 59.4 cm)</option>
+                  </optgroup>
+                  <optgroup label="Square Prints (1:1)">
+                    <option value="20x20">20 × 20 cm (8 × 8 in)</option>
+                    <option value="30x30">30 × 30 cm (12 × 12 in)</option>
+                    <option value="40x40">40 × 40 cm (16 × 16 in)</option>
+                    <option value="50x50">50 × 50 cm (20 × 20 in)</option>
+                    <option value="60x60">60 × 60 cm (24 × 24 in)</option>
+                    <option value="80x80">80 × 80 cm (32 × 32 in)</option>
+                  </optgroup>
+                  <optgroup label="Panoramas & Wide Banners">
+                    <option value="53x30">53.3 × 30 cm (16:9 Cinema)</option>
+                    <option value="60x30">60 × 30 cm (2:1 Panorama)</option>
+                    <option value="80x40">80 × 40 cm (2:1 Large Panorama)</option>
+                    <option value="90x30">90 × 30 cm (3:1 Ultra-Wide Strip)</option>
+                    <option value="120x40">120 × 40 cm (3:1 Grand Panorama)</option>
+                    <option value="120x60">120 × 60 cm (2:1 Monumental Wall)</option>
+                  </optgroup>
                 </select>
               </div>
 
@@ -879,21 +929,21 @@
   </div>
 
   <!-- Hidden SVG for real-time hardware feComponentTransfer curve filters -->
-  <svg id="wallFiltersSvg" style="display:none;" width="0" height="0"></svg>
+  <svg id="wallFiltersSvg" style="position:absolute; width:0; height:0; pointer-events:none; overflow:hidden;" aria-hidden="true" width="0" height="0"></svg>
 
   <link rel="stylesheet" href="css/booklet.css?v=20261007be">
   <link rel="stylesheet" href="css/sets-gallery.css?v=20261007be">
   <link rel="stylesheet" href="css/wall-studio.css?v=20261007be">
   <!-- Modular Studio Logic -->
-  <script src="js/state.js?v=20261012bj"></script>
-  <script src="js/booklet.js?v=20261012bj"></script>
-  <script src="js/saved-canvases.js?v=20261012bj"></script>
-  <script src="js/sets.js?v=20261012bj"></script>
-  <script src="js/analytics.js?v=20261012bj"></script>
-  <script src="js/gallery.js?v=20261012bj"></script>
-  <script src="js/wall-studio.js?v=20261012bj"></script>
-  <script src="js/color-curves.js?v=20261012bj"></script>
-  <script src="app.js?v=20261012bj"></script>
+  <script src="js/state.js?v=20261013k"></script>
+  <script src="js/color-curves.js?v=20261013k"></script>
+  <script src="js/booklet.js?v=20261013k"></script>
+  <script src="js/saved-canvases.js?v=20261013k"></script>
+  <script src="js/sets.js?v=20261013k"></script>
+  <script src="js/analytics.js?v=20261013k"></script>
+  <script src="js/gallery.js?v=20261013k"></script>
+  <script src="js/wall-studio.js?v=20261013k"></script>
+  <script src="app.js?v=20261013k"></script>
 </body>
 
 </html>

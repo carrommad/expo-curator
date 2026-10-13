@@ -134,7 +134,7 @@ def run_catalog_classification(target_label: str | None = None) -> None:
 
     catalog_json_path = BASE_DIR / "images" / "full_catalog.json"
     if not catalog_json_path.exists():
-        catalog_json_path = BASE_DIR / "output" / "catalog.json"
+        catalog_json_path = ALBUMS_DIR / "catalog.json"
     catalog_csv_path = BASE_DIR / "images" / "full_catalog.csv"
     catalogs_dir = CATALOGS_DIR
     catalogs_dir.mkdir(parents=True, exist_ok=True)
