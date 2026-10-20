@@ -5,6 +5,7 @@ import csv
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -245,33 +246,74 @@ def extract_exif_metadata(file_path: Path) -> dict[str, Any]:
     return info
 
 
+# Connectors / stop words in Spanish & English that must not be word1 or word2
+CONNECTORS = {
+    "y", "e", "o", "u", "de", "del", "la", "las", "el", "los", "un", "una", "unos", "unas",
+    "en", "a", "al", "con", "por", "para", "sin", "sobre", "tras",
+    "and", "or", "of", "in", "at", "on", "to", "for", "with", "by", "the", "an",
+}
+
+# Generic photo noise words
+NOISE_WORDS = {
+    "dcim", "raw", "jpg", "jpeg", "png", "webp", "selection", "selected", "photos", "pictures",
+    "batch", "camera", "camara", "trip", "album", "export", "final", "edit", "edits",
+    "fotos", "videos", "video",
+}
+
+
+def strip_accents(s: str) -> str:
+    """Normalize and strip accent marks from string."""
+    return "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
+
+
 def condensate_folder_name(name: str) -> str:
-    """Condensate long folder names into clean, readable labels.
+    """Condensate folder name into strict 'year_word1_word2' format.
     
-    Example: '2024-08-15_Tokyo_Summer_Vacation_RAW' -> 'tokyo_vacation'
+    word2 is optional and neither word1 nor word2 can be a connector or noise word.
+    Example:
+      '2017-07 y 08 Interrail' -> '2017_interrail'
+      '2017-10 Colonia-Münster' -> '2017_colonia_munster'
+      '2014-03 Alcazaba de Sevilla' -> '2014_alcazaba_sevilla'
+      '2024-01 Backup Fotos Móvil' -> '2024_01_backup_movil'
     """
     clean = name.strip()
-    # Strip leading/trailing date patterns (e.g., 2023-05-12, 20240815, 2022_11)
-    clean = re.sub(r"^\d{4}[-_]?\d{2}[-_]?\d{2}[-_]?", "", clean, flags=re.IGNORECASE)
-    clean = re.sub(r"^\d{4}[-_]?", "", clean, flags=re.IGNORECASE)
-    clean = re.sub(r"[-_]?\d{4}$", "", clean, flags=re.IGNORECASE)
 
-    # Strip noisy words
-    noise = [
-        "dcim", "raw", "jpg", "jpeg", "selection", "selected", "photos",
-        "pictures", "batch", "camera", "sony", "nikon", "canon", "fuji",
-        "trip", "album", "export", "final", "edit", "edits"
+    # 1. Extract 4-digit year
+    year_match = re.search(r"\b(19\d\d|20\d\d)\b", clean)
+    year = year_match.group(1) if year_match else None
+
+    # Check for month prefix right after or before year (e.g. '2024-01' or '2024_12')
+    month_match = re.search(r"\b(?:19\d\d|20\d\d)[-_](0[1-9]|1[0-2])\b", clean)
+    month = month_match.group(1) if month_match else None
+
+    # 2. Normalize and strip accents
+    norm = strip_accents(clean.lower())
+
+    # 3. Strip leading date prefixes (e.g., '2017-07 y 08', '2017-10', '2015-2016', '2024-01', '2017')
+    stripped = re.sub(r"^\d{4}(?:[-_]\d{2,4})?(?:\s+[yeo]\s+\d{2,4})?[-_\s]*", " ", norm)
+    stripped = re.sub(r"\b\d{4}\b", " ", stripped)
+
+    # 4. Extract alphanumeric tokens
+    tokens = re.findall(r"[a-z0-9]+", stripped)
+
+    # 5. Filter out connectors, noise words, and pure numbers
+    meaningful = [
+        t for t in tokens
+        if t not in CONNECTORS and t not in NOISE_WORDS and not t.isdigit()
     ]
-    tokens = re.split(r"[-_\s]+", clean)
-    filtered = [t for t in tokens if t.lower() not in noise and not t.isdigit()]
 
-    if not filtered:
-        # Fall back to sanitized original name
-        condensed = re.sub(r"[^\w]+", "_", name.lower()).strip("_")
-    else:
-        condensed = "_".join(filtered[:3]).lower()
+    selected_words = meaningful[:2]
 
-    return condensed or "batch"
+    parts: list[str] = []
+    if year:
+        parts.append(year)
+        # If words include generic 'backup' with a known month, include month for disambiguation
+        if month and any(w in ("backup", "movil") for w in selected_words):
+            parts.append(month)
+
+    parts.extend(selected_words)
+
+    return "_".join(parts) if parts else (year or "album")
 
 
 def classify_shape_sublabel(aspect_ratio: float) -> str:
